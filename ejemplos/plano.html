@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Banco de pruebas de los planos cotados y de la lista de compra de Talla, fuera de la app: carga una receta de recetas/ y
+     muestra el plano de cada pieza a tamaño de hoja, en blanco y negro, como sale impreso.
+       cd <carpeta de talla> && python3 -m http.server 8777
+       y abre http://localhost:8777/ejemplos/plano.html
+     No es parte de la app ni se empaqueta. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Planos de Talla</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #9aa0a6; color: #111; font: 14px/1.5 -apple-system, system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+           padding: 10px 14px; background: #fff; border-bottom: 1px solid #ccc; }
+  h1 { font-size: 14px; margin: 0 8px 0 0; }
+  select, button { font: inherit; padding: 5px 10px; border: 1px solid #bbb; border-radius: 8px; background: #fff; cursor: pointer; }
+  main { display: grid; gap: 20px; padding: 20px; justify-items: center; }
+  .hoja { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+  svg.plano { display: block; width: 297mm; height: 210mm; color: #000; font-family: -apple-system, system-ui, sans-serif; }
+  .plano .pieza { fill: #f0f0f0; stroke: currentColor; stroke-width: .5; stroke-linejoin: round; }
+  .plano .hueco { fill: #fff; stroke: currentColor; stroke-width: .4; stroke-linejoin: round; }
+  .plano .ruta { fill: none; stroke: #444; stroke-width: .3; stroke-dasharray: 2 1.5; }
+  .plano .centro { fill: none; stroke: #444; stroke-width: .3; }
+  .plano .cota { fill: none; stroke: #444; stroke-width: .25; }
+  .plano .guia { fill: none; stroke: #444; stroke-width: .2; stroke-dasharray: 1 1; opacity: .55; }
+  .plano .punta { fill: #444; stroke: none; }
+  .plano .num { fill: #444; font-size: 4.2px; text-anchor: middle; }
+  .plano .hueco-num { fill: #666; font-size: 3.4px; }
+  .plano .marco { stroke: #999; stroke-width: .3; }
+  .plano .titulo { fill: #000; font-size: 5px; }
+  .plano .suave { fill: #666; font-size: 3.8px; }
+  .plano .fin { text-anchor: end; }
+  pre { max-width: 297mm; width: 100%; margin: 0; padding: 14px; background: #fff; border-radius: 8px; white-space: pre-wrap; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Planos de Talla</h1>
+  <select id="receta"></select>
+  <button id="imprimir" type="button">Imprime</button>
+</header>
+<main id="hojas"></main>
+<script src="../ui/motor/geometria.js"></script>
+<script src="../ui/motor/plano.js"></script>
+<script src="../ui/motor/lista.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const IDS = ["banco-nordico", "caja-sin-tornillos", "numero-casa"];
+  const sel = document.getElementById("receta");
+  sel.innerHTML = IDS.map((x) => `<option>${x}</option>`).join("");
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+  async function pintar() {
+    const r = await (await fetch("../recetas/" + sel.value + ".json")).json();
+    const hojas = r.piezas.map((p) => {
+      const m = TallaPlano.medidas(r, p);
+      const e = TallaPlano.escala(m);
+      return `<div class="hoja">${TallaPlano.svg(r, p, {
+        pieza: p.id, material: r.material.tipo + " de " + r.material.grueso + " mm",
+        huecos: m.formas.map((f) => f.cuantos + (f.cuantos === 1 ? " hueco de " : " huecos de ")
+          + TallaPlano.medida(f.ancho) + " × " + TallaPlano.medida(f.alto) + " mm").join("  ·  "),
+        cantidad: p.cantidad + (p.cantidad === 1 ? " pieza" : " piezas"),
+        escala: "Escala 1:" + TallaPlano.medida(1 / e), real: "Tamaño real",
+      })}</div>`;
+    });
+    const l = TallaLista.de(r);
+    const linea = (x) => "  " + TallaLista.texto(x);
+    hojas.push(`<pre>${esc([
+      "QUÉ COMPRAR", ...l.compra.map((c) => "  " + c.cuanto + " × " + TallaLista.texto(c.que)),
+      "", "QUÉ FRESA", ...l.fresas.map((f) => "  " + TallaLista.texto(f.nombre) + " — " + f.operaciones.join(", ") + " — " + f.largo + " mm"),
+      ...l.fresas.map((f) => "    " + TallaLista.texto(f.porque)),
+      "", "CUÁNTO DEMORA", "  " + l.tiempo.minutos + " min · recorrido " + l.corte.largo + " mm · " + l.corte.piezas + " piezas",
+      "  planchas: " + l.planchas.cuantas + " (área de las piezas " + l.planchas.area + " cm², plancha " + l.planchas.areaPlancha + " cm²)",
+      ...(l.problemas.length ? ["", "PROBLEMAS", ...l.problemas.map(linea)] : []),
+    ].join("\n"))}</pre>`);
+    document.getElementById("hojas").innerHTML = hojas.join("");
+  }
+  sel.addEventListener("change", pintar);
+  document.getElementById("imprimir").addEventListener("click", () => window.print());
+  await pintar();
+})();
+</script>
+</body>
+</html>

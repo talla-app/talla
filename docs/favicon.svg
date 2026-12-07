@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Talla">
+  <!-- Dos piezas separadas en el aire, unidas por una cola de milano: lo que hace Talla, en un símbolo. -->
+  <rect width="64" height="64" rx="14" fill="#b26a16"/>
+  <g fill="#fff6e6">
+    <path d="M8 8h48v18H39l4 10H21l4-10H8z"/>
+    <path d="M8 40h13l4 10h14l4-10h13v16H8z"/>
+  </g>
+</svg>

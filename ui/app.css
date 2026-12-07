@@ -1,0 +1,135 @@
+/* Talla: lo propio de la interfaz. Los colores son los tokens de la pieza «tema» (tema.css: --fondo, --panel, --texto,
+   --texto-suave, --linea, --acento…); un color nuevo va como par --x-claro/--x-oscuro con light-dark(). Botones, diálogos y filas
+   son los de «componentes» (.pz-boton, .pz-principal, .pz-campo, .pz-pie…). La app: el acento de la marca y lo propio. */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (pointer: coarse), (max-width: 760px) { :root { --pz-boton-alto: var(--pz-tactil); --pz-chip-alto: var(--pz-tactil); } }
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--linea); background: var(--panel); }
+.barra h1 { margin: 0; font-size: 18px; }
+.suave { color: var(--texto-suave); margin: 0 0 8px; }
+.pantalla-idioma { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.pantalla-idioma > .pieza-bv { width: min(460px, 100%); padding: 24px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); }
+
+/* ── El taller: la lista de proyectos, la escena 3D y la ficha. A una columna en pantallas angostas. ── */
+.taller { display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 1px; background: var(--linea);
+          height: calc(100vh - 57px); }
+.taller > * { background: var(--fondo); min-width: 0; overflow: auto; }
+.lista { padding: 16px 12px; }
+.lista h2, .ficha h2 { margin: 0 0 12px; font-size: 16px; }
+.receta { display: grid; gap: 2px; width: 100%; text-align: start; margin-bottom: 8px; padding: 10px 12px; cursor: pointer;
+          border: 1px solid var(--linea); border-radius: var(--radio-chico, 8px); background: var(--panel); color: inherit; font: inherit; }
+.receta:hover { border-color: var(--acento); }
+.receta.elegida { border-color: var(--acento); background: var(--panel-2); }
+.receta-nombre { font-weight: 600; }
+.receta-pie { font-size: 13px; color: var(--texto-suave); }
+.escena { display: flex; flex-direction: column; overflow: hidden; }
+.lienzo-caja { position: relative; flex: 1; min-height: 240px; display: grid; place-items: center; }
+.lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.sin-gl { max-width: 42ch; padding: 24px; text-align: center; color: var(--texto-suave); }
+.controles { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--linea); background: var(--panel); }
+.ficha { padding: 16px; }
+.ficha h3 { margin: 20px 0 8px; font-size: 14px; }
+.datos { margin: 0; display: grid; gap: 8px; }
+.dato { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; font-size: 14px; }
+.dato dt { color: var(--texto-suave); }
+.dato dd { margin: 0; text-align: end; }
+.armado { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; font-size: 14px; }
+.aviso-corte { margin-top: 20px; padding: 10px 12px; border-radius: var(--radio-chico, 8px);
+               background: var(--panel-2); color: var(--texto-suave); font-size: 13px; }
+@media (max-width: 860px) {
+  .taller { grid-template-columns: 1fr; height: auto; }
+  .taller > * { overflow: visible; }
+  .lienzo-caja { flex: none; height: 54vh; }
+}
+
+/* ── Pedirle un diseño a la IA ── */
+.pedir { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--linea); }
+.pedir h2 { margin-bottom: 8px; }
+.pedir textarea { width: 100%; resize: vertical; }
+.pedir .pz-pie { margin-top: 8px; }
+.problemas { margin-top: 12px; padding: 10px 12px; border-radius: var(--radio-chico, 8px);
+             background: var(--panel-2); font-size: 13px; }
+.problemas p { margin: 0 0 6px; }
+.problemas ul { margin: 0 0 6px; padding-inline-start: 18px; display: grid; gap: 4px; }
+.propuesta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+             padding: 10px 12px; border-bottom: 1px solid var(--linea); background: var(--panel); }
+.propuesta p { margin: 0; font-weight: 600; }
+.propuesta .pz-pie { margin: 0; display: flex; gap: 8px; }
+.pensando { position: relative; margin: 0; padding: 10px 14px; border-radius: 999px;
+            background: var(--panel); color: var(--texto-suave); font-size: 13px; }
+
+/* ── Planos cotados (ui/motor/plano.js) ──────────────────────────────────────────────────────────────────────────────── */
+.planos { display: grid; gap: 14px; margin-top: 12px; }
+.hoja { margin: 0; display: grid; gap: 6px; }
+.hoja figcaption { font-size: 13px; color: var(--texto-suave); }
+/* El SVG viene en milímetros: aquí se achica a la columna, y al imprimir vuelve a su tamaño de verdad. */
+.plano { width: 100%; height: auto; background: var(--panel); border: 1px solid var(--linea);
+         border-radius: var(--radio-chico, 8px); color: var(--texto); font-family: inherit; }
+.plano .pieza { fill: var(--panel-2); stroke: currentColor; stroke-width: .5; stroke-linejoin: round; }
+.plano .hueco { fill: var(--fondo); stroke: currentColor; stroke-width: .4; stroke-linejoin: round; }
+.plano .ruta { fill: none; stroke: var(--acento); stroke-width: .3; stroke-dasharray: 2 1.5; }
+.plano .centro { fill: none; stroke: var(--acento); stroke-width: .3; }
+.plano .cota { fill: none; stroke: var(--acento); stroke-width: .25; }
+.plano .guia { fill: none; stroke: var(--acento); stroke-width: .2; stroke-dasharray: 1 1; opacity: .55; }
+.plano .punta { fill: var(--acento); stroke: none; }
+.plano .num { fill: var(--acento); font-size: 4.2px; text-anchor: middle; }
+.plano .hueco-num { fill: var(--texto-suave); font-size: 3.4px; }
+.plano .marco { stroke: var(--linea); stroke-width: .3; }
+.plano .titulo { fill: var(--texto); font-size: 5px; }
+.plano .suave { fill: var(--texto-suave); font-size: 3.8px; }
+.plano .fin { text-anchor: end; }
+
+/* ── Qué comprar (ui/motor/lista.js) ─────────────────────────────────────────────────────────────────────────────────── */
+.compra { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; }
+.compra li { display: grid; gap: 2px; }
+.compra.lineas li { display: block; }
+.compra strong { font-weight: 600; }
+.compra .suave { color: var(--texto-suave); font-size: 13px; }
+.aviso-malo { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radio-chico, 8px);
+              background: color-mix(in srgb, var(--rojo) 12%, transparent); color: var(--rojo); font-size: 13px; }
+
+/* ── Al imprimir: solo los planos, a tamaño de verdad, en blanco ─────────────────────────────────────────────────────── */
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  .barra, .lista, .escena, .no-impreso, .hoja figcaption { display: none !important; }
+  .taller { display: block; height: auto; background: none; }
+  .taller > * { overflow: visible; }
+  .ficha { padding: 0; }
+  .planos { display: block; margin: 0; gap: 0; }
+  .hoja { break-after: page; }
+  .hoja:last-child { break-after: auto; }
+  /* El plano se imprime en negro sobre blanco: una hoja de taller no se lee en tema oscuro. */
+  .plano { width: 297mm; height: 210mm; border: 0; border-radius: 0; background: #fff; color: #000; }
+  .plano .pieza { fill: #f0f0f0; }
+  .plano .hueco { fill: #fff; }
+  .plano .ruta, .plano .centro, .plano .cota, .plano .guia { stroke: #444; }
+  .plano .punta, .plano .num { fill: #444; }
+  .plano .hueco-num, .plano .suave { fill: #666; }
+  .plano .titulo { fill: #000; }
+  .plano .marco { stroke: #999; }
+}
+
+/* ── Los pasos del armado se tocan: cada uno se mira en 3D ───────────────────────────────────────────────────────────── */
+.pista { margin: -4px 0 8px; font-size: 13px; }
+.armado .paso { width: 100%; text-align: start; margin: 0; padding: 6px 8px; cursor: pointer; font: inherit; color: inherit;
+                background: none; border: 1px solid transparent; border-radius: var(--radio-chico, 8px); }
+.armado .paso:hover { border-color: var(--linea); background: var(--panel); }
+.armado .paso[aria-pressed="true"] { border-color: var(--acento); background: var(--panel-2); }
+.armado li::marker { color: var(--texto-suave); }
+
+/* El proyecto nuevo: los menús en dos columnas, que en el teléfono pasan a una. */
+.pedir.nuevo .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pz-hueco, .6rem); }
+.pedir.nuevo .rejilla .ancho { grid-column: 1 / -1; }
+.pedir .pz-boton.ancho { width: 100%; }
+.pedir.nuevo select, .pedir.nuevo input { width: 100%; }
+@media (max-width: 560px) { .pedir.nuevo .rejilla { grid-template-columns: 1fr; } }
+
+/* Los proyectos agrupados por tipo de objeto. */
+h3.grupo { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--pz-suave, #8a8a8a); margin: 1rem 0 .3rem; }
+h3.grupo:first-child { margin-top: .2rem; }
+
+/* ¿Aguanta? y las fresas: una ficha por línea, con sus números. */
+li.resiste, ul.compra.fresas > li { display: flex; flex-direction: column; gap: .15rem; }
+li.resiste.malo strong { color: var(--pz-error, #d44); }
+.numeros { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--pz-suave, #8a8a8a); }

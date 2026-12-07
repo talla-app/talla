@@ -1,0 +1,222 @@
+{
+ "_la_app": "Lo propio de la página de Talla: completa cada texto en español e inglés y corre python3 <pieza>/herramientas/pieza.py generar . pagina. Todo es texto plano (se escapa). Lo que ya sabe Pieza (permisos, a qué se conecta, preguntas comunes) no va aquí: sale de docs/pagina-comunes.json y de las piezas de la app.",
+ "formato": 1,
+ "titulo": {
+  "es": "Talla — Diseña y corta en tu CNC sin saber CAD ni código G",
+  "en": "Talla — Design and cut on your CNC without knowing CAD or G-code"
+ },
+ "descripcion": {
+  "es": "Elige un proyecto, gíralo en 3D y ábrelo en el aire para ver cómo encaja cada pieza. Talla te dice qué comprar, qué fresa usar y cómo armarlo. Gratis y abierto.",
+  "en": "Pick a project, turn it in 3D and open it up in mid-air to see how each part fits. Talla tells you what to buy, which bit to use and how to assemble it. Free and open."
+ },
+ "frase": {
+  "es": "Tu CNC lleva meses parada porque nadie sabe CAD.",
+  "en": "Your CNC has been idle for months because nobody knows CAD."
+ },
+ "intro": {
+  "es": "Talla es para quien tiene una fresadora y ganas de hacer cosas, pero no un título en diseño industrial. Eliges un proyecto, lo miras por todos lados, lo abres en el aire para entender cómo encaja, y te llevas la lista de lo que hay que comprar y los pasos para armarlo. Está empezando: hoy muestra los proyectos en 3D; el código G viene en camino.",
+  "en": "Talla is for anyone with a CNC router and the urge to build things, but no degree in industrial design. Pick a project, look at it from every angle, open it up in mid-air to understand how it fits, and walk away with a shopping list and the steps to put it together. It's early days: today it shows projects in 3D; the G-code is on its way."
+ },
+ "categoria": "DesignApplication",
+ "licencia": "AGPL-3.0",
+ "licencia_url": "https://www.gnu.org/licenses/agpl-3.0.html",
+ "acento": {
+  "claro": "#b26a16",
+  "oscuro": "#e8a33d"
+ },
+ "descargas": true,
+ "demo": true,
+ "datos": {
+  "es": "En tu computador (en Mac, en ~/Library/Application Support/Talla). Tus proyectos son archivos JSON en formato abierto. No hay servidores ni cuentas: nada sale de ahí sin que lo pidas.",
+  "en": "On your computer (on Mac, in ~/Library/Application Support/Talla). Your projects are open-format JSON files. There are no servers or accounts: nothing leaves it unless you ask."
+ },
+ "usa": {
+  "notificaciones": false,
+  "llavero": false,
+  "microfono": false
+ },
+ "funciones": [
+  {
+   "titulo": {
+    "es": "Ábrelo en el aire",
+    "en": "Open it in mid-air"
+   },
+   "texto": {
+    "es": "La vista explosionada sale de los datos del proyecto, no de una animación dibujada a mano: cada pieza se separa por donde de verdad entra. Y si tocas un paso del armado, se abre solo ese paso.",
+    "en": "The exploded view comes from the project's own data, not a hand-drawn animation: every part moves apart the way it actually goes in. And if you tap an assembly step, only that step opens up."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Del bosquejo a la pieza",
+    "en": "From sketch to part"
+   },
+   "texto": {
+    "es": "Mira el proyecto como malla de alambre para entender su forma, o sólido con el color real del MDF, el terciado, el pino, el acrílico o el PVC.",
+    "en": "See the project as a wireframe to understand its shape, or solid in the real colour of MDF, plywood, pine, acrylic or PVC."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Con tornillos o sin ninguno",
+    "en": "With screws or none at all"
+   },
+   "texto": {
+    "es": "Caja y espiga, cola de milano, ranura y lengüeta, encaje a presión, tarugos, cuñas. La unión es parte del proyecto, no un detalle del final.",
+    "en": "Mortise and tenon, dovetails, slot and tab, press fit, dowels, wedges. The joint is part of the project, not an afterthought."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Te dice qué fresa, y por qué",
+    "en": "It tells you which bit, and why"
+   },
+   "texto": {
+    "es": "Una fresa recta de dos filos en acrílico derrite el plástico y lo suelda atrás del filo: el corte se cierra y la plancha se puede rajar. Talla elige la forma que pide cada material, el diámetro que cabe en tu tuerca y en la esquina más apretada, y te da las revoluciones, el avance y la pasada con que partir. Cambias el material y la fresa cambia sola.",
+    "en": "A two-flute straight bit in acrylic melts the plastic and welds it behind the edge: the cut closes up and the sheet can crack. Talla picks the shape each material needs, the diameter that fits your collet and the tightest corner, and gives you the speed, feed and depth per pass to start with. Change the material and the bit changes with it."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Revisa si aguanta",
+    "en": "It checks whether it will hold"
+   },
+   "texto": {
+    "es": "Que las piezas encajen no dice nada sobre si el banco resiste a alguien sentado. Talla mide la luz entre los apoyos y calcula cuánto se hunde y a qué tensión trabaja, con la carga del tipo de objeto que elegiste. Si no da, te dice cuánto grueso, cuánta luz o qué faldón haría falta.",
+    "en": "Parts fitting together says nothing about whether the bench holds someone sitting on it. Talla measures the span between supports and works out how far it sags and at what stress, using the load for the kind of object you chose. If it does not hold, it tells you what thickness, span or apron it would take."
+   }
+  },
+  {
+   "titulo": {
+    "es": "La IA propone, el código decide",
+    "en": "The AI proposes, the code decides"
+   },
+   "texto": {
+    "es": "La IA que ya tienes escribe una receta de solo datos, que Talla valida antes de dibujar nada. La geometría y el código G los hace código probado, nunca la IA.",
+    "en": "The AI you already have writes a data-only recipe, which Talla validates before drawing anything. The geometry and the G-code come from tested code, never from the AI."
+   }
+  },
+  {
+   "titulo": {
+    "es": "El plano, impreso y a tamaño real",
+    "en": "The plan, printed at actual size"
+   },
+   "texto": {
+    "es": "Cada pieza con su ancho, su alto y dónde va cada hueco, en una hoja A4 que puedes llevar al taller. Si la pieza no cabe, va a escala y la escala sale impresa.",
+    "en": "Every part with its width, its height and where each cut-out goes, on an A4 sheet you can take to the workshop. If the part doesn't fit, it's drawn to scale and the scale is printed on it."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Qué comprar y qué fresa",
+    "en": "What to buy and which bit"
+   },
+   "texto": {
+    "es": "Cuántas planchas, qué herrajes según la unión, y qué fresa va en cada corte con una línea que explica por qué. El tiempo es un cálculo, y Talla lo dice.",
+    "en": "How many sheets, which hardware the joint needs, and which bit goes in each cut with one line saying why. The time is a calculation, and Talla says so."
+   }
+  }
+ ],
+ "pasos": [
+  {
+   "titulo": {
+    "es": "Pídelo o elígelo",
+    "en": "Ask for it or pick one"
+   },
+   "texto": {
+    "es": "Cuéntale a tu IA lo que quieres y te lo diseña, o parte de uno de los proyectos que Talla trae. Pronto, también con fotos.",
+    "en": "Tell your AI what you want and it designs it, or start from one of the projects Talla comes with. Photos are coming."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Míralo bien",
+    "en": "Look it over"
+   },
+   "texto": {
+    "es": "Gíralo, acércate, ábrelo en el aire. Si algo no te gusta, pídele el cambio con palabras: «más bajo», «sin tornillos».",
+    "en": "Turn it, zoom in, open it up. If something's off, ask for the change in words: «lower», «no screws»."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Llévate la lista",
+    "en": "Take the list"
+   },
+   "texto": {
+    "es": "El plano cotado de cada pieza, listo para imprimir a tamaño real, qué comprar, qué fresa usar y los pasos para armarlo.",
+    "en": "The dimensioned plan for every part, ready to print at actual size, what to buy, which bit to use and the steps to put it together."
+   }
+  }
+ ],
+ "comparacion": null,
+ "capturas": [],
+ "preguntas": [
+  {
+   "pregunta": {
+    "es": "¿Ya puedo cortar con Talla?",
+    "en": "Can I cut with Talla already?"
+   },
+   "respuesta": {
+    "es": "Todavía no. Hoy Talla te muestra el proyecto en 3D, te deja pedirle uno nuevo a tu IA con palabras, y te da el plano cotado de cada pieza y la lista de compra. El código G, el simulador y los chequeos que bloquean un corte peligroso vienen después, y hasta que estén, Talla lo dice en pantalla.",
+    "en": "Not yet. Today Talla shows you the project in 3D, lets you ask your AI for a new one in words, and gives you the dimensioned plan for every part plus the shopping list. The G-code, the simulator and the checks that block a dangerous cut come later, and until they're there, Talla says so on screen."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Qué máquinas sirven?",
+    "en": "Which machines work?"
+   },
+   "respuesta": {
+    "es": "La idea es cualquier fresadora CNC de tres ejes, con su perfil (área útil, husillo, fresas). Empezamos por una 6090 con Mach3, que es la que tenemos a mano para medir de verdad.",
+    "en": "The idea is any three-axis CNC router, with its own profile (work area, spindle, bits). We're starting with a 6090 running Mach3, the one we have at hand to measure for real."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Talla va a mover la máquina sola?",
+    "en": "Will Talla run the machine on its own?"
+   },
+   "respuesta": {
+    "es": "No. El archivo puede llegar solo al PC del taller, pero el botón de partida lo aprieta una persona que ya puso el cero de la pieza. Eso no se automatiza.",
+    "en": "No. The file can reach the workshop PC on its own, but a person who has already set the work zero presses the start button. That isn't automated."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Necesito pagar una IA?",
+    "en": "Do I need to pay for an AI?"
+   },
+   "respuesta": {
+    "es": "Usas la que ya tengas instalada (Claude Code, Codex o Gemini), con tu cuenta. Talla no tiene cuenta propia ni cobra nada.",
+    "en": "You use whichever you already have installed (Claude Code, Codex or Gemini), with your own account. Talla has no account of its own and charges nothing."
+   }
+  }
+ ],
+ "permisos": [],
+ "red": [],
+ "comunidad": [
+  {
+   "titulo": {
+    "es": "Aporta",
+    "en": "Contribute"
+   },
+   "texto": {
+    "es": "Con o sin programar, con o sin IA.",
+    "en": "With or without code, with or without AI."
+   },
+   "url": "https://github.com/talla-app/talla/blob/main/CONTRIBUTING.md"
+  },
+  {
+   "titulo": {
+    "es": "Cuéntanos",
+    "en": "Tell us"
+   },
+   "texto": {
+    "es": "Ideas, dudas y errores.",
+    "en": "Ideas, questions and bugs."
+   },
+   "url": "https://github.com/talla-app/talla/issues/new/choose"
+  }
+ ]
+}

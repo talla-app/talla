@@ -1,0 +1,206 @@
+{
+ "nombre": "Talla",
+ "id": "talla",
+ "version": "0.1.0",
+ "repo": "talla-app/talla",
+ "datos": "sistema",
+ "icono": "docs/favicon.svg",
+ "plataformas": [
+  "mac",
+  "windows",
+  "linux"
+ ],
+ "config": {
+  "idioma_ui": [
+   "es",
+   "en"
+  ],
+  "bienvenida": "bool",
+  "ia": [
+   "claude",
+   "codex",
+   "gemini"
+  ],
+  "tema": [
+   "sistema",
+   "claro",
+   "oscuro",
+   "vidrio"
+  ],
+  "prefiere_material": [
+   "mdf",
+   "terciado",
+   "pino",
+   "nativa",
+   "acrilico",
+   "pvc",
+   "policarbonato",
+   "aluminio-compuesto"
+  ],
+  "prefiere_grueso": "texto",
+  "prefiere_union": [
+   "caja-y-espiga",
+   "cola-de-milano",
+   "encaje-a-presion",
+   "ranura-y-lengueta",
+   "tarugo",
+   "tornillo",
+   "clavo",
+   "cuna",
+   "pegado"
+  ],
+  "prefiere_estilo": [
+   "mid-century",
+   "japandi",
+   "escandinavo",
+   "industrial",
+   "brutalista",
+   "shaker",
+   "art-deco",
+   "rustico"
+  ],
+  "prefiere_tipo": [
+   "silla",
+   "banco",
+   "piso",
+   "sofa",
+   "cama",
+   "mesa",
+   "escritorio",
+   "velador",
+   "repisa",
+   "estante",
+   "mueble",
+   "caja",
+   "organizador",
+   "maceta",
+   "soporte",
+   "lampara",
+   "reloj",
+   "espejo",
+   "letrero",
+   "trofeo",
+   "juguete",
+   "utensilio",
+   "decoracion",
+   "pieza"
+  ],
+  "prefiere_plancha": "texto"
+ },
+ "catalogo": {
+  "repo": "talla-app/talla-catalogo",
+  "rama": "main",
+  "tipos": {}
+ },
+ "empaquetado": {
+  "descripcion": "Diseña piezas y muebles, y córtalos en tu CNC sin saber CAD ni código G.",
+  "categoria": "public.app-category.graphics-design",
+  "linux_categoria": "Graphics",
+  "carpetas": [
+   "recetas"
+  ],
+  "permisos": [],
+  "ocupada": [],
+  "deb": true
+ },
+ "acciones": {
+  "recetasListar": {
+   "script": "receta.py",
+   "args": [
+    "listar"
+   ],
+   "responde": "recetasListas",
+   "limite": 30
+  },
+  "recetaLeer": {
+   "script": "receta.py",
+   "args": [
+    "leer"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "id": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "[a-z0-9][a-z0-9-]{0,79}"
+    }
+   },
+   "responde": "recetaLista",
+   "limite": 30
+  },
+  "recetaPedir": {
+   "script": "receta.py",
+   "args": [
+    "pedir"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "texto": {
+     "tipo": "texto",
+     "max": 2000
+    },
+    "base": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "tipo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "estilo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{0,24}"
+    },
+    "material": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "union": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "grueso": {
+     "tipo": "texto",
+     "max": 6,
+     "patron": "[0-9.]{1,6}"
+    },
+    "fresa": {
+     "tipo": "texto",
+     "max": 30,
+     "patron": "[a-z0-9.-]{1,30}"
+    },
+    "pasada": {
+     "tipo": "texto",
+     "max": 6,
+     "patron": "[0-9.]{1,6}"
+    }
+   },
+   "responde": "recetaPedida",
+   "limite": 400
+  },
+  "recetaGuardar": {
+   "script": "receta.py",
+   "args": [
+    "guardar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "receta": {
+     "tipo": "texto",
+     "max": 400000
+    }
+   },
+   "responde": "recetaGuardada",
+   "limite": 30
+  }
+ },
+ "sin_acciones": [
+  "catalogoInstalados",
+  "catalogoQuitar",
+  "catalogoUltima"
+ ]
+}

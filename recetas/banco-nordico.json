@@ -1,0 +1,1057 @@
+{
+ "formato": 2,
+ "id": "banco-nordico",
+ "categoria": "banco",
+ "estilo": "escandinavo",
+ "nombre": {
+  "es": "Banco nórdico",
+  "en": "Nordic bench"
+ },
+ "descripcion": {
+  "es": "Banco de 90 cm en MDF de 15 mm: dos faldones lo hacen aguantar y las espigas quedan a la vista.",
+  "en": "90 cm bench in 15 mm MDF: two aprons carry the load and the tenons stay visible."
+ },
+ "material": {
+  "tipo": "mdf",
+  "grueso": 15.0,
+  "plancha": [
+   1520.0,
+   2440.0
+  ]
+ },
+ "union": "caja-y-espiga",
+ "parametros": {
+  "largo": 900.0,
+  "fondo": 300.0,
+  "alto": 450.0
+ },
+ "piezas": [
+  {
+   "id": "asiento",
+   "cantidad": 1,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     900.0,
+     0.0
+    ],
+    [
+     "L",
+     900.0,
+     300.0
+    ],
+    [
+     "L",
+     0.0,
+     300.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      "M",
+      60.0,
+      56.66666666666667
+     ],
+     [
+      "L",
+      75.0,
+      56.66666666666667
+     ],
+     [
+      "L",
+      75.0,
+      116.66666666666667
+     ],
+     [
+      "L",
+      60.0,
+      116.66666666666667
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      60.0,
+      120.0
+     ],
+     [
+      "L",
+      75.0,
+      120.0
+     ],
+     [
+      "L",
+      75.0,
+      180.0
+     ],
+     [
+      "L",
+      60.0,
+      180.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      60.0,
+      183.33333333333334
+     ],
+     [
+      "L",
+      75.0,
+      183.33333333333334
+     ],
+     [
+      "L",
+      75.0,
+      243.33333333333334
+     ],
+     [
+      "L",
+      60.0,
+      243.33333333333334
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      825.0,
+      56.66666666666667
+     ],
+     [
+      "L",
+      840.0,
+      56.66666666666667
+     ],
+     [
+      "L",
+      840.0,
+      116.66666666666667
+     ],
+     [
+      "L",
+      825.0,
+      116.66666666666667
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      825.0,
+      120.0
+     ],
+     [
+      "L",
+      840.0,
+      120.0
+     ],
+     [
+      "L",
+      840.0,
+      180.0
+     ],
+     [
+      "L",
+      825.0,
+      180.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      825.0,
+      183.33333333333334
+     ],
+     [
+      "L",
+      840.0,
+      183.33333333333334
+     ],
+     [
+      "L",
+      840.0,
+      243.33333333333334
+     ],
+     [
+      "L",
+      825.0,
+      243.33333333333334
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      153.33333333333334,
+      30.0
+     ],
+     [
+      "L",
+      213.33333333333334,
+      30.0
+     ],
+     [
+      "L",
+      213.33333333333334,
+      45.0
+     ],
+     [
+      "L",
+      153.33333333333334,
+      45.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      420.0,
+      30.0
+     ],
+     [
+      "L",
+      480.0,
+      30.0
+     ],
+     [
+      "L",
+      480.0,
+      45.0
+     ],
+     [
+      "L",
+      420.0,
+      45.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      686.6666666666667,
+      30.0
+     ],
+     [
+      "L",
+      746.6666666666667,
+      30.0
+     ],
+     [
+      "L",
+      746.6666666666667,
+      45.0
+     ],
+     [
+      "L",
+      686.6666666666667,
+      45.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      153.33333333333334,
+      255.0
+     ],
+     [
+      "L",
+      213.33333333333334,
+      255.0
+     ],
+     [
+      "L",
+      213.33333333333334,
+      270.0
+     ],
+     [
+      "L",
+      153.33333333333334,
+      270.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      420.0,
+      255.0
+     ],
+     [
+      "L",
+      480.0,
+      255.0
+     ],
+     [
+      "L",
+      480.0,
+      270.0
+     ],
+     [
+      "L",
+      420.0,
+      270.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      686.6666666666667,
+      255.0
+     ],
+     [
+      "L",
+      746.6666666666667,
+      255.0
+     ],
+     [
+      "L",
+      746.6666666666667,
+      270.0
+     ],
+     [
+      "L",
+      686.6666666666667,
+      270.0
+     ],
+     [
+      "Z"
+     ]
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       67.5,
+       59.66666666666667
+      ],
+      [
+       67.5,
+       113.66666666666667
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       67.5,
+       123.0
+      ],
+      [
+       67.5,
+       177.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       67.5,
+       186.33333333333334
+      ],
+      [
+       67.5,
+       240.33333333333334
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       832.5,
+       59.66666666666667
+      ],
+      [
+       832.5,
+       113.66666666666667
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       832.5,
+       123.0
+      ],
+      [
+       832.5,
+       177.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       832.5,
+       186.33333333333334
+      ],
+      [
+       832.5,
+       240.33333333333334
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       156.33333333333334,
+       37.5
+      ],
+      [
+       210.33333333333334,
+       37.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       423.0,
+       37.5
+      ],
+      [
+       477.0,
+       37.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       689.6666666666667,
+       37.5
+      ],
+      [
+       743.6666666666667,
+       37.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       156.33333333333334,
+       262.5
+      ],
+      [
+       210.33333333333334,
+       262.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       423.0,
+       262.5
+      ],
+      [
+       477.0,
+       262.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       689.6666666666667,
+       262.5
+      ],
+      [
+       743.6666666666667,
+       262.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 8,
+     "rampa": 25.0
+    }
+   ]
+  },
+  {
+   "id": "lateral",
+   "cantidad": 2,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     300.0,
+     0.0
+    ],
+    [
+     "L",
+     300.0,
+     435.0
+    ],
+    [
+     "L",
+     243.33333333333334,
+     435.0
+    ],
+    [
+     "L",
+     243.33333333333334,
+     450.0
+    ],
+    [
+     "L",
+     183.33333333333334,
+     450.0
+    ],
+    [
+     "L",
+     183.33333333333334,
+     435.0
+    ],
+    [
+     "L",
+     180.0,
+     435.0
+    ],
+    [
+     "L",
+     180.0,
+     450.0
+    ],
+    [
+     "L",
+     120.0,
+     450.0
+    ],
+    [
+     "L",
+     120.0,
+     435.0
+    ],
+    [
+     "L",
+     116.66666666666667,
+     435.0
+    ],
+    [
+     "L",
+     116.66666666666667,
+     450.0
+    ],
+    [
+     "L",
+     56.66666666666667,
+     450.0
+    ],
+    [
+     "L",
+     56.66666666666667,
+     435.0
+    ],
+    [
+     "L",
+     0.0,
+     435.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      "M",
+      30.0,
+      360.0
+     ],
+     [
+      "L",
+      45.0,
+      360.0
+     ],
+     [
+      "L",
+      45.0,
+      410.0
+     ],
+     [
+      "L",
+      30.0,
+      410.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      255.0,
+      360.0
+     ],
+     [
+      "L",
+      270.0,
+      360.0
+     ],
+     [
+      "L",
+      270.0,
+      410.0
+     ],
+     [
+      "L",
+      255.0,
+      410.0
+     ],
+     [
+      "Z"
+     ]
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       37.5,
+       363.0
+      ],
+      [
+       37.5,
+       407.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       262.5,
+       363.0
+      ],
+      [
+       262.5,
+       407.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 6,
+     "rampa": 25.0
+    }
+   ]
+  },
+  {
+   "id": "faldon",
+   "cantidad": 2,
+   "contorno": [
+    [
+     "M",
+     25.0,
+     0.0
+    ],
+    [
+     "L",
+     775.0,
+     0.0
+    ],
+    [
+     "L",
+     775.0,
+     25.0
+    ],
+    [
+     "L",
+     800.0,
+     25.0
+    ],
+    [
+     "L",
+     800.0,
+     75.0
+    ],
+    [
+     "L",
+     775.0,
+     75.0
+    ],
+    [
+     "L",
+     775.0,
+     100.0
+    ],
+    [
+     "L",
+     696.6666666666667,
+     100.0
+    ],
+    [
+     "L",
+     696.6666666666667,
+     115.0
+    ],
+    [
+     "L",
+     636.6666666666667,
+     115.0
+    ],
+    [
+     "L",
+     636.6666666666667,
+     100.0
+    ],
+    [
+     "L",
+     430.0,
+     100.0
+    ],
+    [
+     "L",
+     430.0,
+     115.0
+    ],
+    [
+     "L",
+     370.0,
+     115.0
+    ],
+    [
+     "L",
+     370.0,
+     100.0
+    ],
+    [
+     "L",
+     163.33333333333334,
+     100.0
+    ],
+    [
+     "L",
+     163.33333333333334,
+     115.0
+    ],
+    [
+     "L",
+     103.33333333333334,
+     115.0
+    ],
+    [
+     "L",
+     103.33333333333334,
+     100.0
+    ],
+    [
+     "L",
+     25.0,
+     100.0
+    ],
+    [
+     "L",
+     25.0,
+     75.0
+    ],
+    [
+     "L",
+     0.0,
+     75.0
+    ],
+    [
+     "L",
+     0.0,
+     25.0
+    ],
+    [
+     "L",
+     25.0,
+     25.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 6,
+     "rampa": 25.0
+    }
+   ]
+  }
+ ],
+ "ensamble": [
+  {
+   "pieza": "asiento",
+   "copia": 0,
+   "pos": [
+    0.0,
+    0.0,
+    435.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    0.0,
+    300.0
+   ]
+  },
+  {
+   "pieza": "lateral",
+   "copia": 0,
+   "pos": [
+    60.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "explota": [
+    -320.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "lateral",
+   "copia": 1,
+   "pos": [
+    825.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "explota": [
+    320.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "faldon",
+   "copia": 0,
+   "pos": [
+    50.0,
+    45.0,
+    335.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    -200.0,
+    -120.0
+   ]
+  },
+  {
+   "pieza": "faldon",
+   "copia": 1,
+   "pos": [
+    50.0,
+    270.0,
+    335.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    200.0,
+    -120.0
+   ]
+  }
+ ],
+ "armado": [
+  {
+   "paso": 1,
+   "texto": {
+    "es": "Para los dos laterales con las espigas hacia arriba, separados 750 mm.",
+    "en": "Stand both sides with the tenons up, 750 mm apart."
+   },
+   "piezas": [
+    "lateral"
+   ]
+  },
+  {
+   "paso": 2,
+   "texto": {
+    "es": "Mete los dos faldones en las cajas de los laterales. Son los que aguantan el peso: si no entran, lija la espiga, no agrandes la caja.",
+    "en": "Slot both aprons into the side mortises. They carry the load: if tight, sand the tenon, do not widen the mortise."
+   },
+   "piezas": [
+    "faldon"
+   ]
+  },
+  {
+   "paso": 3,
+   "texto": {
+    "es": "Baja el asiento hasta que las doce espigas asomen por sus cajas.",
+    "en": "Lower the seat until all twelve tenons come through their mortises."
+   },
+   "piezas": [
+    "asiento"
+   ]
+  },
+  {
+   "paso": 4,
+   "texto": {
+    "es": "Mete una cuña en cada espiga, o pon cola si no lo vas a desarmar.",
+    "en": "Drive a wedge into each tenon, or glue it if you will not take it apart."
+   }
+  }
+ ],
+ "etiquetas": [
+  "mueble",
+  "caja-y-espiga",
+  "aguanta-una-persona"
+ ]
+}

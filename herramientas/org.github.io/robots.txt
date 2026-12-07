@@ -1,0 +1,4 @@
+# Para el repo talla-app/talla-app.github.io (la raíz del sitio de la organización): copia este archivo ahí.
+User-agent: *
+Allow: /
+Sitemap: https://talla-app.github.io/talla/sitemap.xml

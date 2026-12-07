@@ -1,0 +1,822 @@
+{
+ "formato": 2,
+ "id": "caja-sin-tornillos",
+ "categoria": "caja",
+ "estilo": "japandi",
+ "nombre": {
+  "es": "Caja sin tornillos",
+  "en": "Screwless box"
+ },
+ "descripcion": {
+  "es": "Caja de 20×15×10 cm en MDF de 15 mm: las lengüetas entran en las ranuras de la base.",
+  "en": "20×15×10 cm box in 15 mm MDF: the tabs slot into the base."
+ },
+ "material": {
+  "tipo": "mdf",
+  "grueso": 15.0,
+  "plancha": [
+   1520.0,
+   2440.0
+  ]
+ },
+ "union": "ranura-y-lengueta",
+ "parametros": {
+  "largo": 200.0,
+  "fondo": 150.0,
+  "alto": 100.0
+ },
+ "piezas": [
+  {
+   "id": "base",
+   "cantidad": 1,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     150.0
+    ],
+    [
+     "L",
+     0.0,
+     150.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      "M",
+      13.333333333333336,
+      0.0
+     ],
+     [
+      "L",
+      53.333333333333336,
+      0.0
+     ],
+     [
+      "L",
+      53.333333333333336,
+      15.0
+     ],
+     [
+      "L",
+      13.333333333333336,
+      15.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      80.0,
+      0.0
+     ],
+     [
+      "L",
+      120.0,
+      0.0
+     ],
+     [
+      "L",
+      120.0,
+      15.0
+     ],
+     [
+      "L",
+      80.0,
+      15.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      146.66666666666669,
+      0.0
+     ],
+     [
+      "L",
+      186.66666666666669,
+      0.0
+     ],
+     [
+      "L",
+      186.66666666666669,
+      15.0
+     ],
+     [
+      "L",
+      146.66666666666669,
+      15.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      13.333333333333336,
+      135.0
+     ],
+     [
+      "L",
+      53.333333333333336,
+      135.0
+     ],
+     [
+      "L",
+      53.333333333333336,
+      150.0
+     ],
+     [
+      "L",
+      13.333333333333336,
+      150.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      80.0,
+      135.0
+     ],
+     [
+      "L",
+      120.0,
+      135.0
+     ],
+     [
+      "L",
+      120.0,
+      150.0
+     ],
+     [
+      "L",
+      80.0,
+      150.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      146.66666666666669,
+      135.0
+     ],
+     [
+      "L",
+      186.66666666666669,
+      135.0
+     ],
+     [
+      "L",
+      186.66666666666669,
+      150.0
+     ],
+     [
+      "L",
+      146.66666666666669,
+      150.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      0.0,
+      25.0
+     ],
+     [
+      "L",
+      15.0,
+      25.0
+     ],
+     [
+      "L",
+      15.0,
+      65.0
+     ],
+     [
+      "L",
+      0.0,
+      65.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      0.0,
+      85.0
+     ],
+     [
+      "L",
+      15.0,
+      85.0
+     ],
+     [
+      "L",
+      15.0,
+      125.0
+     ],
+     [
+      "L",
+      0.0,
+      125.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      185.0,
+      25.0
+     ],
+     [
+      "L",
+      200.0,
+      25.0
+     ],
+     [
+      "L",
+      200.0,
+      65.0
+     ],
+     [
+      "L",
+      185.0,
+      65.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      185.0,
+      85.0
+     ],
+     [
+      "L",
+      200.0,
+      85.0
+     ],
+     [
+      "L",
+      200.0,
+      125.0
+     ],
+     [
+      "L",
+      185.0,
+      125.0
+     ],
+     [
+      "Z"
+     ]
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       16.333333333333336,
+       7.5
+      ],
+      [
+       50.333333333333336,
+       7.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       83.0,
+       7.5
+      ],
+      [
+       117.0,
+       7.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       149.66666666666669,
+       7.5
+      ],
+      [
+       183.66666666666669,
+       7.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       16.333333333333336,
+       142.5
+      ],
+      [
+       50.333333333333336,
+       142.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       83.0,
+       142.5
+      ],
+      [
+       117.0,
+       142.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       149.66666666666669,
+       142.5
+      ],
+      [
+       183.66666666666669,
+       142.5
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       7.5,
+       28.0
+      ],
+      [
+       7.5,
+       62.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       7.5,
+       88.0
+      ],
+      [
+       7.5,
+       122.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       192.5,
+       28.0
+      ],
+      [
+       192.5,
+       62.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       192.5,
+       88.0
+      ],
+      [
+       192.5,
+       122.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 6,
+     "rampa": 20.0
+    }
+   ]
+  },
+  {
+   "id": "lado-largo",
+   "cantidad": 2,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     13.333333333333336,
+     0.0
+    ],
+    [
+     "L",
+     13.333333333333336,
+     -15.0
+    ],
+    [
+     "L",
+     53.333333333333336,
+     -15.0
+    ],
+    [
+     "L",
+     53.333333333333336,
+     0.0
+    ],
+    [
+     "L",
+     80.0,
+     0.0
+    ],
+    [
+     "L",
+     80.0,
+     -15.0
+    ],
+    [
+     "L",
+     120.0,
+     -15.0
+    ],
+    [
+     "L",
+     120.0,
+     0.0
+    ],
+    [
+     "L",
+     146.66666666666669,
+     0.0
+    ],
+    [
+     "L",
+     146.66666666666669,
+     -15.0
+    ],
+    [
+     "L",
+     186.66666666666669,
+     -15.0
+    ],
+    [
+     "L",
+     186.66666666666669,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     100.0
+    ],
+    [
+     "L",
+     0.0,
+     100.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 5,
+     "rampa": 20.0
+    }
+   ]
+  },
+  {
+   "id": "lado-corto",
+   "cantidad": 2,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     10.0,
+     0.0
+    ],
+    [
+     "L",
+     10.0,
+     -15.0
+    ],
+    [
+     "L",
+     50.0,
+     -15.0
+    ],
+    [
+     "L",
+     50.0,
+     0.0
+    ],
+    [
+     "L",
+     70.0,
+     0.0
+    ],
+    [
+     "L",
+     70.0,
+     -15.0
+    ],
+    [
+     "L",
+     110.0,
+     -15.0
+    ],
+    [
+     "L",
+     110.0,
+     0.0
+    ],
+    [
+     "L",
+     120.0,
+     0.0
+    ],
+    [
+     "L",
+     120.0,
+     100.0
+    ],
+    [
+     "L",
+     0.0,
+     100.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 15.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 4,
+     "rampa": 20.0
+    }
+   ]
+  }
+ ],
+ "ensamble": [
+  {
+   "pieza": "base",
+   "copia": 0,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    0.0,
+    -140.0
+   ]
+  },
+  {
+   "pieza": "lado-largo",
+   "copia": 0,
+   "pos": [
+    0.0,
+    15.0,
+    15.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    -170.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "lado-largo",
+   "copia": 1,
+   "pos": [
+    0.0,
+    150.0,
+    15.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    170.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "lado-corto",
+   "copia": 0,
+   "pos": [
+    0.0,
+    15.0,
+    15.0
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "explota": [
+    -200.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "lado-corto",
+   "copia": 1,
+   "pos": [
+    185.0,
+    15.0,
+    15.0
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "explota": [
+    200.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "armado": [
+  {
+   "paso": 1,
+   "texto": {
+    "es": "Pon la base en la mesa, con las ranuras hacia arriba.",
+    "en": "Lay the base on the table, slots facing up."
+   },
+   "piezas": [
+    "base"
+   ]
+  },
+  {
+   "paso": 2,
+   "texto": {
+    "es": "Mete los dos lados largos en sus ranuras. Entran a presión: si cuesta, lija la lengüeta.",
+    "en": "Push both long sides into their slots. They are a press fit: sand the tab if tight."
+   },
+   "piezas": [
+    "lado-largo"
+   ]
+  },
+  {
+   "paso": 3,
+   "texto": {
+    "es": "Mete los dos lados cortos entre los largos.",
+    "en": "Push the two short sides in between the long ones."
+   },
+   "piezas": [
+    "lado-corto"
+   ]
+  },
+  {
+   "paso": 4,
+   "texto": {
+    "es": "Si quieres que quede fija, pon cola en las lengüetas antes del paso 2.",
+    "en": "For a permanent box, glue the tabs before step 2."
+   }
+  }
+ ],
+ "etiquetas": [
+  "sin-tornillos",
+  "encaje"
+ ]
+}

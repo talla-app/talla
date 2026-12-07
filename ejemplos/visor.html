@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- Banco de pruebas del visor 3D de Talla, fuera de la app: carga una receta de recetas/ y la muestra.
+     Sirve para mirar el 3D sin levantar la app nativa:
+       cd <carpeta de talla> && python3 -m http.server 8777
+       y abre http://localhost:8777/ejemplos/visor.html
+     No es parte de la app ni se empaqueta. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Visor de Talla</title>
+<style>
+  :root { color-scheme: dark; --fondo: #0d1014; --panel: #161b22; --linea: #2a323d; --texto: #e6edf3; --suave: #8b949e; --acento: #e8a33d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--fondo); color: var(--texto);
+         font: 14px/1.5 -apple-system, system-ui, sans-serif; }
+  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--linea); background: var(--panel); }
+  h1 { font-size: 14px; margin: 0 8px 0 0; font-weight: 600; letter-spacing: .02em; }
+  button, select { font: inherit; color: var(--texto); background: #1f2630; border: 1px solid var(--linea); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--acento); }
+  button.on { background: var(--acento); color: #16110a; border-color: var(--acento); font-weight: 600; }
+  #escena { flex: 1; position: relative; min-height: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #datos { padding: 8px 14px; border-top: 1px solid var(--linea); background: var(--panel); color: var(--suave); font-size: 12px; }
+  #aviso { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; color: var(--suave); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Visor de Talla</h1>
+  <select id="receta"></select>
+  <button id="explotar">Explotar</button>
+  <button id="compilar">Alambre</button>
+  <button id="girar">Girar solo</button>
+  <button id="frente">De frente</button>
+</header>
+<div id="escena"><canvas id="lienzo"></canvas><div id="aviso">Este equipo no tiene WebGL: el visor 3D no se puede mostrar.</div></div>
+<div id="datos">cargando…</div>
+
+<script src="../ui/motor/geometria.js"></script>
+<script src="../ui/motor/visor.js"></script>
+<script>
+(function () {
+  "use strict";
+  const RECETAS = ["banco-nordico", "caja-sin-tornillos", "numero-casa"];
+  const $ = (s) => document.querySelector(s);
+  const sel = $("#receta");
+  for (const r of RECETAS) {
+    const o = document.createElement("option");
+    o.value = r;
+    o.textContent = r;
+    sel.appendChild(o);
+  }
+
+  const visor = TallaVisor.crear($("#lienzo"), { alSinGL: () => { $("#aviso").style.display = "grid"; } });
+  if (!visor) {
+    $("#datos").textContent = "sin WebGL";
+    window.tallaListo = true;
+    return;
+  }
+  window.tallaVisor = visor;
+
+  let abierto = false, alambre = false, girando = false, rec = null;
+
+  async function cargar(id) {
+    const r = await fetch("../recetas/" + id + ".json").then((x) => x.json());
+    rec = r;
+    visor.poner(r);
+    visor.girar(0.6, 0.42);
+    visor.zoom(1);
+    abierto = false;
+    alambre = false;
+    $("#explotar").classList.remove("on");
+    $("#compilar").classList.remove("on");
+    await visor.compilar(1, 0);
+    await visor.explotar(0, 0);
+    await visor.aparecer(1, 0);
+    const copias = r.ensamble.length;
+    const cortes = r.piezas.reduce((a, p) => a + p.cantidad, 0);
+    const huecos = r.piezas.reduce((a, p) => a + (p.huecos || []).length, 0);
+    $("#datos").textContent = `${r.nombre.es} · ${r.material.tipo} de ${r.material.grueso} mm · unión ${r.union} · `
+      + `${r.piezas.length} piezas distintas, ${cortes} por cortar, ${copias} en el ensamble, ${huecos} cajas · `
+      + `${visor.estado().cuerpos} cuerpos en pantalla`;
+    window.tallaListo = true;
+  }
+
+  sel.onchange = () => cargar(sel.value);
+  $("#explotar").onclick = (e) => {
+    abierto = !abierto;
+    e.target.classList.toggle("on", abierto);
+    e.target.textContent = abierto ? "Armar" : "Explotar";
+    visor.explotar(abierto ? 1 : 0);
+  };
+  $("#compilar").onclick = (e) => {
+    alambre = !alambre;
+    e.target.classList.toggle("on", alambre);
+    e.target.textContent = alambre ? "Sólido" : "Alambre";
+    visor.compilar(alambre ? 0 : 1);
+  };
+  $("#frente").onclick = () => visor.girar(0.6, 0.42);
+  $("#girar").onclick = (e) => {
+    girando = !girando;
+    e.target.classList.toggle("on", girando);
+    if (girando) {
+      const t0 = performance.now();
+      const paso = (t) => {
+        if (!girando) return;
+        visor.girar(0.6 + (t - t0) / 3000, undefined);
+        requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    }
+  };
+
+  cargar(RECETAS[0]);
+})();
+</script>
+</body>
+</html>
