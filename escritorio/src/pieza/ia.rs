@@ -7,11 +7,21 @@
 //! - La IA corre en una carpeta temporal vacía, sin herramientas ni servidores MCP y sin la memoria de la persona.
 //! - El pedido NUNCA va como argumento del proceso: va por la entrada estándar o en un archivo de la carpeta temporal.
 //! - Material opcional (fotos, PDF): se copia a la carpeta temporal y la IA solo puede leer esas copias.
+//! - Fotos sin herramientas (`imagenes`): Claude las recibe dentro del pedido por la entrada estándar (`--input-format
+//!   stream-json`, bloques «image» en base64) y Codex con `-i`. Gemini no puede (`puede_ver`): error «no_ve», nunca sin la foto.
 //! - Leer una carpeta (solo lectura, nunca los secretos) o escribir en una carpeta (solo ahí, sin terminal ni internet).
 //! - Nunca se quitan protecciones para que un CLI viejo funcione: se pregunta antes qué conoce (`soporta`).
 //! - La IA no recibe las variables de entorno de la app (`<PREFIJO>_*`).
 //! - Los errores salen como código + plantilla + valores, para que la interfaz los traduzca.
 //! - En vivo (`preguntar_vivo`): qué lee, busca y escribe la IA, cuántos tokens usa, y se puede detener.
+//! - Esfuerzo opcional (`esfuerzo`, uno de `ESFUERZOS`): Claude y Antigravity con `--effort`, Codex con `-c
+//!   model_reasoning_effort=…`, cada uno solo si su CLI lo conoce. El Gemini CLI no tiene la opción: ahí se ignora.
+//! - Sin internet: Codex trae su búsqueda web prendida de fábrica («cached», Config basics, «Web search mode»). Se apaga siempre
+//!   con `-c web_search="disabled"` si su CLI conoce `-c`; un Codex que no lo conoce es anterior a esa búsqueda.
+//! - Buscar en internet, solo si la app lo pide (`buscar`) y nada más: Claude con `--tools WebSearch` (la búsqueda la hace
+//!   Anthropic: el computador no visita ninguna página) y Codex con `-c web_search="cached"` (un índice de OpenAI, sin páginas en
+//!   vivo). Sin material, sin carpetas y sin ninguna otra herramienta. Gemini no (`puede_buscar`): error «no_busca». Lo que
+//!   vuelve es texto de afuera: la app lo revisa con una lista blanca antes de usarlo.
 //!
 //! Uso:
 //! ```ignore
@@ -43,10 +53,20 @@ const SIN_MEMORIA_CLAUDE: [(&str, &str); 2] = [("CLAUDE_CODE_DISABLE_CLAUDE_MDS"
 const PROHIBIDO: [&str; 8] = ["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "WebFetch", "WebSearch", "Task"];
 /// Lo que sí puede usar Claude al escribir (y nada más: ni terminal, ni internet, ni subagentes).
 const ESCRIBE_CLAUDE: [&str; 6] = ["Read", "Glob", "Grep", "Edit", "Write", "MultiEdit"];
+/// Cuánto razona la IA (`esfuerzo`): los niveles que nombran los tres CLI. Claude Code: `--effort <level>` (`claude --help` de la
+/// 2.1.220). Codex: `model_reasoning_effort` (Config Reference) por `codex exec -c` (Developer commands). Antigravity: `--effort`
+/// (CLI reference y Headless mode). El Gemini CLI no tiene una opción para esto (CLI reference): ahí se ignora.
+pub const ESFUERZOS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 /// Herramientas que Claude Code ya no trae desde esa versión (solo se quitan si el CLI conoce --tools).
 const RETIRADAS: [(&str, (u32, u32, u32)); 1] = [("MultiEdit", (2, 1, 0))];
 /// Errores que la persona arregla en la app: a estos se les suma la «ayuda» de app.json.
-const CON_AYUDA: [&str; 2] = ["no_instalada", "actualizar"];
+const CON_AYUDA: [&str; 4] = ["no_instalada", "actualizar", "no_ve", "no_busca"];
+/// Fotos que la IA mira sin herramientas: el tipo sale de los primeros bytes, nunca del nombre del archivo.
+const TIPOS_IMAGEN: [(&str, &str); 4] = [("image/png", ".png"), ("image/jpeg", ".jpg"), ("image/gif", ".gif"), ("image/webp", ".webp")];
+/// Topes: la entrada estándar de `claude -p` admite 10 MB con el pedido adentro, y en base64 una foto crece un tercio.
+pub const MAX_IMAGEN: u64 = 3 * 1024 * 1024;
+pub const MAX_IMAGENES: usize = 4;
+pub const MAX_IMAGENES_TOTAL: u64 = 6 * 1024 * 1024;
 const INSTRUCCION_ARCHIVO: &str = "Lee el archivo instrucciones.md de esta carpeta (y el material que menciona) y haz exactamente lo que \
     pide. Entrega solo el resultado pedido, sin comentarios. No modifiques ni crees archivos.";
 const LEE_CODEX: [&str; 8] = ["cat", "sed", "head", "tail", "nl", "less", "bat", "wc"];
@@ -61,6 +81,9 @@ pub fn plantilla(codigo: &str) -> &'static str {
         "sin_respuesta_corta" => "{ia} no respondió.",
         "actualizar" => "Actualiza {ia} para usarla con {app}: tu versión no conoce las protecciones que necesitamos.",
         "detenido" => "Detuviste a {ia}.",
+        "no_ve" => "{ia} no puede mirar fotos. Claude y ChatGPT (Codex) sí pueden.",
+        "imagen" => "No pude mandarle la foto a {ia}: tiene que ser PNG, JPEG, GIF o WebP, y más liviana.",
+        "no_busca" => "{ia} no puede buscar en internet. Claude y ChatGPT (Codex) sí pueden.",
         _ => "No conozco esa IA.",
     }
 }
@@ -116,6 +139,8 @@ pub enum Evento {
     Busca { patron: String, ruta: Option<String> },
     /// Tokens que la IA dice haber usado: «entrada» lo nuevo que leyó, «cache» lo que reusó, «salida» lo que escribió.
     Uso { entrada: u64, cache: u64, salida: u64 },
+    /// Una búsqueda en internet (solo con `buscar`): lo que la IA buscó.
+    Web { consulta: String },
 }
 
 impl Evento {
@@ -126,6 +151,7 @@ impl Evento {
             Evento::Busca { patron, ruta: Some(r) } => json!({"t": "busca", "patron": patron, "ruta": r}),
             Evento::Busca { patron, ruta: None } => json!({"t": "busca", "patron": patron}),
             Evento::Uso { entrada, cache, salida } => json!({"t": "uso", "entrada": entrada, "cache": cache, "salida": salida}),
+            Evento::Web { consulta } => json!({"t": "web", "consulta": consulta}),
         }
     }
 }
@@ -144,11 +170,19 @@ pub struct Opciones {
     pub modelo: Option<String>,
     /// Una carpeta donde la IA puede EDITAR archivos (solo ahí, sin terminal). Antes, `puede_escribir()`.
     pub escribir: Option<PathBuf>,
+    /// Fotos que la IA MIRA sin herramientas (PNG, JPEG, GIF o WebP; hasta `MAX_IMAGENES`). Antes, `puede_ver()`.
+    pub imagenes: Vec<PathBuf>,
+    /// Cuánto razona la IA, uno de `ESFUERZOS` («low» … «max»). Va solo si su CLI lo conoce (el Gemini CLI no).
+    pub esfuerzo: Option<String>,
+    /// La IA puede buscar en internet, y nada más (sin material ni carpetas). Antes, `puede_buscar()`. Lo que responde es texto
+    /// de afuera: revísalo con una lista blanca.
+    pub buscar: bool,
 }
 
 impl Opciones {
     pub fn de(ia: &str) -> Self {
-        Opciones { ia: ia.into(), timeout: Duration::from_secs(600), archivos: vec![], leer: None, no_leer: vec![], modelo: None, escribir: None }
+        Opciones { ia: ia.into(), timeout: Duration::from_secs(600), archivos: vec![], leer: None, no_leer: vec![], modelo: None, escribir: None,
+            imagenes: vec![], esfuerzo: None, buscar: false }
     }
 }
 
@@ -156,6 +190,12 @@ impl Opciones {
 enum Falla {
     NoInstalada,
     VersionVieja,
+    /// Esa IA no mira fotos: el pedido no sale sin la foto.
+    NoVe,
+    /// La foto no es PNG, JPEG, GIF ni WebP, pesa demasiado o son demasiadas.
+    ImagenMala,
+    /// Esa IA no busca en internet con solo esa herramienta: el pedido no sale.
+    NoBusca,
     Otra(String),
 }
 
@@ -273,7 +313,9 @@ pub fn comando(ia: &str) -> Option<PathBuf> {
 
 /// Las tres IA, con si están instaladas.
 pub fn lista() -> Vec<Value> {
-    IAS.iter().map(|(id, _, n)| json!({"id": id, "nombre": n, "instalada": comando(id).is_some()})).collect()
+    IAS.iter()
+        .map(|(id, _, n)| json!({"id": id, "nombre": n, "instalada": comando(id).is_some(), "ve": puede_ver(id), "busca": puede_buscar(id)}))
+        .collect()
 }
 
 fn es_agy(cmd: &Path) -> bool {
@@ -284,6 +326,77 @@ fn es_agy(cmd: &Path) -> bool {
 /// Si la IA sabe leer una carpeta con permisos de solo lectura (material o revisión a fondo).
 pub fn puede_leer(ia: &str) -> bool {
     ia != "gemini" || comando(ia).is_some_and(|c| es_agy(&c))
+}
+
+/// Si la IA puede mirar fotos sin herramientas (`imagenes`): Claude, por la entrada estándar en stream-json, y Codex, con
+/// `codex exec --image`. Gemini no: el Gemini CLI lee una imagen solo con su herramienta read_file, y Antigravity en modo sin
+/// pantalla recibe solo bloques de texto.
+pub fn puede_ver(ia: &str) -> bool {
+    matches!(ia, "claude" | "codex")
+}
+
+/// Si la IA puede buscar en internet con solo esa herramienta (`buscar`). Claude: `--tools WebSearch` («CLI reference»: --tools
+/// deja disponibles solo las herramientas que nombra), y la búsqueda corre en los servidores de Anthropic. Codex: `-c
+/// web_search="cached"` («Config basics», «Web search mode»: resultados de un índice de OpenAI, sin páginas en vivo). Gemini no:
+/// el Gemini CLI deja solo una herramienta con una política aparte (`--allowed-tools` está obsoleto, «Policy Engine»), y
+/// Antigravity no tiene cómo.
+pub fn puede_buscar(ia: &str) -> bool {
+    matches!(ia, "claude" | "codex")
+}
+
+/// El tipo de una foto por sus primeros bytes; None si no es PNG, JPEG, GIF ni WebP.
+fn tipo_imagen(c: &[u8]) -> Option<&'static str> {
+    if c.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("image/png")
+    } else if c.starts_with(b"\xff\xd8\xff") {
+        Some("image/jpeg")
+    } else if c.starts_with(b"GIF87a") || c.starts_with(b"GIF89a") {
+        Some("image/gif")
+    } else if c.len() >= 12 && &c[..4] == b"RIFF" && &c[8..12] == b"WEBP" {
+        Some("image/webp")
+    } else {
+        None
+    }
+}
+
+/// Las fotos revisadas: (tipo, bytes). Err si una no sirve o si son demasiadas.
+fn leer_imagenes(imagenes: &[PathBuf]) -> Result<Vec<(&'static str, Vec<u8>)>, Falla> {
+    if imagenes.len() > MAX_IMAGENES {
+        return Err(Falla::ImagenMala);
+    }
+    let mut fotos = vec![];
+    let mut total = 0u64;
+    for ruta in imagenes {
+        let mut datos = vec![];
+        fs::File::open(ruta).and_then(|f| f.take(MAX_IMAGEN + 1).read_to_end(&mut datos)).map_err(|_| Falla::ImagenMala)?;
+        total += datos.len() as u64;
+        let tipo = tipo_imagen(&datos).ok_or(Falla::ImagenMala)?;
+        if datos.len() as u64 > MAX_IMAGEN || total > MAX_IMAGENES_TOTAL {
+            return Err(Falla::ImagenMala);
+        }
+        fotos.push((tipo, datos));
+    }
+    Ok(fotos)
+}
+
+/// El pedido con sus fotos como un mensaje de `--input-format stream-json`: una línea JSON por la entrada estándar.
+fn mensaje_claude(prompt: &str, fotos: &[(&str, Vec<u8>)]) -> String {
+    let mut contenido = vec![json!({"type": "text", "text": prompt})];
+    contenido.extend(fotos.iter().map(|(t, d)| json!({"type": "image", "source": {"type": "base64", "media_type": t, "data": base64(d)}})));
+    format!("{}\n", json!({"type": "user", "message": {"role": "user", "content": contenido}, "parent_tool_use_id": null, "session_id": ""}))
+}
+
+/// Base64 estándar, con relleno (sin dependencias).
+fn base64(datos: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::with_capacity(datos.len().div_ceil(3) * 4);
+    for c in datos.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            s.push(if i <= c.len() { T[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' });
+        }
+    }
+    s
 }
 
 /// Si la IA sabe editar archivos limitada a una carpeta (`escribir`): Claude y Codex.
@@ -351,6 +464,11 @@ pub fn evento_claude(linea: &str, al_evento: &mut dyn FnMut(Evento)) -> Option<(
                             al_evento(Evento::Busca { patron: corto(p, 200), ruta: txt("path").map(|r| corto(r, 1000)) });
                         }
                     }
+                    "WebSearch" => {
+                        if let Some(q) = txt("query") {
+                            al_evento(Evento::Web { consulta: corto(q, 200) });
+                        }
+                    }
                     _ => {}
                 }
             }
@@ -373,6 +491,14 @@ pub fn evento_codex(linea: &str, al_evento: &mut dyn FnMut(Evento)) {
     }
     let item = xo.get("item").filter(|v| v.is_object()).or_else(|| xo.get("msg").filter(|v| v.is_object())).unwrap_or(&x);
     let tipo_item = item.get("type").and_then(Value::as_str).unwrap_or("");
+    // Una búsqueda en internet (con `buscar`): un «web_search» con su «query». Se cuenta una vez, al terminar: al empezar puede
+    // no traer la consulta todavía.
+    if tipo_item == "web_search" {
+        if let Some(q) = item.get("query").and_then(Value::as_str).filter(|q| !q.trim().is_empty() && tipo != "item.started") {
+            al_evento(Evento::Web { consulta: corto(q, 200) });
+        }
+        return;
+    }
     if matches!(if tipo.is_empty() { tipo_item } else { tipo }, "item.completed" | "exec_command_end") {
         return;
     }
@@ -594,8 +720,25 @@ impl Ia {
     }
 
     /// Cómo correr la IA en la carpeta temporal `tmp`. Las protecciones se arman SOLO aquí.
+    /// El esfuerzo va solo si el CLI lo conoce: no es una protección, y sin él la IA razona lo de siempre.
     fn armar(&self, prompt: &str, o: &Opciones, tmp: &Path, vivo: bool) -> Result<Armado, Falla> {
         let ia = o.ia.as_str();
+        let esfuerzo = o.esfuerzo.as_deref();
+        if esfuerzo.is_some_and(|e| !ESFUERZOS.contains(&e)) {
+            // Nunca llega a la línea de comandos algo de afuera.
+            return Err(Falla::Otra("Ese esfuerzo no existe: usa uno de ESFUERZOS.".into()));
+        }
+        if !o.imagenes.is_empty() && !puede_ver(ia) {
+            return Err(Falla::NoVe); // nunca se manda el pedido sin la foto
+        }
+        if o.buscar && !puede_buscar(ia) {
+            return Err(Falla::NoBusca);
+        }
+        if o.buscar && (!o.archivos.is_empty() || o.leer.is_some() || o.escribir.is_some()) {
+            // Lo que busca en internet no lee nada del computador: una página no puede pedirle que lea o mande un archivo.
+            return Err(Falla::Otra("Buscar en internet va sin material ni carpetas.".into()));
+        }
+        let fotos = leer_imagenes(&o.imagenes)?;
         let cmd0 = comando(ia).ok_or(Falla::NoInstalada)?;
         let mut leer = o.leer.clone().filter(|l| l.is_dir() && puede_leer(ia));
         let escribir = o.escribir.clone();
@@ -635,16 +778,40 @@ impl Ia {
                 Some(e) => ("workspace-write", e.clone()),
                 None => ("read-only", tmp.to_path_buf()),
             };
-            let mut cmd = vec![cmd0.clone().into_os_string(), os("exec"), os("--skip-git-repo-check"), os("-s"), os(modo), os("-C"),
-                donde.into_os_string(), os("-o"), salida.clone().into_os_string()];
+            let ayuda_exec = self.texto_de(&cmd0, &["exec", "--help"]);
+            if !fotos.is_empty() && !ayuda_exec.is_empty() && !regex_opcion("--image").is_match(&ayuda_exec) {
+                return Err(Falla::VersionVieja);
+            }
+            let mut ver: Vec<PathBuf> = vec![];
+            for (k, (tipo, datos)) in fotos.iter().enumerate() {
+                let ext = TIPOS_IMAGEN.iter().find(|(t, _)| t == tipo).map(|(_, e)| *e).unwrap_or(".png");
+                let destino = tmp.join(format!("foto-{}{ext}", k + 1));
+                fs::write(&destino, datos).map_err(|e| Falla::Otra(e.to_string()))?;
+                ver.push(destino);
+            }
+            ver.extend(copias.iter().filter(|c| {
+                let n = c.to_string_lossy().to_lowercase();
+                IMAGENES.iter().any(|e| n.ends_with(e))
+            }).cloned());
+            // «-i» va justo después de «exec»: recibe varios archivos y, al final, se tragaría el «-» (el pedido por la entrada
+            // estándar) como si fuera una foto más. La opción que sigue lo corta.
+            let mut cmd = vec![cmd0.clone().into_os_string(), os("exec")];
+            for c in ver {
+                cmd.extend([os("-i"), c.into_os_string()]);
+            }
+            cmd.extend([os("--skip-git-repo-check"), os("-s"), os(modo), os("-C"), donde.into_os_string(), os("-o"),
+                salida.clone().into_os_string()]);
             if json_ {
                 cmd.push(os("--json"));
             }
-            for c in &copias {
-                let n = c.to_string_lossy().to_lowercase();
-                if IMAGENES.iter().any(|e| n.ends_with(e)) {
-                    cmd.extend([os("-i"), c.clone().into_os_string()]);
-                }
+            // Su búsqueda web viene prendida de fábrica: se apaga siempre, salvo que la app pida buscar (y entonces, del índice).
+            if regex_opcion("--config").is_match(&ayuda_exec) {
+                cmd.extend([os("-c"), os(if o.buscar { "web_search=\"cached\"" } else { "web_search=\"disabled\"" })]);
+            } else if o.buscar {
+                return Err(Falla::VersionVieja);
+            }
+            if let Some(e) = esfuerzo.filter(|_| regex_opcion("--config").is_match(&ayuda_exec)) {
+                cmd.extend([os("-c"), os(&format!("model_reasoning_effort=\"{e}\""))]); // el valor es TOML: entre comillas es un texto
             }
             if let Some(m) = &o.modelo {
                 cmd.extend([os("-m"), os(m)]);
@@ -659,12 +826,15 @@ impl Ia {
         if ia == "gemini" && es_agy(&cmd0) {
             // Antigravity no lee la entrada estándar: el pedido va SIEMPRE en un archivo; en -p solo va una frase fija.
             fs::write(tmp.join("instrucciones.md"), &prompt).map_err(|e| Falla::Otra(e.to_string()))?;
-            let mut cmd = vec![cmd0.into_os_string(), os("--output-format"), os("text"), os("--sandbox"), os("--add-dir"), tmp.as_os_str().into()];
+            let mut cmd = vec![cmd0.clone().into_os_string(), os("--output-format"), os("text"), os("--sandbox"), os("--add-dir"), tmp.as_os_str().into()];
             if let Some(l) = &leer {
                 cmd.extend([os("--add-dir"), l.clone().into_os_string()]);
             }
             if let Some(m) = &o.modelo {
                 cmd.extend([os("--model"), os(m)]);
+            }
+            if let Some(e) = esfuerzo.filter(|_| self.soporta(&cmd0, "--effort")) {
+                cmd.extend([os("--effort"), os(e)]);
             }
             cmd.extend([os("-p"), os(INSTRUCCION_ARCHIVO)]);
             r.cmd = cmd;
@@ -684,13 +854,22 @@ impl Ia {
 
         // Claude Code: sin servidores MCP de la persona y sin su memoria. Las protecciones obligatorias: si el CLI dice que no las
         // conoce, no se corre (se pide actualizarlo).
-        for obligatoria in ["--strict-mcp-config", "--disallowedTools"] {
+        // Con fotos: van dentro del pedido, por la entrada estándar, como bloques «image» de un mensaje stream-json. Así Claude
+        // las mira sin ninguna herramienta.
+        let obligatorias: &[&str] = if fotos.is_empty() { &["--strict-mcp-config", "--disallowedTools"] }
+            else { &["--strict-mcp-config", "--disallowedTools", "--input-format", "stream-json"] };
+        for obligatoria in obligatorias {
             if !self.soporta(&cmd0, obligatoria) && self.conoce_ayuda(&cmd0) {
                 return Err(Falla::VersionVieja);
             }
         }
-        let flujo = vivo && self.soporta(&cmd0, "stream-json");
-        let mut cmd = vec![cmd0.clone().into_os_string(), os("-p"), os("--output-format")];
+        let flujo = !fotos.is_empty() || (vivo && self.soporta(&cmd0, "stream-json"));
+        let mut cmd = vec![cmd0.clone().into_os_string(), os("-p")];
+        if !fotos.is_empty() {
+            cmd.extend([os("--input-format"), os("stream-json")]);
+            r.entrada = Some(mensaje_claude(&prompt, &fotos));
+        }
+        cmd.push(os("--output-format"));
         if flujo {
             cmd.extend([os("stream-json"), os("--verbose")]);
         } else {
@@ -722,6 +901,14 @@ impl Ia {
             if self.soporta(&cmd0, "--tools") {
                 cmd.extend([os("--tools"), os("Read,Glob,Grep")]);
             }
+        } else if o.buscar {
+            // Solo la búsqueda web. Sin --tools no hay cómo dejar una sola herramienta: no se corre.
+            if !self.soporta(&cmd0, "--tools") {
+                return Err(Falla::VersionVieja);
+            }
+            let prohibidas: Vec<&str> = prohibido.iter().copied().filter(|h| *h != "WebSearch").collect();
+            cmd.extend([os("--allowedTools"), os("WebSearch"), os("--disallowedTools"), os(&prohibidas.join(",")), os("--tools"),
+                os("WebSearch")]);
         } else {
             cmd.extend([os("--disallowedTools"), os("*")]);
             if self.soporta(&cmd0, "--tools") {
@@ -730,6 +917,9 @@ impl Ia {
         }
         if let Some(m) = &o.modelo {
             cmd.extend([os("--model"), os(m)]);
+        }
+        if let Some(e) = esfuerzo.filter(|_| self.soporta(&cmd0, "--effort")) {
+            cmd.extend([os("--effort"), os(e)]);
         }
         if self.soporta(&cmd0, "--safe-mode") {
             cmd.push(os("--safe-mode"));
@@ -766,6 +956,9 @@ impl Ia {
             Ok(c) => c,
             Err(Falla::NoInstalada) => return Err(self.error(ia, "no_instalada", "")),
             Err(Falla::VersionVieja) => return Err(self.error(ia, "actualizar", "")),
+            Err(Falla::NoVe) => return Err(self.error(ia, "no_ve", "")),
+            Err(Falla::NoBusca) => return Err(self.error(ia, "no_busca", "")),
+            Err(Falla::ImagenMala) => return Err(self.error(ia, "imagen", "")),
             Err(Falla::Otra(e)) => return Err(self.error(ia, "sin_respuesta", &corto(&e, 300))),
         };
         let mut proceso = Command::new(&c.cmd[0]);
@@ -1104,6 +1297,230 @@ mod pruebas {
         std::env::set_var("PATH", antes);
         assert!(r.as_ref().unwrap_err().detenido(), "{r:?}");
         assert!(inicio.elapsed() < Duration::from_secs(10));
+    }
+
+    #[test]
+    fn base64_como_el_estandar() {
+        assert_eq!([base64(b""), base64(b"M"), base64(b"Ma"), base64(b"Man"), base64(&[0xff, 0xfe, 0xfd, 0x00])],
+            ["", "TQ==", "TWE=", "TWFu", "//79AA=="]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn fotos_sin_herramientas() {
+        use std::os::unix::fs::PermissionsExt;
+        let _g = BLOQUEO.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = Temporal::nueva("prueba").unwrap();
+        for (nombre, ayuda) in [("claude", "--strict-mcp-config --disallowedTools --tools --input-format --output-format stream-json"),
+                                ("codex", "Usage: codex exec --json  -i, --image <FILE>")] {
+            let cmd = dir.0.join(nombre);
+            fs::write(&cmd, format!("#!/bin/sh\ncase \"$1\" in --help) echo '{ayuda}'; exit 0;; \
+                exec) [ \"$2\" = --help ] && echo '{ayuda}' && exit 0;; esac\ncat >/dev/null\n")).unwrap();
+            fs::set_permissions(&cmd, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let antes = std::env::var_os("PATH").unwrap_or_default();
+        let mut rutas = vec![dir.0.clone()];
+        rutas.extend(std::env::split_paths(&antes));
+        std::env::set_var("PATH", std::env::join_paths(rutas).unwrap());
+        let png = b"\x89PNG\r\n\x1a\nresto-de-la-foto".to_vec();
+        let foto = dir.0.join("pieza.jpg"); // el tipo sale de los bytes, no de «.jpg»
+        fs::write(&foto, &png).unwrap();
+        let ia = Ia::nueva(Contexto { app_id: "prueba".into(), app_nombre: "Prueba".into(), prefijo: "PRUEBA".into(),
+            datos: dir.0.clone(), ayuda: String::new() });
+        let tmp = Temporal::nueva("prueba").unwrap();
+        let con = |ia_: &str, fotos: Vec<PathBuf>| {
+            let mut o = Opciones::de(ia_);
+            o.imagenes = fotos;
+            o
+        };
+        // Claude: la foto va dentro del pedido, por la entrada estándar, y sin ninguna herramienta.
+        let a = ia.armado("hola", &con("claude", vec![foto.clone()]), &tmp.0, false).unwrap();
+        let args: Vec<String> = a.cmd.iter().map(|x| x.to_string_lossy().into()).collect();
+        assert!(args.windows(2).any(|w| w == ["--input-format", "stream-json"]), "{args:?}");
+        assert!(args.windows(2).any(|w| w == ["--output-format", "stream-json"]));
+        assert!(args.windows(2).any(|w| w == ["--disallowedTools", "*"]));
+        assert!(args.windows(2).any(|w| w == ["--tools", ""]));
+        assert!(!args.contains(&"--allowedTools".to_string()));
+        assert!(!args.iter().any(|x| x.contains("hola")), "el pedido nunca va como argumento");
+        assert_eq!(a.formato, "claude-json");
+        let m: Value = serde_json::from_str(a.entrada.as_deref().unwrap().trim()).unwrap();
+        assert_eq!(m["message"]["content"][0], json!({"type": "text", "text": "hola"}));
+        assert_eq!(m["message"]["content"][1]["source"], json!({"type": "base64", "media_type": "image/png", "data": base64(&png)}));
+        // Codex: «-i» justo después de «exec», con una copia en la carpeta temporal; el «-» queda al final.
+        let a = ia.armado("hola", &con("codex", vec![foto.clone()]), &tmp.0, false).unwrap();
+        let args: Vec<String> = a.cmd.iter().map(|x| x.to_string_lossy().into()).collect();
+        assert_eq!(&args[1..3], ["exec", "-i"]);
+        assert!(args[3].ends_with("foto-1.png") && args[3] != foto.to_string_lossy());
+        assert_eq!(args[4], "--skip-git-repo-check");
+        assert_eq!(args.last().map(String::as_str), Some("-"));
+        assert_eq!(fs::read(&args[3]).unwrap(), png);
+        // Gemini no mira fotos: el pedido no sale sin ella.
+        assert!(!puede_ver("gemini") && puede_ver("claude") && puede_ver("codex"));
+        assert_eq!(ia.armado("hola", &con("gemini", vec![foto.clone()]), &tmp.0, false).unwrap_err(), "NoVe");
+        let e = ia.preguntar("hola", &con("gemini", vec![foto.clone()])).unwrap_err();
+        assert_eq!((e.codigo.as_str(), e.plantilla.as_str()), ("no_ve", "{ia} no puede mirar fotos. Claude y ChatGPT (Codex) sí pueden."));
+        // Lo que no es foto, o son demasiadas, no sale.
+        let guion = dir.0.join("guion.png");
+        fs::write(&guion, "#!/bin/sh\necho hola\n").unwrap();
+        for fotos in [vec![guion.clone()], vec![foto.clone(); 5], vec![dir.0.join("no-existe.png")]] {
+            assert_eq!(ia.armado("hola", &con("claude", fotos.clone()), &tmp.0, false).unwrap_err(), "ImagenMala");
+            assert_eq!(ia.preguntar("hola", &con("codex", fotos)).unwrap_err().codigo, "imagen");
+        }
+        std::env::set_var("PATH", antes);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn esfuerzo_solo_si_el_cli_lo_conoce() {
+        use std::os::unix::fs::PermissionsExt;
+        let _g = BLOQUEO.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = Temporal::nueva("prueba").unwrap();
+        let cli = |nombre: &str, ayuda: &str| {
+            let cmd = dir.0.join(nombre);
+            fs::write(&cmd, format!("#!/bin/sh\ncase \"$1\" in --help) echo '{ayuda}'; exit 0;; \
+                exec) [ \"$2\" = --help ] && echo '{ayuda}' && exit 0;; esac\ncat >/dev/null\n")).unwrap();
+            fs::set_permissions(&cmd, fs::Permissions::from_mode(0o755)).unwrap();
+        };
+        cli("claude", "--strict-mcp-config --disallowedTools --tools --effort <level>");
+        cli("codex", "Usage: codex exec --json  -c, --config <key=value>");
+        cli("agy", "Usage: agy -p, --print --model --effort --add-dir --sandbox");
+        let antes = std::env::var_os("PATH").unwrap_or_default();
+        let mut rutas = vec![dir.0.clone()];
+        rutas.extend(std::env::split_paths(&antes));
+        std::env::set_var("PATH", std::env::join_paths(rutas).unwrap());
+        let nueva = || Ia::nueva(Contexto { app_id: "prueba".into(), app_nombre: "Prueba".into(), prefijo: "PRUEBA".into(),
+            datos: dir.0.clone(), ayuda: String::new() });
+        let tmp = Temporal::nueva("prueba").unwrap();
+        let con = |ia_: &str, e: &str| {
+            let mut o = Opciones::de(ia_);
+            o.esfuerzo = Some(e.into());
+            o
+        };
+        let args = |ia: &Ia, o: Opciones| -> Vec<String> {
+            ia.armado("hola", &o, &tmp.0, false).unwrap().cmd.iter().map(|x| x.to_string_lossy().into()).collect()
+        };
+        let ia = nueva();
+        let a = args(&ia, con("claude", "low"));
+        assert!(a.windows(2).any(|w| w == ["--effort", "low"]), "{a:?}");
+        assert!(a.windows(2).any(|w| w == ["--disallowedTools", "*"]), "el esfuerzo no cambia las protecciones");
+        let a = args(&ia, con("codex", "high"));
+        assert!(a.windows(2).any(|w| w == ["-c", "model_reasoning_effort=\"high\""]), "{a:?}");
+        assert_eq!(a.last().map(String::as_str), Some("-"));
+        let a = args(&ia, con("gemini", "medium"));
+        assert!(a.windows(2).any(|w| w == ["--effort", "medium"]), "{a:?}");
+        assert_eq!(a[a.len() - 2], "-p");
+        for malo in ["ultra", "LOW", "low --dangerously-skip-permissions", ""] {
+            assert!(ia.armado("hola", &con("claude", malo), &tmp.0, false).unwrap_err().contains("esfuerzo"), "{malo}");
+            assert_eq!(ia.preguntar("hola", &con("codex", malo)).unwrap_err().codigo, "sin_respuesta");
+        }
+        // Un CLI que no lo conoce, y el Gemini CLI (no tiene la opción): sin esfuerzo, con lo de siempre.
+        cli("claude", "--strict-mcp-config --disallowedTools --tools");
+        cli("codex", "Usage: codex exec --json");
+        fs::remove_file(dir.0.join("agy")).unwrap();
+        cli("gemini", "Usage: gemini -m, --model -p, --prompt -o, --output-format");
+        let ia = nueva();
+        for (ia_, valor) in [("claude", "low"), ("codex", "high"), ("gemini", "medium")] {
+            let a = args(&ia, con(ia_, valor));
+            assert!(!a.iter().any(|x| x == "--effort" || x == "-c" || x == valor || x.contains("effort")), "{ia_}: {a:?}");
+        }
+        std::env::set_var("PATH", antes);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn sin_internet_y_buscar_solo_si_se_pide() {
+        use std::os::unix::fs::PermissionsExt;
+        let _g = BLOQUEO.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = Temporal::nueva("prueba").unwrap();
+        let cli = |nombre: &str, ayuda: &str| {
+            let cmd = dir.0.join(nombre);
+            fs::write(&cmd, format!("#!/bin/sh\ncase \"$1\" in --help) echo '{ayuda}'; exit 0;; \
+                exec) [ \"$2\" = --help ] && echo '{ayuda}' && exit 0;; esac\ncat >/dev/null\n")).unwrap();
+            fs::set_permissions(&cmd, fs::Permissions::from_mode(0o755)).unwrap();
+        };
+        cli("claude", "--strict-mcp-config --disallowedTools --tools --input-format --output-format stream-json --safe-mode");
+        cli("codex", "Usage: codex exec --json  -i, --image <FILE>  -c, --config <key=value>");
+        cli("agy", "Usage: agy -p, --print --model --effort --add-dir --sandbox");
+        let antes = std::env::var_os("PATH").unwrap_or_default();
+        let mut rutas = vec![dir.0.clone()];
+        rutas.extend(std::env::split_paths(&antes));
+        std::env::set_var("PATH", std::env::join_paths(rutas).unwrap());
+        let nueva = || Ia::nueva(Contexto { app_id: "prueba".into(), app_nombre: "Prueba".into(), prefijo: "PRUEBA".into(),
+            datos: dir.0.clone(), ayuda: String::new() });
+        let tmp = Temporal::nueva("prueba").unwrap();
+        let buscando = |ia_: &str| {
+            let mut o = Opciones::de(ia_);
+            o.buscar = true;
+            o
+        };
+        let args = |ia: &Ia, o: &Opciones| -> Vec<String> {
+            ia.armado("hola", o, &tmp.0, false).unwrap().cmd.iter().map(|x| x.to_string_lossy().into()).collect()
+        };
+        let ia = nueva();
+        // Codex: su búsqueda web se apaga siempre, también con una foto o con esfuerzo.
+        let png = dir.0.join("pieza.png");
+        fs::write(&png, b"\x89PNG\r\n\x1a\nresto").unwrap();
+        let mut con_foto = Opciones::de("codex");
+        con_foto.imagenes = vec![png.clone()];
+        let mut con_esfuerzo = Opciones::de("codex");
+        con_esfuerzo.esfuerzo = Some("low".into());
+        for o in [Opciones::de("codex"), con_foto, con_esfuerzo] {
+            let a = args(&ia, &o);
+            assert!(a.windows(2).any(|w| w == ["-c", "web_search=\"disabled\""]), "{a:?}");
+            assert!(!a.iter().any(|x| x.contains("cached") || x == "--search"));
+            assert_eq!(a.last().map(String::as_str), Some("-"));
+        }
+        // Buscar: Claude con solo WebSearch, Codex con su índice.
+        let a = args(&ia, &buscando("claude"));
+        assert!(a.windows(2).any(|w| w == ["--tools", "WebSearch"]), "{a:?}");
+        assert!(a.windows(2).any(|w| w == ["--allowedTools", "WebSearch"]));
+        let deny = &a[a.iter().position(|x| x == "--disallowedTools").unwrap() + 1];
+        assert!(!deny.split(',').any(|h| h == "WebSearch"));
+        for h in ["Bash", "Edit", "Write", "WebFetch", "Task"] {
+            assert!(deny.split(',').any(|x| x == h), "{h}: {deny}");
+        }
+        assert!(!a.iter().any(|x| x == "--add-dir" || x.contains("hola")));
+        let a = args(&ia, &buscando("codex"));
+        assert!(a.windows(2).any(|w| w == ["-c", "web_search=\"cached\""]), "{a:?}");
+        assert!(!a.iter().any(|x| x.contains("disabled") || x.contains("live")));
+        assert!(a.windows(2).any(|w| w == ["-s", "read-only"]));
+        // Gemini no busca: el pedido no sale.
+        assert!(puede_buscar("claude") && puede_buscar("codex") && !puede_buscar("gemini"));
+        assert_eq!(ia.armado("hola", &buscando("gemini"), &tmp.0, false).unwrap_err(), "NoBusca");
+        let e = ia.preguntar("hola", &buscando("gemini")).unwrap_err();
+        assert_eq!((e.codigo.as_str(), e.plantilla.as_str()),
+            ("no_busca", "{ia} no puede buscar en internet. Claude y ChatGPT (Codex) sí pueden."));
+        assert!(e.ayuda.is_none() || CON_AYUDA.contains(&"no_busca"));
+        // Lo que busca no lee nada del computador.
+        let mut o = buscando("claude");
+        o.archivos = vec![png.clone()];
+        assert!(ia.armado("hola", &o, &tmp.0, false).unwrap_err().contains("sin material"));
+        let mut o = buscando("claude");
+        o.leer = Some(dir.0.clone());
+        assert!(ia.armado("hola", &o, &tmp.0, false).unwrap_err().contains("sin material"));
+        // Sin la forma de dejar una sola herramienta, no busca.
+        cli("claude", "--strict-mcp-config --disallowedTools --output-format stream-json");
+        cli("codex", "Usage: codex exec --json  -i, --image <FILE>");
+        let ia = nueva();
+        for ia_ in ["claude", "codex"] {
+            assert_eq!(ia.armado("hola", &buscando(ia_), &tmp.0, false).unwrap_err(), "VersionVieja", "{ia_}");
+        }
+        assert!(!args(&ia, &Opciones::de("codex")).iter().any(|x| x == "-c"), "un Codex sin -c es anterior a su búsqueda");
+        std::env::set_var("PATH", antes);
+    }
+
+    #[test]
+    fn eventos_de_busqueda_web() {
+        let (v, _) = eventos_claude(&[r#"{"type":"assistant","message":{"content":[{"type":"tool_use","name":"WebSearch","input":{"query":"silla medidas"}}]}}"#]);
+        assert_eq!(v, vec![Evento::Web { consulta: "silla medidas".into() }]);
+        let mut v = vec![];
+        for l in [r#"{"type":"item.started","item":{"type":"web_search","query":""}}"#,
+                  r#"{"type":"item.completed","item":{"type":"web_search","query":"mesa medidas"}}"#,
+                  r#"{"type":"item.completed","item":{"type":"web_search","query":3}}"#] {
+            evento_codex(l, &mut |e| v.push(e));
+        }
+        assert_eq!(v, vec![Evento::Web { consulta: "mesa medidas".into() }]);
+        assert_eq!(Evento::Web { consulta: "x".into() }.json(), json!({"t": "web", "consulta": "x"}));
     }
 
     static BLOQUEO: Mutex<()> = Mutex::new(());

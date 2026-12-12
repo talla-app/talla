@@ -1,0 +1,689 @@
+{
+ "formato": 2,
+ "id": "repisa-con-barra",
+ "categoria": "repisa",
+ "estilo": "japandi",
+ "nombre": {
+  "es": "Repisa con barra",
+  "en": "Shelf with a rail"
+ },
+ "descripcion": {
+  "es": "Repisa de 60 cm en pino de 18 mm con una barra de fierro para colgar. Sale de una tabla de 30 × 120 cm y un fierro de 12 mm.",
+  "en": "60 cm shelf in 18 mm pine with a steel rail to hang things from. It comes out of one 30 × 120 cm board and a 12 mm steel bar."
+ },
+ "material": {
+  "tipo": "pino",
+  "grueso": 18.0,
+  "plancha": [
+   300.0,
+   1200.0
+  ]
+ },
+ "union": "caja-y-espiga",
+ "parametros": {
+  "largo": 600.0,
+  "fondo": 200.0,
+  "alto": 178.0
+ },
+ "piezas": [
+  {
+   "id": "repisa",
+   "cantidad": 1,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     600.0,
+     0.0
+    ],
+    [
+     "L",
+     600.0,
+     200.0
+    ],
+    [
+     "L",
+     0.0,
+     200.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      "M",
+      40.0,
+      97.0
+     ],
+     [
+      "L",
+      58.0,
+      97.0
+     ],
+     [
+      "L",
+      58.0,
+      137.0
+     ],
+     [
+      "L",
+      40.0,
+      137.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      40.0,
+      27.0
+     ],
+     [
+      "L",
+      58.0,
+      27.0
+     ],
+     [
+      "L",
+      58.0,
+      67.0
+     ],
+     [
+      "L",
+      40.0,
+      67.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      542.0,
+      97.0
+     ],
+     [
+      "L",
+      560.0,
+      97.0
+     ],
+     [
+      "L",
+      560.0,
+      137.0
+     ],
+     [
+      "L",
+      542.0,
+      137.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      542.0,
+      27.0
+     ],
+     [
+      "L",
+      560.0,
+      27.0
+     ],
+     [
+      "L",
+      560.0,
+      67.0
+     ],
+     [
+      "L",
+      542.0,
+      67.0
+     ],
+     [
+      "Z"
+     ]
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       49.0,
+       100.0
+      ],
+      [
+       49.0,
+       134.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       49.0,
+       30.0
+      ],
+      [
+       49.0,
+       64.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       551.0,
+       100.0
+      ],
+      [
+       551.0,
+       134.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       551.0,
+       30.0
+      ],
+      [
+       551.0,
+       64.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 6,
+     "rampa": 20.0
+    }
+   ]
+  },
+  {
+   "id": "respaldo",
+   "cantidad": 1,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     600.0,
+     0.0
+    ],
+    [
+     "L",
+     600.0,
+     70.0
+    ],
+    [
+     "L",
+     0.0,
+     70.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      "M",
+      40.0,
+      17.0
+     ],
+     [
+      "L",
+      58.0,
+      17.0
+     ],
+     [
+      "L",
+      58.0,
+      53.0
+     ],
+     [
+      "L",
+      40.0,
+      53.0
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      542.0,
+      17.0
+     ],
+     [
+      "L",
+      560.0,
+      17.0
+     ],
+     [
+      "L",
+      560.0,
+      53.0
+     ],
+     [
+      "L",
+      542.0,
+      53.0
+     ],
+     [
+      "Z"
+     ]
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       49.0,
+       20.0
+      ],
+      [
+       49.0,
+       50.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       551.0,
+       20.0
+      ],
+      [
+       551.0,
+       50.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 5,
+     "rampa": 20.0
+    }
+   ]
+  },
+  {
+   "id": "escuadra",
+   "cantidad": 2,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     60.0,
+     0.0
+    ],
+    [
+     "L",
+     180.0,
+     100.0
+    ],
+    [
+     "L",
+     180.0,
+     160.0
+    ],
+    [
+     "L",
+     155.0,
+     160.0
+    ],
+    [
+     "L",
+     155.0,
+     178.0
+    ],
+    [
+     "L",
+     115.0,
+     178.0
+    ],
+    [
+     "L",
+     115.0,
+     160.0
+    ],
+    [
+     "L",
+     85.0,
+     160.0
+    ],
+    [
+     "L",
+     85.0,
+     178.0
+    ],
+    [
+     "L",
+     45.0,
+     178.0
+    ],
+    [
+     "L",
+     45.0,
+     160.0
+    ],
+    [
+     "L",
+     0.0,
+     160.0
+    ],
+    [
+     "L",
+     0.0,
+     143.0
+    ],
+    [
+     "L",
+     -18.0,
+     143.0
+    ],
+    [
+     "L",
+     -18.0,
+     107.0
+    ],
+    [
+     "L",
+     0.0,
+     107.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      "M",
+      156.15,
+      115.0
+     ],
+     [
+      "A",
+      6.15,
+      6.15,
+      0,
+      1,
+      1,
+      143.85,
+      115.0
+     ],
+     [
+      "A",
+      6.15,
+      6.15,
+      0,
+      1,
+      1,
+      156.15,
+      115.0
+     ],
+     [
+      "Z"
+     ]
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "ninguno",
+     "ruta": [
+      [
+       146.85,
+       115.0
+      ],
+      [
+       153.15,
+       115.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-6",
+     "profundidad": 18.0,
+     "pasada": 4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "puentes": 4,
+     "rampa": 20.0
+    }
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "id": "barra",
+   "forma": "barra-redonda",
+   "material": "acero",
+   "medidas": [
+    12.0
+   ],
+   "largo": 540.0,
+   "cantidad": 1,
+   "corte": "mano"
+  }
+ ],
+ "ensamble": [
+  {
+   "pieza": "repisa",
+   "copia": 0,
+   "pos": [
+    0.0,
+    0.0,
+    160.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    0.0,
+    170.0
+   ]
+  },
+  {
+   "pieza": "respaldo",
+   "copia": 0,
+   "pos": [
+    0.0,
+    200.0,
+    90.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "escuadra",
+   "copia": 0,
+   "pos": [
+    58.0,
+    182.0,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    -90
+   ],
+   "explota": [
+    -90.0,
+    -150.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "escuadra",
+   "copia": 1,
+   "pos": [
+    560.0,
+    182.0,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    -90
+   ],
+   "explota": [
+    90.0,
+    -150.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "barra",
+   "copia": 0,
+   "pos": [
+    30.0,
+    32.0,
+    115.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "explota": [
+    0.0,
+    -150.0,
+    0.0
+   ]
+  }
+ ],
+ "armado": [
+  {
+   "paso": 1,
+   "texto": {
+    "es": "Corta la barra a 540 mm con sierra de arco y lima las puntas.",
+    "en": "Cut the bar to 540 mm with a hacksaw and file the ends."
+   }
+  },
+  {
+   "paso": 2,
+   "texto": {
+    "es": "Atornilla el respaldo a la pared, a nivel, con dos tornillos con tarugo. Las cajas quedan mirando hacia ti.",
+    "en": "Screw the back rail to the wall, level, with two screws and wall plugs. The mortises face you."
+   },
+   "piezas": [
+    "respaldo"
+   ]
+  },
+  {
+   "paso": 3,
+   "texto": {
+    "es": "Pasa la barra por el agujero de las dos escuadras y mete la espiga de atrás de cada una en su caja del respaldo.",
+    "en": "Slide the bar through the hole of both brackets and push the back tenon of each one into its mortise in the rail."
+   },
+   "piezas": [
+    "escuadra",
+    "barra"
+   ]
+  },
+  {
+   "paso": 4,
+   "texto": {
+    "es": "Baja la repisa hasta que las cuatro espigas asomen por sus cajas.",
+    "en": "Lower the shelf until all four tenons come through their mortises."
+   },
+   "piezas": [
+    "repisa"
+   ]
+  },
+  {
+   "paso": 5,
+   "texto": {
+    "es": "Pon cola en las espigas si no la vas a desarmar.",
+    "en": "Glue the tenons if you will not take it apart."
+   }
+  }
+ ],
+ "etiquetas": [
+  "con-lo-que-tienes",
+  "caja-y-espiga",
+  "barra-de-fierro"
+ ]
+}

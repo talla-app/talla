@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Banco de pruebas de las muestras de Talla, fuera de la app: todas las uniones, materiales, tipos y estilos, dibujados en
+     líneas con ui/motor/dibujo.js. Sirve para mirar de una vez que cada dibujo se entiende.
+       cd <carpeta de talla> && python3 -m http.server 8792 --bind 127.0.0.1
+       y abre http://127.0.0.1:8792/ejemplos/muestras.html   (?claro para el tema claro, ?abre=0 para verlas armadas,
+       ?tipo=repisa para ver los estilos de un solo tipo de objeto, ?solo=estilos para saltarse lo demás)
+     No es parte de la app ni se empaqueta. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Muestras de Talla</title>
+<link rel="stylesheet" href="../ui/tema.css">
+<link rel="stylesheet" href="../ui/componentes.css">
+<link rel="stylesheet" href="../ui/app.css">
+<style>
+  body { padding: 20px; }
+  h2 { margin: 28px 0 10px; }
+  .banco { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .banco figure { margin: 0; padding: 10px; border: 1px solid var(--linea); background: var(--panel); }
+  .banco figcaption { font: 12px var(--mono); color: var(--texto-suave); margin-top: 6px; }
+  .banco svg { width: 100%; height: 130px; }
+</style>
+</head>
+<body>
+<h1>Muestras</h1>
+<div id="todo"></div>
+<script src="../ui/motor/geometria.js"></script>
+<script src="../ui/motor/cuerpos.js"></script>
+<script src="../ui/motor/muestras.js"></script>
+<script src="../ui/motor/dibujo.js"></script>
+<script src="../ui/motor/visor.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.dataset.pzModo = q.has("claro") ? "claro" : "oscuro";
+  const M = TallaMuestras, C = TallaCuerpos, D = TallaDibujo;
+  const abre = q.has("abre") ? Number(q.get("abre")) : 1;
+  const colores = {}, alfa = {};
+  for (const [k, v] of Object.entries(TallaVisor.MATERIALES)) { colores[k] = v.color; alfa[k] = v.alfa; }
+  const grupo = (titulo, ids, hacer, opc) => `<h2>${titulo}</h2><div class="banco">${ids.map((id) =>
+    `<figure>${D.svg(C.de(hacer(id)), { abre, fijo: true, ...opc }) || "sin dibujo"}<figcaption>${id}</figcaption></figure>`).join("")}</div>`;
+  document.getElementById("todo").innerHTML =
+    (q.get("solo") === "estilos" ? "" : grupo("Uniones", Object.keys(M.UNIONES), (id) => M.union(id), { colores, alfa })
+    + grupo("Materiales", Object.keys(M.MATERIALES), (id) => M.material(id, 15), { colores, alfa })
+    + grupo("Tipos", M.TIPOS, (id) => M.tipo(id)))
+    // Cada estilo se dibuja sobre el tipo de objeto elegido: ?tipo=repisa muestra uno solo; sin él, van todos.
+    + (q.get("tipo") ? [q.get("tipo")] : M.TIPOS).map((tipo) =>
+      grupo("Estilos · " + tipo, Object.keys(M.ESTILOS), (id) => M.estilo(id, tipo), { colores, alfa, abre: q.has("abre") ? abre : 0 })).join("");
+</script>
+</body>
+</html>

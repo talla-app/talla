@@ -20,6 +20,34 @@ node pruebas/resiste.mjs
 
 echo "Planos y lista de compra"
 node pruebas/planos.mjs
+echo "¿Sale de lo que tienes? (ui/motor/alcanza.js)"
+node pruebas/alcanza.mjs
+echo "Las muestras de la mesa de diseño (ui/motor/muestras.js)"
+node pruebas/muestras.mjs
+echo "La capa creativa: los adornos (ui/motor/adornos.js)"
+node pruebas/adornos.mjs
+echo "El calco de un dibujo desde una imagen (ui/motor/calco.js)"
+node pruebas/calco.mjs
+echo "Cómo se usa: el proyecto terminado y en su lugar (ui/motor/uso.js)"
+node pruebas/uso.mjs
+echo "Las vistas de un diseño: la hoja que mira tu IA (ui/motor/vistas.js)"
+node pruebas/vistas.mjs
+echo "El corte y el código G (ui/motor/corte.js, ui/motor/codigo.js, bin/codigo_revisa.py)"
+node pruebas/corte.mjs
+echo "Los DXF y SVG para otro programa (ui/motor/vectores.js, bin/vectores_revisa.py)"
+node pruebas/vectores.mjs
+echo "Lo que Talla aprende y lo que arregla sola (ui/motor/lecciones.js, ui/motor/arregla.js)"
+node pruebas/lecciones.mjs
+echo "El diseño por etapas y los encajes que pone Talla (ui/motor/etapas.js, ui/motor/encajes.js)"
+node pruebas/etapas.mjs
+echo "Las piezas largas que parte Talla (ui/motor/empalmes.js)"
+node pruebas/empalmes.mjs
+echo "El presupuesto y su dibujo (ui/motor/presupuesto.js, ui/motor/dibujo.js)"
+node pruebas/presupuesto.mjs
+echo "El PDF del proyecto: los planos y los pasos (ui/motor/hojas.js)"
+node pruebas/hojas.mjs
+echo "El modelo para imprimir en 3D (ui/motor/modelo.js)"
+node pruebas/modelo.mjs
 # La app nativa (host-tauri, Rust): si hay cargo, que compile y pasen sus pruebas (sin cargo, lo revisa GitHub).
 if [ -f escritorio/Cargo.toml ] && command -v cargo >/dev/null && [ "${SIN_RUST:-0}" != "1" ]; then
   echo "App nativa (Rust)"

@@ -1,0 +1,587 @@
+{
+ "formato": 2,
+ "id": "lampara-de-mesa",
+ "categoria": "lampara",
+ "nombre": {
+  "es": "Lámpara de mesa",
+  "en": "Table lamp"
+ },
+ "descripcion": {
+  "es": "Lámpara de dos materiales: la base de terciado de 15 mm y el cuerpo, dos pantallas de acrílico de 5 mm que se cruzan. Se arma a presión, sin cola ni tornillos.",
+  "en": "Two-material lamp: the base in 15 mm plywood and the body, two crossed 5 mm acrylic panels. It goes together by press fit, with no glue or screws."
+ },
+ "material": {
+  "tipo": "terciado",
+  "grueso": 15.0,
+  "plancha": [
+   600.0,
+   900.0
+  ]
+ },
+ "materiales": {
+  "acrilico-5": {
+   "tipo": "acrilico",
+   "grueso": 5.0,
+   "plancha": [
+    600.0,
+    900.0
+   ]
+  }
+ },
+ "union": "encaje-a-presion",
+ "parametros": {
+  "largo": 240.0,
+  "fondo": 240.0,
+  "alto": 315.0
+ },
+ "piezas": [
+  {
+   "id": "base",
+   "cantidad": 1,
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     240.0,
+     0.0
+    ],
+    [
+     "L",
+     240.0,
+     240.0
+    ],
+    [
+     "L",
+     0.0,
+     240.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [
+    [
+     [
+      "M",
+      50.0,
+      117.5
+     ],
+     [
+      "L",
+      90.0,
+      117.5
+     ],
+     [
+      "L",
+      90.0,
+      122.5
+     ],
+     [
+      "L",
+      50.0,
+      122.5
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      150.0,
+      117.5
+     ],
+     [
+      "L",
+      190.0,
+      117.5
+     ],
+     [
+      "L",
+      190.0,
+      122.5
+     ],
+     [
+      "L",
+      150.0,
+      122.5
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      117.5,
+      48.75
+     ],
+     [
+      "L",
+      122.5,
+      48.75
+     ],
+     [
+      "L",
+      122.5,
+      88.75
+     ],
+     [
+      "L",
+      117.5,
+      88.75
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      117.5,
+      151.25
+     ],
+     [
+      "L",
+      122.5,
+      151.25
+     ],
+     [
+      "L",
+      122.5,
+      191.25
+     ],
+     [
+      "L",
+      117.5,
+      191.25
+     ],
+     [
+      "Z"
+     ]
+    ],
+    [
+     [
+      "M",
+      65.0,
+      60.0
+     ],
+     [
+      "A",
+      5.0,
+      5.0,
+      0,
+      1,
+      1,
+      55.0,
+      60.0
+     ],
+     [
+      "A",
+      5.0,
+      5.0,
+      0,
+      1,
+      1,
+      65.0,
+      60.0
+     ],
+     [
+      "Z"
+     ]
+    ]
+   ],
+   "operaciones": [
+    {
+     "fresa": "espiral-arriba-3.175",
+     "pasada": 2.5,
+     "profundidad": 15.0,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       51.5875,
+       120.0
+      ],
+      [
+       88.4125,
+       120.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-3.175",
+     "pasada": 2.5,
+     "profundidad": 15.0,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       151.5875,
+       120.0
+      ],
+      [
+       188.4125,
+       120.0
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-3.175",
+     "pasada": 2.5,
+     "profundidad": 15.0,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       120.0,
+       50.3375
+      ],
+      [
+       120.0,
+       87.1625
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-3.175",
+     "pasada": 2.5,
+     "profundidad": 15.0,
+     "tipo": "cajera",
+     "solape": 0.45,
+     "alivio": "hueso-de-perro",
+     "ruta": [
+      [
+       120.0,
+       152.8375
+      ],
+      [
+       120.0,
+       189.6625
+      ]
+     ]
+    },
+    {
+     "fresa": "espiral-arriba-3.175",
+     "pasada": 2.5,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "profundidad": 15.0,
+     "puentes": 4
+    }
+   ]
+  },
+  {
+   "id": "pantalla-a",
+   "cantidad": 1,
+   "material": "acrilico-5",
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     30.0,
+     0.0
+    ],
+    [
+     "L",
+     30.0,
+     -15.0
+    ],
+    [
+     "L",
+     70.0,
+     -15.0
+    ],
+    [
+     "L",
+     70.0,
+     0.0
+    ],
+    [
+     "L",
+     130.0,
+     0.0
+    ],
+    [
+     "L",
+     130.0,
+     -15.0
+    ],
+    [
+     "L",
+     170.0,
+     -15.0
+    ],
+    [
+     "L",
+     170.0,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     300.0
+    ],
+    [
+     "L",
+     102.5,
+     300.0
+    ],
+    [
+     "L",
+     102.5,
+     150.0
+    ],
+    [
+     "L",
+     97.5,
+     150.0
+    ],
+    [
+     "L",
+     97.5,
+     300.0
+    ],
+    [
+     "L",
+     0.0,
+     300.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [],
+   "operaciones": [
+    {
+     "fresa": "o-flute-4",
+     "pasada": 2.4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "profundidad": 5.0,
+     "puentes": 4,
+     "alivio": "hueso-de-perro"
+    }
+   ]
+  },
+  {
+   "id": "pantalla-b",
+   "cantidad": 1,
+   "material": "acrilico-5",
+   "contorno": [
+    [
+     "M",
+     0.0,
+     0.0
+    ],
+    [
+     "L",
+     28.75,
+     0.0
+    ],
+    [
+     "L",
+     28.75,
+     -15.0
+    ],
+    [
+     "L",
+     68.75,
+     -15.0
+    ],
+    [
+     "L",
+     68.75,
+     0.0
+    ],
+    [
+     "L",
+     97.5,
+     0.0
+    ],
+    [
+     "L",
+     97.5,
+     150.0
+    ],
+    [
+     "L",
+     102.5,
+     150.0
+    ],
+    [
+     "L",
+     102.5,
+     0.0
+    ],
+    [
+     "L",
+     131.25,
+     0.0
+    ],
+    [
+     "L",
+     131.25,
+     -15.0
+    ],
+    [
+     "L",
+     171.25,
+     -15.0
+    ],
+    [
+     "L",
+     171.25,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     0.0
+    ],
+    [
+     "L",
+     200.0,
+     300.0
+    ],
+    [
+     "L",
+     0.0,
+     300.0
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "huecos": [],
+   "operaciones": [
+    {
+     "fresa": "o-flute-4",
+     "pasada": 2.4,
+     "tipo": "contorno",
+     "lado": "fuera",
+     "profundidad": 5.0,
+     "puentes": 4,
+     "alivio": "hueso-de-perro"
+    }
+   ]
+  }
+ ],
+ "ensamble": [
+  {
+   "pieza": "base",
+   "copia": 0,
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "pieza": "pantalla-a",
+   "copia": 0,
+   "pos": [
+    20.0,
+    122.5,
+    15.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "explota": [
+    0.0,
+    0.0,
+    120.0
+   ]
+  },
+  {
+   "pieza": "pantalla-b",
+   "copia": 0,
+   "pos": [
+    117.5,
+    20.0,
+    15.0
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "explota": [
+    0.0,
+    0.0,
+    300.0
+   ]
+  }
+ ],
+ "armado": [
+  {
+   "paso": 1,
+   "texto": {
+    "es": "Saca el papel que protege el acrílico por las dos caras.",
+    "en": "Peel the protective film off both faces of the acrylic."
+   }
+  },
+  {
+   "paso": 2,
+   "texto": {
+    "es": "Baja la pantalla b sobre la pantalla a, ranura con ranura, hasta que las dos queden a ras abajo.",
+    "en": "Lower panel b onto panel a, slot into slot, until both are flush at the bottom."
+   },
+   "piezas": [
+    "pantalla-a",
+    "pantalla-b"
+   ]
+  },
+  {
+   "paso": 3,
+   "texto": {
+    "es": "Pon la cruz sobre la base, con las cuatro espigas en sus cajas, y asiéntala con un mazo de goma.",
+    "en": "Set the cross on the base, with the four tenons in their mortises, and seat it with a rubber mallet."
+   },
+   "piezas": [
+    "base"
+   ]
+  },
+  {
+   "paso": 4,
+   "texto": {
+    "es": "Pasa el cable del portalámparas por el hoyo de la base y usa una ampolleta LED: una que calienta deforma el acrílico.",
+    "en": "Run the lamp holder cable through the hole in the base and use an LED bulb: a hot bulb warps the acrylic."
+   }
+  }
+ ],
+ "etiquetas": [
+  "varios-materiales",
+  "encaje-a-presion",
+  "acrilico"
+ ]
+}

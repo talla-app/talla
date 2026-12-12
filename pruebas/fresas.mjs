@@ -110,10 +110,17 @@ for (const f of archivos) {
   ok(malos.length === 0, `${r.id}: ${malos.join(" · ")}`);
   const fresas = [...new Set(r.piezas.flatMap((p) => p.operaciones.map((o) => o.fresa)))];
   console.log(`${r.id} (${r.material.tipo}): ${fresas.join(", ")}`);
-  // Y cada una tiene que ser la que el motor elegiría: si no, la receta dice una cosa y la app recomienda otra.
+  // Y cada una tiene que ser la que el motor elegiría: si no, la receta dice una cosa y la app recomienda otra. Con varios
+  // materiales, cada pieza con el suyo: el contorno con la fresa del proyecto para ese material (F.paraProyecto, con los
+  // gruesos que entran en sus encajes) y una caja donde entra otro material, con la de F.entra.
+  const ms = G.materiales(r), varios = ms.length > 1, gruesos = ms.map((m) => m.grueso);
   for (const p of r.piezas) {
+    const md = G.materialDe(r, p);
     for (const o of p.operaciones) {
-      const mejor = F.elegir(r.material.tipo, o.tipo, { profundidad: o.profundidad, grueso: r.material.grueso });
+      const otros = ms.filter((m) => m.clave !== md.clave);
+      const mejor = varios && o.tipo === "contorno" ? F.paraProyecto(md.tipo, md.grueso, r.union, gruesos)
+        : varios && o.tipo === "cajera" && otros.length ? F.entra(md, otros[0]).fresa
+        : F.elegir(md.tipo, o.tipo, { profundidad: o.profundidad, grueso: md.grueso });
       if (mejor) ok(mejor.familia === F.leer(o.fresa).familia,
         `${r.id} → ${p.id}: la receta pide ${o.fresa} para ${o.tipo} y el motor elige ${mejor.id}`);
     }
@@ -185,6 +192,123 @@ for (const [id, m] of Object.entries(F.MATERIALES)) {
   }
 }
 ok(F.MAQUINA.calibrada === false, "la máquina no está calibrada y la app no puede decir que sí");
+
+// ── 6. La superficie de corte: lo que la fresa no alcanza no se corta ─────────────────────────────────────────────────────
+// Parte en la nominal de una 6090 y sin medir. Mientras nadie la mida, la app no puede decir que está medida.
+ok(F.MAQUINA.area[0] === 600 && F.MAQUINA.area[1] === 900 && F.MAQUINA.areaMedida === false,
+  "la superficie parte en 600 × 900, la nominal, y sin medir");
+ok(F.cabe(600, 900) && F.cabe(900, 600), "una pieza del tamaño justo cabe, derecha o girada");
+ok(!F.cabe(601, 900) && !F.cabe(300, 901), "un milímetro de más no cabe");
+// Una pieza más larga que el recorrido bloquea; una que entra justa avisa, porque la fresa la rodea por fuera.
+const larga = (a, b) => { const m = copia(caja); m.piezas[1].contorno = [["M", 0, 0], ["L", a, 0], ["L", a, b], ["L", 0, b], ["Z"]];
+  m.piezas[1].huecos = []; return m; };
+ok(bloquea(larga(950, 200)).some((p) => p.includes("No cabe ni girada")), "una pieza de 950 mm en una máquina de 900 queda bloqueada");
+ok(!bloquea(larga(880, 200)).some((p) => p.includes("superficie de corte")), "una pieza de 880 mm cabe y no se bloquea por la superficie");
+ok(F.revisar(larga(898, 200)).some((p) => p.gravedad === "aviso" && F.texto(p).includes("entra justa")),
+  "una pieza de 898 mm cabe, pero la fresa no la puede rodear: se avisa");
+// La medida de la persona manda, para más y para menos.
+ok(F.superficie(1300, 2500) === true && F.MAQUINA.areaMedida === true, "una medida posible se acepta y queda como medida");
+ok(!bloquea(larga(950, 200)).some((p) => p.includes("superficie de corte")), "con una máquina más grande, la misma pieza ya cabe");
+ok(F.superficie(400, 400) === true && bloquea(larga(450, 200)).some((p) => p.includes("400 × 400")),
+  "con una máquina más chica, una pieza de 450 mm queda bloqueada y el mensaje dice la medida de la máquina");
+// Una medida imposible no se guarda: vuelve la nominal, y deja de decir que está medida.
+for (const mala of [[0, 900], [600, NaN], ["600", 900], [600, 99999], [50, 50], [undefined, undefined]]) {
+  ok(F.superficie(...mala) === false && F.MAQUINA.area[0] === 600 && F.MAQUINA.area[1] === 900 && F.MAQUINA.areaMedida === false,
+    `una superficie de ${JSON.stringify(mala)} no se acepta y vuelve la nominal`);
+}
+
+// ── El dibujo de cada fresa (ui/motor/dibujo.js) ──
+// Un nombre no alcanza para encontrar la fresa en el cajón: cada familia lleva su dibujo. Aquí se mide lo que se puede medir
+// sin mirar: que ninguna quede sin dibujo, que nada se salga del marco, que dos familias no se dibujen igual, que la escala
+// sea de verdad y que el giro y la flecha de la viruta digan lo mismo que los datos de la familia.
+require(path.join(RAIZ, "ui/motor/cuerpos.js"));
+const D = require(path.join(RAIZ, "ui/motor/dibujo.js"));
+const numero = { v: 60, grabador: 0.2, avellanador: 12 };
+const dibujoDe = (id) => D.fresa(F.leer(id), { titulo: id });
+const cuerpoDe = (svg) => /class="fd-cuerpo" d="([^"]+)"/.exec(svg)[1];
+const filoDe = (svg) => /class="fd-filo" d="([^"]*)"/.exec(svg)[1];
+const vistos = new Map();
+for (const fam of Object.keys(F.FAMILIAS)) {
+  const medidas = numero[fam] ? [numero[fam]] : F.DIAMETROS.filter((d) => d >= (F.FAMILIAS[fam].minimo || 0));
+  for (const d of medidas) {
+    const id = `${fam}-${d}`, svg = dibujoDe(id);
+    ok(svg.startsWith("<svg") && svg.endsWith("</svg>") && !/NaN|undefined|Infinity/.test(svg), `${id}: tiene dibujo, sin números rotos`);
+    ok(svg.includes(`aria-label="${id}"`), `${id}: el dibujo lleva su nombre para quien no lo ve`);
+    // Todo lo dibujado queda dentro del marco. Los arcos (A) traen radios y banderas: se saltan, y se mira dónde terminan.
+    const fuera = [];
+    for (const m of svg.matchAll(/ d="([^"]*)"/g)) {
+      for (const c of m[1].matchAll(/([MLQA])([^MLQAZ]*)/g)) {
+        const n = c[2].trim().split(/[\s,]+/).map(Number), xy = c[1] === "A" ? n.slice(5) : n;
+        for (let i = 0; i + 1 < xy.length; i += 2) {
+          if (!(xy[i] >= 0 && xy[i] <= D.MARCO_FRESA[0] && xy[i + 1] >= 0 && xy[i + 1] <= D.MARCO_FRESA[1])) fuera.push([xy[i], xy[i + 1]]);
+        }
+      }
+    }
+    ok(fuera.length === 0, `${id}: nada se sale del marco (${JSON.stringify(fuera.slice(0, 2))})`);
+    ok((svg.match(/Q/g) || []).length === F.FAMILIAS[fam].filos, `${id}: de frente se ven sus ${F.FAMILIAS[fam].filos} filos`);
+    ok((/data-viruta="([^"]*)"/.exec(svg)[1]) === (F.FAMILIAS[fam].viruta || ""), `${id}: la flecha de la viruta es la del dato de la familia`);
+  }
+  const muestra = dibujoDe(`${fam}-${numero[fam] || 6}`);
+  ok(!vistos.has(cuerpoDe(muestra) + filoDe(muestra)), `${fam}: no se dibuja igual que ${vistos.get(cuerpoDe(muestra) + filoDe(muestra))}`);
+  vistos.set(cuerpoDe(muestra) + filoDe(muestra), fam);
+}
+ok(vistos.size === Object.keys(F.FAMILIAS).length, "cada familia de fresa tiene un dibujo propio");
+ok(D.fresa(F.leer("no-existe-6")) === "" && D.fresa(null) === "", "una fresa que no se conoce no se dibuja: no se inventa");
+const anchoDe = (id) => Number(/data-ancho="([^"]+)"/.exec(dibujoDe(id))[1]);
+ok(anchoDe("espiral-arriba-3") < anchoDe("espiral-arriba-6") && anchoDe("espiral-arriba-1") < anchoDe("espiral-arriba-3"),
+  "la escala es de verdad: una de 3 mm se ve más delgada que una de 6");
+ok(Math.abs(anchoDe("espiral-arriba-6") / anchoDe("espiral-arriba-3") - 2) < 0.01, "y una de 6 mm se dibuja el doble de ancha que una de 3");
+// La ascendente y la descendente son la misma fresa en espejo: si el giro no cambia, el dibujo miente sobre cuál es cuál.
+const xs = (d) => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+const sube = xs(filoDe(dibujoDe("espiral-arriba-6"))), baja = xs(filoDe(dibujoDe("espiral-abajo-6")));
+ok(sube.length === baja.length && sube.every((q, i) => Math.abs(q[0] + baja[i][0] - 76) < 0.11 && Math.abs(q[1] - baja[i][1]) < 0.11),
+  "la espiral descendente gira al revés que la ascendente");
+ok(sube[0][0] < sube[sube.length > 12 ? 12 : sube.length - 1][0] && sube[0][1] > sube[12][1], "y la ascendente sube hacia la derecha, como una broca");
+const v60 = xs(cuerpoDe(dibujoDe("v-60"))), v90 = xs(cuerpoDe(dibujoDe("v-90")));
+const altoCono = (pts) => Math.max(...pts.map((q) => q[1])) - pts[4][1];
+ok(altoCono(v60) > altoCono(v90) + 5, "una fresa en V de 60° se ve más aguda que una de 90°");
+
+// ── Entre dos gruesos ────────────────────────────────────────────────────────────────────────────────────────────────────
+// F.entra: la fresa de la caja pasante de una pieza donde entra otra de otro grueso. Si da una, entra en la caja con su
+// holgura y corta todo el grueso de la que recibe, más 1 mm. Si no da ninguna, la que nombra de verdad no alcanza: un falso
+// rechazo deja el diseño con algo pendiente que no tiene.
+{
+  const GRUESOS = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 25];
+  let pares = 0, sin = 0;
+  for (const tipo of Object.keys(F.MATERIALES)) {
+    for (const gh of GRUESOS) {
+      for (const ge of GRUESOS) {
+        pares++;
+        const e = F.entra({ tipo, grueso: gh }, { grueso: ge }), donde = `${ge} mm en ${tipo} de ${gh}`;
+        if (e.fresa) {
+          const f = F.leer(e.fresa.id);
+          ok(f.diametro <= ge - F.HOLGURA_ENCAJE + 1e-9, `${donde}: la fresa ${e.fresa.id} entra en la caja con su holgura`);
+          ok(f.largoUtil >= gh + 1, `${donde}: la fresa ${e.fresa.id} corta todo el grueso, más 1 mm`);
+        } else {
+          sin++;
+          ok(typeof e.frase === "string" && e.frase.length > 10, `${donde}: sin fresa, dice por qué`);
+          ok(!(Number(e.valores && e.valores.l) >= gh + 1), `${donde}: dice que no hay fresa y la que nombra (${e.valores && e.valores.d} mm) sí alcanza`);
+          ok(!(Number(e.valores && e.valores.d) > F.MAQUINA.diametroMax), `${donde}: nombra una fresa de ${e.valores && e.valores.d} mm, que no cabe en la máquina`);
+        }
+      }
+    }
+  }
+  ok(sin > 0 && sin < pares, `F.entra deja pasar unos pares y frena otros (${sin} de ${pares} sin fresa)`);
+  // Lo que dice la guía: en terciado de 15 entra un acrílico de 4, 5, 6 u 8, y uno de 3 no.
+  for (const ge of [4, 5, 6, 8]) ok(F.entra({ tipo: "terciado", grueso: 15 }, { grueso: ge }).fresa, `acrílico de ${ge} en terciado de 15: hay fresa`);
+  const tres = F.entra({ tipo: "terciado", grueso: 15 }, { grueso: 3 });
+  ok(!tres.fresa && String(tres.valores.d) === "2" && Number(tres.valores.l) === 8, "acrílico de 3 en terciado de 15: no hay fresa, y dice la de 2, que corta 8 mm");
+  // F.paraProyecto con los gruesos del proyecto: la fresa entra en cada encaje que sí se puede cortar.
+  for (const [tipo, g, gruesos] of [["terciado", 15, [15, 5]], ["terciado", 15, [15, 3, 6]], ["acrilico", 5, [5, 15]], ["mdf", 18, [18, 9]]]) {
+    const f = F.leer(F.paraProyecto(tipo, g, "encaje-a-presion", gruesos).id);
+    for (const x of gruesos) {
+      if (F.entra({ tipo, grueso: g }, { grueso: x }).fresa) ok(f.diametro <= x - F.HOLGURA_ENCAJE + 1e-9, `${tipo} de ${g} con ${gruesos}: la fresa entra en el encaje de ${x}`);
+    }
+    ok(f.largoUtil >= g, `${tipo} de ${g} con ${gruesos}: la fresa corta todo su grueso`);
+  }
+  // Sin gruesos, o con el suyo solo, es la fresa de siempre.
+  ok(F.paraProyecto("terciado", 15, "encaje-a-presion").id === F.paraProyecto("terciado", 15, "encaje-a-presion", [15]).id, "con un solo grueso, la fresa de siempre");
+}
 
 console.log(fallas ? `\n✗ ${fallas} de ${total} fallaron` : `\n✓ ${total} revisiones de las fresas`);
 process.exit(fallas ? 1 : 0);

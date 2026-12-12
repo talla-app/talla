@@ -13,10 +13,10 @@
    }
   },
   "ia": {
-   "version": "0.8.0",
+   "version": "0.11.0",
    "archivos": {
-    "bin/ia.py": "519ff39d336e358abc696cd500435f4c00a9aac27186d362c98dcfaf597375ee",
-    "escritorio/src/pieza/ia.rs": "a3eee70723c204d592c7d4596c7321d265ca7b3a38af624a9cb91f656ace619e"
+    "bin/ia.py": "29ee8be55305a8b47f351a179ceddb4ab958fab24907d02ef9190a80b30158cd",
+    "escritorio/src/pieza/ia.rs": "6d2c1bc9c4b1f38b2dd551986e4f0ff793c300b268fb78e38da7e9ac9ef6ade6"
    },
    "ficha": {
     "requiere": [
@@ -329,8 +329,8 @@
    },
    "generados": {
     ".github/workflows/pagina.yml": "7fdaeeaf58158a73b1ebb75125d86ee35d2036a5a1e73b9a02d136828bfcf30b",
-    "docs/colores.css": "55759356af657cfd0741c4c95a942f9e0942db965a563831cfedb3f4dfb27050",
-    "docs/index.html": "413b2b9791316c51ba1d92e384372b5cb6e8b412c1ef5eab9bb2dbe949873e6c",
+    "docs/colores.css": "deba1cf41cc8caa1e68106d6fe775312cbd8087d5e4c18869658bdeb856baaab",
+    "docs/index.html": "7a8e67df9a22d258c13569b289458f2631d5fa09f4043650cc9ae6f34bbebcfb",
     "docs/sitemap.xml": "56188ff214b040e1f02c84dc7d57596bfa1315bd361e46c1532d56dc26c867b6",
     "herramientas/org.github.io/index.html": "df908d67c192e9194c25396d89b575f60dcac60c6e35f99421f159ee7977f388",
     "herramientas/org.github.io/robots.txt": "2df9d573275505f232b26771c95a5b898daf3e1e43d6a9a48b084d2a9a319e41"

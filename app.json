@@ -57,40 +57,144 @@
    "brutalista",
    "shaker",
    "art-deco",
-   "rustico"
+   "rustico",
+   "bauhaus",
+   "minimalista",
+   "organico",
+   "parametrico",
+   "infantil",
+   "retro"
   ],
   "prefiere_tipo": [
    "silla",
-   "banco",
+   "sitial",
    "piso",
+   "piso-bar",
+   "banco",
+   "banca",
    "sofa",
-   "cama",
    "mesa",
+   "mesa-centro",
+   "mesa-lateral",
+   "mesa-terraza",
    "escritorio",
+   "cama",
    "velador",
    "repisa",
    "estante",
    "mueble",
    "caja",
    "organizador",
-   "maceta",
-   "soporte",
+   "mueble-tv",
+   "mueble-vinilos",
+   "rack-audio",
+   "pedestal-parlante",
    "lampara",
-   "reloj",
+   "lampara-pie",
+   "lampara-techo",
+   "aplique",
    "espejo",
+   "reloj",
    "letrero",
+   "decoracion",
    "trofeo",
+   "bartop",
+   "arcade",
+   "control-arcade",
+   "base-de-baile",
+   "taca-taca",
+   "taca-taca-grande",
+   "tablero-de-juego",
+   "repuesto",
+   "maceta",
    "juguete",
    "utensilio",
-   "decoracion",
+   "soporte",
    "pieza"
   ],
-  "prefiere_plancha": "texto"
+  "prefiere_plancha": "texto",
+  "tengo": {
+   "tipo": "texto",
+   "max": 4000
+  },
+  "superficie": {
+   "tipo": "texto",
+   "max": 9,
+   "patron": "([0-9]{3,4}x[0-9]{3,4})?"
+  },
+  "margen": {
+   "tipo": "texto",
+   "max": 3,
+   "patron": "([0-9]{1,3})?"
+  },
+  "impresora": {
+   "tipo": "texto",
+   "max": 14,
+   "patron": "([0-9]{2,4}x[0-9]{2,4}x[0-9]{2,4})?"
+  },
+  "fresas": [
+   "una",
+   "varias"
+  ],
+  "control": [
+   "mach3",
+   "grbl",
+   "mach4",
+   "linuxcnc"
+  ],
+  "aprendido": {
+   "tipo": "texto",
+   "max": 700,
+   "patron": "([a-z-]{1,24}:[0-9]{1,4}(,[a-z-]{1,24}:[0-9]{1,4}){0,39})?"
+  },
+  "aprendido_tipos": {
+   "tipo": "texto",
+   "max": 4400,
+   "patron": "([a-z-]{1,24}\\.[a-z-]{1,24}:[0-9]{1,4}(,[a-z-]{1,24}\\.[a-z-]{1,24}:[0-9]{1,4}){0,79})?"
+  },
+  "compartido": {
+   "tipo": "texto",
+   "max": 4400,
+   "patron": "([a-z-]{1,24}\\.[a-z-]{1,24}:[0-9]{1,4}(,[a-z-]{1,24}\\.[a-z-]{1,24}:[0-9]{1,4}){0,79})?"
+  },
+  "comunidad": "bool",
+  "presupuesto": {
+   "tipo": "texto",
+   "max": 2000
+  }
  },
  "catalogo": {
   "repo": "talla-app/talla-catalogo",
   "rama": "main",
-  "tipos": {}
+  "tipos": {
+   "aprendizaje": {
+    "validador": "aprendizaje_formato",
+    "categoria": false,
+    "singular": "aprendizaje",
+    "max_bytes": 262144,
+    "max_indice": 524288,
+    "max_en_indice": 4,
+    "origen": false
+   },
+   "proyectos": {
+    "validador": "proyecto_formato",
+    "local": "comunidad",
+    "singular": "proyecto",
+    "max_bytes": 409600,
+    "max_indice": 2097152,
+    "max_en_indice": 2000,
+    "origen": false
+   },
+   "fotos": {
+    "validador": "foto_formato",
+    "categoria": false,
+    "singular": "foto",
+    "max_bytes": 204800,
+    "max_indice": 1048576,
+    "max_en_indice": 2000,
+    "origen": false
+   }
+  }
  },
  "empaquetado": {
   "descripcion": "Diseña piezas y muebles, y córtalos en tu CNC sin saber CAD ni código G.",
@@ -143,6 +247,40 @@
      "tipo": "texto",
      "max": 400000
     },
+    "rechazada": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "etapa": {
+     "tipo": "texto",
+     "max": 8,
+     "patron": "(idea|formas|encajes|armado)?"
+    },
+    "parcial": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "idea": {
+     "tipo": "texto",
+     "max": 200000
+    },
+    "fotos": {
+     "tipo": "texto",
+     "max": 2460000,
+     "patron": "[A-Za-z0-9+/]+={0,2}(,[A-Za-z0-9+/]+={0,2}){0,3}"
+    },
+    "motivos": {
+     "tipo": "texto",
+     "max": 8000
+    },
+    "vistazo": {
+     "tipo": "texto",
+     "max": 16000
+    },
+    "casos": {
+     "tipo": "texto",
+     "max": 20000
+    },
     "tipo": {
      "tipo": "texto",
      "max": 24,
@@ -168,6 +306,10 @@
      "max": 6,
      "patron": "[0-9.]{1,6}"
     },
+    "materiales": {
+     "tipo": "texto",
+     "max": 2000
+    },
     "fresa": {
      "tipo": "texto",
      "max": 30,
@@ -177,10 +319,336 @@
      "tipo": "texto",
      "max": 6,
      "patron": "[0-9.]{1,6}"
+    },
+    "tengo": {
+     "tipo": "texto",
+     "max": 4000
+    },
+    "superficie": {
+     "tipo": "texto",
+     "max": 9,
+     "patron": "([0-9]{3,4}x[0-9]{3,4})?"
+    },
+    "margen": {
+     "tipo": "texto",
+     "max": 3,
+     "patron": "([0-9]{1,3})?"
+    },
+    "para": {
+     "tipo": "texto",
+     "max": 400
+    },
+    "ajuste": {
+     "tipo": "texto",
+     "max": 8,
+     "patron": "(apretado|justo|suelto)?"
+    },
+    "holgura": {
+     "tipo": "texto",
+     "max": 4,
+     "patron": "([0-9]([.][0-9]{1,2})?)?"
+    },
+    "aprendido": {
+     "tipo": "texto",
+     "max": 700,
+     "patron": "([a-z-]{1,24}:[0-9]{1,4}(,[a-z-]{1,24}:[0-9]{1,4}){0,39})?"
+    },
+    "replicaDe": {
+     "tipo": "texto",
+     "max": 80
+    },
+    "replicaMedidas": {
+     "tipo": "texto",
+     "max": 120,
+     "patron": "[a-z]{4,9}=[0-9]{2,4}(\\.[0-9])?(;[a-z]{4,9}=[0-9]{2,4}(\\.[0-9])?){0,6}"
+    },
+    "calco": {
+     "tipo": "texto",
+     "max": 20,
+     "patron": "([0-9]{1,4}x[0-9]{1,4}:(grabado|calado))?"
     }
    },
    "responde": "recetaPedida",
-   "limite": 400
+   "limite": 1860
+  },
+  "recetaPreguntas": {
+   "script": "receta.py",
+   "args": [
+    "preguntas"
+   ],
+   "entrada": "archivo",
+   "responde": "recetaPreguntadas",
+   "limite": 1860,
+   "datos": {
+    "para": {
+     "tipo": "texto",
+     "max": 400
+    },
+    "ajuste": {
+     "tipo": "texto",
+     "max": 8,
+     "patron": "(apretado|justo|suelto)?"
+    },
+    "holgura": {
+     "tipo": "texto",
+     "max": 4,
+     "patron": "([0-9]([.][0-9]{1,2})?)?"
+    },
+    "texto": {
+     "tipo": "texto",
+     "max": 2000
+    },
+    "tipo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "estilo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{0,24}"
+    },
+    "material": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "union": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "grueso": {
+     "tipo": "texto",
+     "max": 6,
+     "patron": "[0-9.]{1,6}"
+    },
+    "materiales": {
+     "tipo": "texto",
+     "max": 2000
+    }
+   }
+  },
+  "recetaMirar": {
+   "script": "receta.py",
+   "args": [
+    "mirar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "receta": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "texto": {
+     "tipo": "texto",
+     "max": 2000
+    },
+    "vistas": {
+     "tipo": "texto",
+     "max": 615000,
+     "patron": "[A-Za-z0-9+/]+={0,2}"
+    },
+    "fotos": {
+     "tipo": "texto",
+     "max": 1845000,
+     "patron": "[A-Za-z0-9+/]+={0,2}(,[A-Za-z0-9+/]+={0,2}){0,2}"
+    },
+    "tipo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{0,24}"
+    },
+    "estilo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{0,24}"
+    },
+    "material": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "union": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{0,24}"
+    },
+    "grueso": {
+     "tipo": "texto",
+     "max": 6,
+     "patron": "[0-9.]{1,6}"
+    },
+    "materiales": {
+     "tipo": "texto",
+     "max": 2000
+    },
+    "para": {
+     "tipo": "texto",
+     "max": 400
+    },
+    "ajuste": {
+     "tipo": "texto",
+     "max": 8,
+     "patron": "(apretado|justo|suelto)?"
+    },
+    "holgura": {
+     "tipo": "texto",
+     "max": 4,
+     "patron": "([0-9]([.][0-9]{1,2})?)?"
+    }
+   },
+   "responde": "recetaMirada",
+   "limite": 1860
+  },
+  "recetaInvestigar": {
+   "script": "receta.py",
+   "args": [
+    "investigar"
+   ],
+   "entrada": "archivo",
+   "responde": "recetaInvestigada",
+   "limite": 1860,
+   "datos": {
+    "texto": {
+     "tipo": "texto",
+     "max": 2000
+    },
+    "tipo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "fotos": {
+     "tipo": "texto",
+     "max": 2460000,
+     "patron": "[A-Za-z0-9+/]+={0,2}(,[A-Za-z0-9+/]+={0,2}){0,3}"
+    }
+   }
+  },
+  "recetaConversar": {
+   "script": "receta.py",
+   "args": [
+    "conversar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "receta": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "texto": {
+     "tipo": "texto",
+     "max": 2000
+    },
+    "piezas": {
+     "tipo": "texto",
+     "max": 4000
+    },
+    "tengo": {
+     "tipo": "texto",
+     "max": 4000
+    },
+    "charla": {
+     "tipo": "texto",
+     "max": 40000
+    },
+    "motivos": {
+     "tipo": "texto",
+     "max": 8000
+    }
+   },
+   "responde": "recetaConversada",
+   "limite": 1860
+  },
+  "recetaCambiar": {
+   "script": "receta.py",
+   "args": [
+    "cambiar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "receta": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "cambios": {
+     "tipo": "texto",
+     "max": 40000
+    },
+    "rechazada": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "motivos": {
+     "tipo": "texto",
+     "max": 8000
+    },
+    "charla": {
+     "tipo": "texto",
+     "max": 40000
+    },
+    "tipo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "estilo": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{0,24}"
+    },
+    "material": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "union": {
+     "tipo": "texto",
+     "max": 24,
+     "patron": "[a-z-]{1,24}"
+    },
+    "grueso": {
+     "tipo": "texto",
+     "max": 6,
+     "patron": "[0-9.]{1,6}"
+    },
+    "materiales": {
+     "tipo": "texto",
+     "max": 2000
+    },
+    "fresa": {
+     "tipo": "texto",
+     "max": 30,
+     "patron": "[a-z0-9.-]{1,30}"
+    },
+    "pasada": {
+     "tipo": "texto",
+     "max": 6,
+     "patron": "[0-9.]{1,6}"
+    },
+    "tengo": {
+     "tipo": "texto",
+     "max": 4000
+    },
+    "superficie": {
+     "tipo": "texto",
+     "max": 9,
+     "patron": "([0-9]{3,4}x[0-9]{3,4})?"
+    },
+    "margen": {
+     "tipo": "texto",
+     "max": 3,
+     "patron": "([0-9]{1,3})?"
+    },
+    "aprendido": {
+     "tipo": "texto",
+     "max": 700,
+     "patron": "([a-z-]{1,24}:[0-9]{1,4}(,[a-z-]{1,24}:[0-9]{1,4}){0,39})?"
+    }
+   },
+   "responde": "recetaCambiada",
+   "limite": 1860
   },
   "recetaGuardar": {
    "script": "receta.py",
@@ -192,10 +660,200 @@
     "receta": {
      "tipo": "texto",
      "max": 400000
+    },
+    "reemplaza": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "([a-z0-9][a-z0-9-]{0,79})?"
     }
    },
    "responde": "recetaGuardada",
    "limite": 30
+  },
+  "recetaEliminar": {
+   "script": "receta.py",
+   "args": [
+    "eliminar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "id": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "[a-z0-9][a-z0-9-]{0,79}"
+    }
+   },
+   "responde": "recetaEliminada",
+   "limite": 30
+  },
+  "codigoGuardar": {
+   "script": "codigo.py",
+   "args": [
+    "guardar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "receta": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "programas": {
+     "tipo": "texto",
+     "max": 4500000
+    }
+   },
+   "responde": "codigoGuardado",
+   "limite": 60
+  },
+  "vectoresGuardar": {
+   "script": "vectores.py",
+   "args": [
+    "guardar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "receta": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "archivos": {
+     "tipo": "texto",
+     "max": 4500000
+    }
+   },
+   "responde": "vectoresGuardados",
+   "limite": 60
+  },
+  "carpetaAbrir": {
+   "rust": true,
+   "datos": {
+    "id": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "[a-z0-9][a-z0-9-]{0,79}"
+    },
+    "que": {
+     "tipo": "enum",
+     "valores": [
+      "carpeta",
+      "proyecto",
+      "presupuesto",
+      "paquete",
+      "modelo",
+      "vectores"
+     ]
+    }
+   },
+   "responde": "carpetaAbierta",
+   "limite": 15
+  },
+  "comunidadCompartir": {
+   "rust": true,
+   "datos": {
+    "cuentas": {
+     "tipo": "texto",
+     "max": 4400,
+     "patron": "[a-z-]{1,24}\\.[a-z-]{1,24}:[0-9]{1,4}(,[a-z-]{1,24}\\.[a-z-]{1,24}:[0-9]{1,4}){0,79}"
+    }
+   },
+   "responde": "comunidadCompartida",
+   "limite": 15
+  },
+  "hojasGuardar": {
+   "script": "hojas.py",
+   "args": [
+    "guardar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "id": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "[a-z0-9][a-z0-9-]{0,79}"
+    },
+    "receta": {
+     "tipo": "texto",
+     "max": 400000
+    },
+    "datos": {
+     "tipo": "texto",
+     "max": 4000000
+    }
+   },
+   "responde": "hojasGuardadas",
+   "limite": 60
+  },
+  "presupuestoGuardar": {
+   "script": "presupuesto.py",
+   "args": [
+    "guardar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "id": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "[a-z0-9][a-z0-9-]{0,79}"
+    },
+    "datos": {
+     "tipo": "texto",
+     "max": 4000000
+    }
+   },
+   "responde": "presupuestoGuardado",
+   "limite": 60
+  },
+  "modeloGuardar": {
+   "script": "modelo.py",
+   "args": [
+    "guardar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "id": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "[a-z0-9][a-z0-9-]{0,79}"
+    },
+    "modelo": {
+     "tipo": "texto",
+     "max": 4000000
+    }
+   },
+   "responde": "modeloGuardado",
+   "limite": 60
+  },
+  "proyectoPublicar": {
+   "script": "publicar.py",
+   "args": [
+    "publicar"
+   ],
+   "entrada": "archivo",
+   "datos": {
+    "id": {
+     "tipo": "texto",
+     "max": 80,
+     "patron": "[a-z0-9][a-z0-9-]{0,79}"
+    },
+    "foto": {
+     "tipo": "texto",
+     "max": 1300000,
+     "patron": "[A-Za-z0-9+/]+={0,2}"
+    },
+    "miniatura": {
+     "tipo": "texto",
+     "max": 340000,
+     "patron": "[A-Za-z0-9+/]+={0,2}"
+    }
+   },
+   "responde": "proyectoPublicado",
+   "limite": 60
+  },
+  "comunidadPublicar": {
+   "rust": true,
+   "datos": {},
+   "responde": "comunidadPublicada",
+   "limite": 15
   }
  },
  "sin_acciones": [

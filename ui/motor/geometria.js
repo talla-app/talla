@@ -257,95 +257,287 @@
 
   const cruz = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 
-  function cortan(a, b, c, d) {
-    const d1 = cruz(a, b, c), d2 = cruz(a, b, d), d3 = cruz(c, d, a), d4 = cruz(c, d, b);
-    return d1 * d2 < -EPS && d3 * d4 < -EPS;
+  /** De un punto a un segmento, en mm. */
+  function alSegmento(q, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    const t = l2 < 1e-18 ? 0 : Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2));
+    return Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t);
   }
-
-  // Oreja a oreja (ear clipping) sobre un polígono simple antihorario, cóncavo incluido.
-  function orejas(p, idx) {
-    const tri = [];
-    const dentroTri = (q, a, b, c) => cruz(a, b, q) > EPS && cruz(b, c, q) > EPS && cruz(c, a, q) > EPS;
-    let guardia = 0;
-    while (idx.length > 3 && guardia++ < 60000) {
-      let corto = false;
-      for (let i = 0; i < idx.length; i++) {
-        const ia = idx[(i - 1 + idx.length) % idx.length], ib = idx[i], ic = idx[(i + 1) % idx.length];
-        const a = p[ia], b = p[ib], c = p[ic];
-        if (cruz(a, b, c) <= EPS) continue;
-        let oreja = true;
-        for (const j of idx) {
-          if (j === ia || j === ib || j === ic) continue;
-          const q = p[j];
-          if ((q[0] === a[0] && q[1] === a[1]) || (q[0] === c[0] && q[1] === c[1])) continue;
-          if (dentroTri(q, a, b, c)) {
-            oreja = false;
-            break;
-          }
-        }
-        if (!oreja) continue;
-        tri.push(ia, ib, ic);
-        idx.splice(i, 1);
-        corto = true;
-        break;
+  /** Dos segmentos que se cruzan de lado a lado. El toque en una punta lo ve la distancia, que da cero. */
+  function seCruzan(a, b, c, d) {
+    const d1 = cruz(a, b, c), d2 = cruz(a, b, d), d3 = cruz(c, d, a), d4 = cruz(c, d, b);
+    return ((d1 > EPS && d2 < -EPS) || (d1 < -EPS && d2 > EPS)) && ((d3 > EPS && d4 < -EPS) || (d3 < -EPS && d4 > EPS));
+  }
+  /** La separación midiendo cada tramo de `a` contra cada tramo de `b`. Es la cuenta de referencia (ver G.separacion). */
+  function separacionTodos(a, b) {
+    let menor = Infinity;
+    for (let i = 0; i < a.length; i++) {
+      const a0 = a[i], a1 = a[(i + 1) % a.length];
+      for (let j = 0; j < b.length; j++) {
+        const b0 = b[j], b1 = b[(j + 1) % b.length];
+        if (seCruzan(a0, a1, b0, b1)) return 0;
+        const d = Math.min(alSegmento(a0, b0, b1), alSegmento(b0, a0, a1));
+        if (d < menor) menor = d;
       }
-      if (!corto) break;
     }
-    if (idx.length === 3) tri.push(idx[0], idx[1], idx[2]);
-    return tri;
+    return menor;
+  }
+  G._separacionTodos = separacionTodos;   // para las pruebas: la rápida tiene que dar lo mismo
+
+  // Un índice de tramos. Un aro curvo trae casi 3.000 puntos y su ojo otros tantos: medir cada tramo contra cada tramo son
+  // millones de pares, y una lámpara demoraba segundos en dibujarse y en revisarse. El índice es un árbol de cajas sobre los
+  // tramos de un contorno cerrado, en su orden (los tramos seguidos están cerca). Una pregunta deja fuera solo las cajas que
+  // no pueden cambiar la respuesta, y lo que queda se mide con la misma cuenta de siempre: la respuesta es la misma, número
+  // por número.
+  const HOJA = 8;               // cuántos tramos van juntos en la última caja
+  const MUCHOS = 4096;          // pares de tramos desde donde conviene el índice
+  function arbol(p) {
+    const n = p.length;
+    const arma = (i0, i1) => {
+      const c = { i0, i1, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, h: null };
+      if (i1 - i0 <= HOJA) {
+        for (let k = i0; k < i1; k++) {
+          const a = p[k], b = p[(k + 1) % n];
+          c.x0 = Math.min(c.x0, a[0], b[0]); c.y0 = Math.min(c.y0, a[1], b[1]);
+          c.x1 = Math.max(c.x1, a[0], b[0]); c.y1 = Math.max(c.y1, a[1], b[1]);
+        }
+      } else {
+        const m = (i0 + i1) >> 1, u = arma(i0, m), v = arma(m, i1);
+        c.h = [u, v];
+        c.x0 = Math.min(u.x0, v.x0); c.y0 = Math.min(u.y0, v.y0); c.x1 = Math.max(u.x1, v.x1); c.y1 = Math.max(u.y1, v.y1);
+      }
+      return c;
+    };
+    return n ? arma(0, n) : null;
+  }
+  /** Lo más cerca de q que puede estar un tramo de la caja c. */
+  function aCaja(c, q) {
+    const dx = Math.max(c.x0 - q[0], 0, q[0] - c.x1), dy = Math.max(c.y0 - q[1], 0, q[1] - c.y1);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  /**
+   * La distancia de q al tramo más cercano de p, o `m` si ninguno está más cerca. Una caja más lejos que `m` (y una
+   * milmillonésima de mm, por el redondeo) no tiene ningún tramo que baje `m`.
+   */
+  function masCerca(t, p, q, m) {
+    const n = p.length, pila = [t];
+    while (pila.length) {
+      const c = pila.pop();
+      if (aCaja(c, q) > m + 1e-9) continue;
+      if (c.h) { if (aCaja(c.h[0], q) <= aCaja(c.h[1], q)) pila.push(c.h[1], c.h[0]); else pila.push(c.h[0], c.h[1]); continue; }
+      for (let k = c.i0; k < c.i1; k++) { const d = alSegmento(q, p[k], p[(k + 1) % n]); if (d < m) m = d; }
+    }
+    return m;
+  }
+  /**
+   * ¿El tramo a0→a1 cruza algún tramo de p (con la cuenta de seCruzan)? Dos tramos que se cruzan comparten un punto, así
+   * que sus cajas se tocan: una caja que queda a más de una millonésima de mm del tramo no tiene ninguno que lo cruce.
+   */
+  function cruzaAlguno(t, p, a0, a1) {
+    const n = p.length, M = 1e-6;
+    const x0 = Math.min(a0[0], a1[0]) - M, x1 = Math.max(a0[0], a1[0]) + M, y0 = Math.min(a0[1], a1[1]) - M, y1 = Math.max(a0[1], a1[1]) + M;
+    const pila = [t];
+    while (pila.length) {
+      const c = pila.pop();
+      if (c.x0 > x1 || c.x1 < x0 || c.y0 > y1 || c.y1 < y0) continue;
+      if (c.h) { pila.push(c.h[0], c.h[1]); continue; }
+      for (let k = c.i0; k < c.i1; k++) if (seCruzan(a0, a1, p[k], p[(k + 1) % n])) return true;
+    }
+    return false;
+  }
+  /**
+   * G.dentro(q, p) con el índice de p: cuenta los mismos cruces del rayo, con la misma cuenta y cada tramo dado vuelta igual
+   * que allá. Una caja entera arriba o abajo del rayo, o entera a la izquierda de q, no cambia la cuenta.
+   */
+  function dentroCon(t, p, q) {
+    const n = p.length, pila = [t];
+    let d = false;
+    while (pila.length) {
+      const c = pila.pop();
+      if (q[1] < c.y0 || q[1] >= c.y1 || q[0] > c.x1 + 1e-6) continue;
+      if (c.h) { pila.push(c.h[0], c.h[1]); continue; }
+      for (let k = c.i0; k < c.i1; k++) {
+        const a = p[(k + 1) % n], b = p[k];
+        if (a[1] > q[1] !== b[1] > q[1] && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) d = !d;
+      }
+    }
+    return d;
+  }
+  /**
+   * Un contorno listo para preguntar muchas veces si un punto cae adentro: devuelve q => G.dentro(q, p), con el índice de
+   * p. La respuesta es la misma, punto por punto. Sirve cuando se pregunta por miles de puntos contra un contorno de miles
+   * de puntos (A.sePisan con los aros de una lámpara).
+   */
+  G.dentroDe = function (p) {
+    const t = arbol(p);
+    return t ? (q) => dentroCon(t, p, q) : () => false;
+  };
+
+  /**
+   * Cuánto material queda entre dos contornos cerrados: la menor distancia de un borde al otro, en mm. Da 0 si se cruzan, y
+   * casi 0 si se tocan. No dice si uno está dentro del otro: eso es `G.dentro`.
+   *
+   * Es lo mismo que medir cada par de tramos (separacionTodos): 0 si algún par se cruza, y si no, la menor distancia de un
+   * vértice de uno a un tramo del otro. Con contornos grandes, cada pregunta va por el índice.
+   */
+  G.separacion = function (a, b) {
+    if (a.length * b.length <= MUCHOS) return separacionTodos(a, b);
+    const ta = arbol(a), tb = arbol(b);
+    for (let i = 0; i < a.length; i++) if (cruzaAlguno(tb, b, a[i], a[(i + 1) % a.length])) return 0;
+    let menor = Infinity;
+    for (const q of a) menor = masCerca(tb, b, q, menor);
+    for (const q of b) menor = masCerca(ta, a, q, menor);
+    return menor;
+  };
+  /**
+   * Un hueco bien puesto: entero dentro del contorno y sin tocar el borde. Un «hueco» que toca el borde no es un hueco, es
+   * una muesca, y va en el contorno: con él pegado al borde no hay cómo triangular la cara (sale con un triángulo de menos,
+   * que en el 3D se ve como un hoyo) ni cómo cortarlo.
+   */
+  G.huecoDentro = function (hueco, contorno) {
+    if (!hueco || hueco.length < 3 || !contorno || contorno.length < 3) return false;
+    const t = hueco.length * contorno.length > MUCHOS ? arbol(contorno) : null;
+    return hueco.every((q) => (t ? dentroCon(t, contorno, q) : G.dentro(q, contorno))) && G.separacion(hueco, contorno) > G.JUNTA;
+  };
+
+  /**
+   * La x donde la arista a→b cruza la altura y. Siempre se calcula desde la punta de más abajo: así el mismo cruce da el
+   * mismo número lo pida quien lo pida. La cara y la pared de una pieza comparten ese vértice, y tiene que ser idéntico.
+   */
+  function cruceX(a, b, y) {
+    if (a[1] > b[1]) [a, b] = [b, a];
+    if (y <= a[1]) return a[0];
+    if (y >= b[1]) return b[0];
+    return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]);
+  }
+  /** Las alturas donde pasa algo: la y de cada vértice, sin repetir y en orden. */
+  function alturas(aros) {
+    const ys = [];
+    for (const aro of aros) for (const q of aro) ys.push(q[1]);
+    ys.sort((a, b) => a - b);
+    return ys.filter((y, i) => i === 0 || y - ys[i - 1] > 1e-9);
+  }
+  const unicos = (xs) => xs.sort((a, b) => a - b).filter((x, i) => i === 0 || x - xs[i - 1] > 1e-9);
+  // Un contorno curvo trae miles de alturas. Recorrerlas todas por cada punto o por cada arista eran millones de vueltas, y
+  // como las alturas van en orden y sin repetir (`alturas`), se busca por mitades: da el mismo lugar.
+  /** El primer j con si(ys[j]), o ys.length si ninguno. `si` es falso hasta un punto y verdadero de ahí en adelante. */
+  function primera(ys, si) {
+    let lo = 0, hi = ys.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (si(ys[m])) hi = m; else lo = m + 1; }
+    return lo;
+  }
+  /** La franja de una altura: el último k con ys[k] ≤ y + 1e-9, o 0. Lo mismo que avanzar desde abajo de una en una. */
+  function franjaDe(ys, y) {
+    const v = y + 1e-9;
+    return Math.max(0, primera(ys, (x) => !(x <= v)) - 1);
+  }
+  /**
+   * Los mismos aros, con las alturas casi iguales puestas en una sola. Dos puntos de un círculo que deberían estar a la misma
+   * altura salen de la cuenta con una diferencia de 1e-15, y las franjas ya los tratan como una sola altura (`alturas`). Si la
+   * pared usa la altura de cada punto y la cara usa la de la franja, el mismo vértice queda escrito con dos números: la malla
+   * se ve bien y no cierra. Con esto la cara y la pared parten de los mismos números, bit a bit.
+   */
+  G.alinear = function (aros) {
+    const ys = alturas(aros);
+    return aros.map((aro) => aro.map((q) => {
+      const k = franjaDe(ys, q[1]);
+      return ys[k] !== q[1] && Math.abs(ys[k] - q[1]) <= 1e-9 ? [q[0], ys[k]] : q;
+    }));
+  };
+
+  /**
+   * Una cara con huecos, cortada en franjas horizontales. Entre dos alturas seguidas no hay ningún vértice, así que el material
+   * es una fila de trapecios: de arista a arista, de dos en dos. No hay puentes ni orejas, y por eso no importa cómo estén
+   * puestos los huecos: alineados, en fila o pegados unos a otros.
+   *
+   * (Antes cada hueco se unía al borde con un puente y el polígono resultante se cortaba por orejas. Con muchos huecos en fila
+   * los puentes caían unos sobre otros y la cara salía con triángulos de más o de menos: el hoyo triangular de la caja y los
+   * 441 cm² que le sobraban al asiento del banco. pruebas/recetas.mjs mide el área de cada cara para que no vuelva.)
+   *
+   * Los bordes de arriba y de abajo de cada trapecio se parten en todos los puntos que hay en esa altura. Sin eso, el vértice
+   * de un trapecio caería en medio del borde de su vecino, y por esa costura se ve el fondo.
+   */
+  function franjas(aros) {
+    const ys = alturas(aros);
+    const aristas = [];
+    for (const aro of aros) {
+      for (let i = 0; i < aro.length; i++) {
+        const a = aro[i], b = aro[(i + 1) % aro.length];
+        if (Math.abs(a[1] - b[1]) > 1e-9) aristas.push(a[1] < b[1] ? [a, b] : [b, a]);
+      }
+    }
+    const enY = ys.map(() => []), tramos = [];
+    // Las aristas que cruzan cada franja. Como las franjas van subiendo, se llevan las que ya empezaron y todavía no
+    // terminan, en vez de mirar todas las aristas en cada franja. Salen en el orden de `aristas`, igual que filtrándolas.
+    const porAbajo = [];
+    for (let i = 0; i < aristas.length; i++) if (aristas[i][0][1] <= Infinity && aristas[i][1][1] >= -Infinity) porAbajo.push(i);
+    porAbajo.sort((i, j) => aristas[i][0][1] - aristas[j][0][1]);
+    let sigue = 0, abiertas = [];
+    for (let k = 0; k + 1 < ys.length; k++) {
+      const y0 = ys[k], y1 = ys[k + 1], ym = (y0 + y1) / 2;
+      while (sigue < porAbajo.length && aristas[porAbajo[sigue]][0][1] <= ym) abiertas.push(porAbajo[sigue++]);
+      abiertas = abiertas.filter((i) => !(aristas[i][1][1] < ym));
+      const vivas = abiertas.filter((i) => aristas[i][0][1] <= ym && aristas[i][1][1] >= ym).sort((i, j) => i - j)
+        .map((i) => { const [a, b] = aristas[i]; return { x0: cruceX(a, b, y0), x1: cruceX(a, b, y1) }; })
+        .sort((u, v) => u.x0 + u.x1 - (v.x0 + v.x1));
+      for (let i = 0; i + 1 < vivas.length; i += 2) {
+        tramos.push({ k, izq: vivas[i], der: vivas[i + 1] });
+        enY[k].push(vivas[i].x0, vivas[i + 1].x0);
+        enY[k + 1].push(vivas[i].x1, vivas[i + 1].x1);
+      }
+    }
+    for (const aro of aros) for (const q of aro) enY[franjaDe(ys, q[1])].push(q[0]);
+    for (let k = 0; k < enY.length; k++) enY[k] = unicos(enY[k]);
+
+    const puntos = [], indice = new Map(), triangulos = [];
+    const pon = (x, y) => {
+      const clave = x + "," + y;
+      if (!indice.has(clave)) { indice.set(clave, puntos.length); puntos.push([x, y]); }
+      return indice.get(clave);
+    };
+    for (const t of tramos) {
+      const y0 = ys[t.k], y1 = ys[t.k + 1];
+      const abajo = enY[t.k].filter((x) => x >= t.izq.x0 - 1e-9 && x <= t.der.x0 + 1e-9).map((x) => pon(x, y0));
+      const arriba = enY[t.k + 1].filter((x) => x >= t.izq.x1 - 1e-9 && x <= t.der.x1 + 1e-9).map((x) => pon(x, y1));
+      // Como un cierre: se avanza por el borde que tenga el próximo punto más a la izquierda. El trapecio es convexo, así
+      // que cualquier orden da triángulos válidos; este los deja parejos.
+      let i = 0, j = 0;
+      while (i + 1 < abajo.length || j + 1 < arriba.length) {
+        const porAbajo = j + 1 >= arriba.length || (i + 1 < abajo.length && puntos[abajo[i + 1]][0] <= puntos[arriba[j + 1]][0]);
+        if (porAbajo) { triangulos.push(abajo[i], abajo[i + 1], arriba[j]); i++; }
+        else { triangulos.push(abajo[i], arriba[j + 1], arriba[j]); j++; }
+      }
+    }
+    return { puntos, triangulos, ys };
   }
 
   /**
-   * Triangula una cara con huecos. Cada hueco se une al contorno exterior por un puente (el segmento más corto que no cruza
-   * nada), con lo que el polígono con agujeros queda convertido en uno simple y las orejas ya sirven.
-   * @returns {{puntos: Array, triangulos: Array<number>}} puntos incluye los vértices duplicados de los puentes
+   * Triangula una cara, con huecos o sin ellos, por franjas (ver arriba). La respuesta trae `ys`, las alturas de las franjas,
+   * para que la pared se parta en los mismos puntos (G.partir).
+   *
+   * (Antes una cara sin huecos se cortaba por orejas. Cuando el contorno tiene puntos en una misma recta, como los dedos de
+   * una caja, el lado de un triángulo pasaba por encima de otro vértice sin detenerse en él. El área daba bien y en pantalla
+   * no se notaba, pero la malla no cerraba: 4 de los 17 cuerpos de los ejemplos. Un sólido que no cierra no se puede imprimir.)
+   * @returns {{puntos: Array, triangulos: Array<number>, ys: Array<number>}}
    */
   G.triangular = function (contorno, huecos) {
-    let p = G.orientar(contorno, true).slice();
-    let aro = p.map((_, i) => i);
-    const hs = (huecos || []).filter((h) => h && h.length >= 3).map((h) => G.orientar(h, false));
-
-    // Los huecos entran de derecha a izquierda: el puente de uno nunca tapa al siguiente.
-    hs.sort((a, b) => G.caja(b).x + G.caja(b).ancho - (G.caja(a).x + G.caja(a).ancho));
-
-    for (const h of hs) {
-      const base = p.length;
-      for (const q of h) p.push(q);
-      const indicesH = h.map((_, i) => base + i);
-
-      // Aristas que el puente no puede cruzar: el aro actual y los huecos ya metidos, más este hueco.
-      const aristas = [];
-      for (let i = 0; i < aro.length; i++) aristas.push([aro[i], aro[(i + 1) % aro.length]]);
-      for (let i = 0; i < indicesH.length; i++) aristas.push([indicesH[i], indicesH[(i + 1) % indicesH.length]]);
-
-      let mejor = null;
-      for (const ih of indicesH) {
-        for (const ia of aro) {
-          const a = p[ih], b = p[ia];
-          const largo = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          if (mejor && largo >= mejor.largo) continue;
-          let libre = true;
-          for (const [u, v] of aristas) {
-            if (u === ih || v === ih || u === ia || v === ia) continue;
-            if (cortan(a, b, p[u], p[v])) {
-              libre = false;
-              break;
-            }
-          }
-          if (libre) mejor = { ih, ia, largo };
-        }
-      }
-      if (!mejor) continue;              // hueco que no se pudo unir: se deja fuera antes que romper la cara
-
-      // Cortar el aro en `ia` y meter el hueco entero, volviendo por el mismo puente.
-      const corte = aro.indexOf(mejor.ia);
-      const desdeH = indicesH.indexOf(mejor.ih);
-      const vuelta = [];
-      for (let i = 0; i <= indicesH.length; i++) vuelta.push(indicesH[(desdeH + i) % indicesH.length]);
-      aro = aro.slice(0, corte + 1).concat(vuelta, [mejor.ia], aro.slice(corte + 1));
-    }
-
-    return { puntos: p, triangulos: orejas(p, aro.slice()) };
+    const p = G.orientar(contorno, true).slice();
+    // Un hueco que toca el borde o se sale no es un hueco: se deja fuera antes que romper la cara.
+    // (`armable.js` rechaza esa receta y dice por qué; esto es para que, igual, lo que se dibuje no mienta de otra forma.)
+    const hs = (huecos || []).filter((h) => G.huecoDentro(h, p));
+    return franjas([p, ...hs]);
+  };
+  /**
+   * La arista a→b partida en las alturas `ys` que la cruzan: [a, …, b]. Son los mismos puntos que usa la cara. `ys` va en
+   * orden y sin repetir, como la da G.triangular: las que caen entre las dos puntas son un tramo seguido.
+   */
+  G.partir = function (a, b, ys) {
+    if (!ys || !ys.length) return [a, b];
+    const lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]);
+    const desde = primera(ys, (y) => y > lo + 1e-9), hasta = primera(ys, (y) => !(y < hi - 1e-9));
+    const medios = ys.slice(desde, Math.max(desde, hasta)).map((y) => [cruceX(a, b, y), y]);
+    if (a[1] > b[1]) medios.reverse();
+    return [a, ...medios, b];
   };
 
   /* ---------- Extrusión ---------- */
@@ -358,26 +550,34 @@
   G.extruir = function (pieza) {
     const grueso = pieza.grueso > 0 ? pieza.grueso : 1;
     const cuerda = pieza.cuerda || G.CUERDA;
-    const fuera = G.leerContorno(pieza.contorno, { cuerda });
-    if (fuera.length < 3) return new Float32Array(0);
-    const huecos = (pieza.huecos || []).map((h) => G.leerContorno(h, { cuerda })).filter((h) => h.length >= 3);
+    const borde = G.leerContorno(pieza.contorno, { cuerda });
+    if (borde.length < 3) return new Float32Array(0);
+    // Un hueco que toca el borde no se dibuja (ver G.huecoDentro): ni su pared ni su vacío.
+    const [fuera, ...huecos] = G.alinear([borde,
+      ...(pieza.huecos || []).map((h) => G.leerContorno(h, { cuerda })).filter((h) => G.huecoDentro(h, borde))]);
 
     const v = [];
     const pon = (x, y, z, nx, ny, nz, cara) => v.push(x, y, z, nx, ny, nz, cara);
+
+    // Las caras primero: si se cortaron en franjas, las paredes se parten en esas mismas alturas para compartir sus vértices.
+    const { puntos, triangulos, ys } = G.triangular(fuera, huecos);
 
     // Paredes. El contorno exterior mira hacia afuera; los huecos, hacia adentro.
     const pared = (p, haciaAfuera) => {
       const N = p.length;
       for (let i = 0; i < N; i++) {
-        const a = p[i], b = p[(i + 1) % N];
-        let nx = b[1] - a[1], ny = -(b[0] - a[0]);
+        let nx = p[(i + 1) % N][1] - p[i][1], ny = -(p[(i + 1) % N][0] - p[i][0]);
         const l = Math.hypot(nx, ny) || 1;
         nx = (nx / l) * (haciaAfuera ? 1 : -1);
         ny = (ny / l) * (haciaAfuera ? 1 : -1);
-        const q = [[a, 0], [b, 0], [b, grueso], [a, grueso]];
-        for (const k of [0, 1, 2, 0, 2, 3]) {
-          const [pt, z] = q[k];
-          pon(pt[0], pt[1], z, nx, ny, 0, 0);
+        const tramo = G.partir(p[i], p[(i + 1) % N], ys);
+        for (let j = 0; j + 1 < tramo.length; j++) {
+          const a = tramo[j], b = tramo[j + 1];
+          const q = [[a, 0], [b, 0], [b, grueso], [a, grueso]];
+          for (const k of [0, 1, 2, 0, 2, 3]) {
+            const [pt, z] = q[k];
+            pon(pt[0], pt[1], z, nx, ny, 0, 0);
+          }
         }
       }
     };
@@ -385,7 +585,6 @@
     for (const h of huecos) pared(G.orientar(h, false), false);
 
     // Caras: la de arriba con los triángulos tal cual, la de abajo con el orden invertido para que mire al otro lado.
-    const { puntos, triangulos } = G.triangular(fuera, huecos);
     for (let i = 0; i < triangulos.length; i += 3) {
       const t = [triangulos[i], triangulos[i + 1], triangulos[i + 2]];
       for (const k of t) pon(puntos[k][0], puntos[k][1], grueso, 0, 0, 1, 1);
@@ -395,6 +594,68 @@
   };
 
   G.POR_VERTICE = 7;        // posición (3) + normal (3) + cara (1)
+
+  /* ---------- Los materiales de una receta ---------- */
+
+  // Un proyecto puede tener piezas de más de un material y de más de un grueso: una lámpara con la base de terciado y la
+  // pantalla de acrílico. `material` es el de las piezas que no dicen otro. `materiales` (opcional) trae los demás, cada
+  // uno con su clave, y una pieza nombra el suyo con `material`. Lo valida bin/receta_formato.py (material_de); aquí está
+  // para que cada motor lo pregunte de la misma manera. Vive en este archivo porque plano.js y adornos.js, que el catálogo
+  // lleva copiados, cargan solo este.
+
+  const _dato = (clave, m) => ({ clave, tipo: m && m.tipo, grueso: m && m.grueso, plancha: m && m.plancha });
+  const _otros = (r) => (r && r.materiales && typeof r.materiales === "object" && !Array.isArray(r.materiales) ? r.materiales : {});
+
+  /**
+   * Los materiales de la receta, el principal primero: [{clave, tipo, grueso, plancha}]. La clave del principal es "".
+   * Nunca lanza: lo que no se entiende se salta.
+   */
+  G.materiales = function (receta) {
+    const ms = [_dato("", (receta || {}).material)];
+    for (const [clave, m] of Object.entries(_otros(receta))) if (m && typeof m === "object") ms.push(_dato(clave, m));
+    return ms;
+  };
+
+  /**
+   * El material de una pieza (la pieza o su id): {clave, tipo, grueso, plancha}. Una pieza sin `material`, o con una clave
+   * que la receta no trae, va en el principal.
+   */
+  G.materialDe = function (receta, pieza) {
+    const r = receta || {};
+    const p = typeof pieza === "string" ? (Array.isArray(r.piezas) ? r.piezas : []).find((x) => x && x.id === pieza) : pieza;
+    const clave = p && typeof p.material === "string" ? p.material : "";
+    const otros = _otros(r);
+    const m = clave && Object.prototype.hasOwnProperty.call(otros, clave) ? otros[clave] : null;
+    return m && typeof m === "object" ? _dato(clave, m) : _dato("", r.material);
+  };
+
+  /** ¿La receta trae piezas de más de un material o de más de un grueso? */
+  G.variosMateriales = (receta) => G.materiales(receta).length > 1;
+
+  /**
+   * La receta partida por material: [{clave, tipo, grueso, plancha, receta}]. Cada `receta` es la misma con solo las
+   * piezas de ese material, sus copias en el ensamble y ese material como `material`: una receta de un solo material, la
+   * que ya sabe revisar y cortar cada motor. Sin `armado` ni `extras`, que son del proyecto entero. Un material sin
+   * piezas no sale. Con un solo material devuelve la receta tal cual, sin copiarla.
+   */
+  G.porMaterial = function (receta) {
+    const ms = G.materiales(receta);
+    if (ms.length < 2) return [{ ...ms[0], receta }];
+    const piezas = Array.isArray(receta.piezas) ? receta.piezas : [];
+    const ensamble = Array.isArray(receta.ensamble) ? receta.ensamble : [];
+    const partes = [];
+    for (const m of ms) {
+      const suyas = piezas.filter((p) => p && G.materialDe(receta, p).clave === m.clave);
+      if (!suyas.length) continue;
+      const ids = new Set(suyas.map((p) => p.id));
+      const r = { ...receta, material: { tipo: m.tipo, grueso: m.grueso, plancha: m.plancha },
+        piezas: suyas.map((p) => { const q = { ...p }; delete q.material; return q; }),
+        ensamble: ensamble.filter((e) => e && ids.has(e.pieza)) };
+      delete r.materiales; delete r.armado; delete r.extras;
+      partes.push({ ...m, receta: r });
+    }
+    return partes;
+  };
 
   globalThis.TallaGeo = G;
 })();

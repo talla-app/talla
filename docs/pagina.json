@@ -14,15 +14,15 @@
   "en": "Your CNC has been idle for months because nobody knows CAD."
  },
  "intro": {
-  "es": "Talla es para quien tiene una fresadora y ganas de hacer cosas, pero no un título en diseño industrial. Eliges un proyecto, lo miras por todos lados, lo abres en el aire para entender cómo encaja, y te llevas la lista de lo que hay que comprar y los pasos para armarlo. Está empezando: hoy muestra los proyectos en 3D; el código G viene en camino.",
-  "en": "Talla is for anyone with a CNC router and the urge to build things, but no degree in industrial design. Pick a project, look at it from every angle, open it up in mid-air to understand how it fits, and walk away with a shopping list and the steps to put it together. It's early days: today it shows projects in 3D; the G-code is on its way."
+  "es": "Talla es para quien tiene una fresadora y ganas de hacer cosas, pero no un título en diseño industrial. Eliges un proyecto, lo miras por todos lados, lo abres en el aire para entender cómo encaja, y te llevas la lista de lo que hay que comprar y los pasos para armarlo. Después acomoda las piezas en la tabla y te deja el código para tu máquina, revisado y con su simulación. Está empezando: nadie ha cortado todavía con sus archivos, así que la primera vez se corre en el aire.",
+  "en": "Talla is for anyone with a CNC router and the urge to build things, but no degree in industrial design. Pick a project, look at it from every angle, open it up in mid-air to understand how it fits, and walk away with a shopping list and the steps to put it together. Then it lays the parts out on the board and leaves you the code for your machine, checked and with its simulation. It's early days: nobody has cut with its files yet, so the first run is in the air."
  },
  "categoria": "DesignApplication",
  "licencia": "AGPL-3.0",
  "licencia_url": "https://www.gnu.org/licenses/agpl-3.0.html",
  "acento": {
-  "claro": "#b26a16",
-  "oscuro": "#e8a33d"
+  "claro": "#08783a",
+  "oscuro": "#2bff7a"
  },
  "descargas": true,
  "demo": true,
@@ -36,6 +36,36 @@
   "microfono": false
  },
  "funciones": [
+  {
+   "titulo": {
+    "es": "Elige mirando",
+    "en": "Choose by looking"
+   },
+   "texto": {
+    "es": "Cada tipo de objeto, cada estilo, cada material y cada unión trae su dibujo y su explicación: qué es, cómo queda, qué necesitas y qué ojo hay que tener. Hay catorce estilos, del mid-century al paramétrico. Y una familia de juegos: un arcade de sobremesa y uno de pie, un control arcade, una base de baile, un taca taca de mesa y uno grande, y un tablero de juego. Las piezas largas del arcade de pie y del taca taca grande no caben enteras en una máquina chica: Talla parte cada una en dos, con una cubrejunta pegada y atornillada, y ese empalme está sin probar. Además, para los botones, el ventilador y el parlante, Talla dibuja el recorte con la medida del fabricante. Y una de repuestos planos o en capas (un soporte, una tapa, una perilla), con la regla a la vista antes de empezar: nada de lo que dependa la seguridad. Y una de tele y música: un mueble de TV, un mueble para el tocadiscos y los vinilos, un rack de equipos y un pedestal de parlante, que saben lo que mide lo que va encima y cuánto pesa. Un estilo te dice qué le pone a lo que elegiste, con sus medidas, y Talla sugiere el material y el grueso que le van. Si no sabes qué es un encaje a presión, lo ves armarse y abrirse antes de elegirlo.",
+    "en": "Every kind of object, style, material and joint comes with its drawing and its explanation: what it is, how it looks, what you need and what to watch out for. There are fourteen styles, from mid-century to parametric. And a family of games: a tabletop arcade and an upright one, an arcade controller, a dance pad, a tabletop foosball and a full-size one, and a game board. The long parts of the upright arcade and of the full-size foosball table do not fit whole in a small machine: Talla splits each one in two, with a splice plate glued and screwed on, and that splice is untested. Also, for the buttons, the fan and the speaker, Talla draws the cut-out with the maker's measurement. And one of flat or layered spare parts (a mount, a cover, a knob), with the rule in view before you start: nothing that safety depends on. And one for TV and music: a TV stand, a turntable and record unit, an audio rack and a speaker stand, which know the size and the weight of what goes on top. A style tells you what it gives to what you chose, with its measurements, and Talla suggests the material and the thickness that suit it. If you do not know what a press fit is, you watch it go together and come apart before you pick it."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Diseña con lo que tienes",
+    "en": "Design with what you have"
+   },
+   "texto": {
+    "es": "Anota tus tablas y retazos, y también una barra, un tubo o un listón, y di cuáles puedes cortar a mano. Talla le pasa la lista a tu IA y después revisa, pieza por pieza, que el diseño salga de ahí. Si no sale, te dice qué falta.",
+    "en": "Note down your boards and offcuts, plus a bar, a tube or a batten, and say which ones you can cut by hand. Talla gives your AI the list and then checks, part by part, that the design comes out of them. If it does not, Talla tells you what is missing."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Más de un material",
+    "en": "More than one material"
+   },
+   "texto": {
+    "es": "Una lámpara con la base de terciado y la pantalla de acrílico lleva dos materiales. Súmalos al elegir el material, hasta cuatro, y tu IA decide qué pieza va en cada uno. Talla elige la fresa de cada material, te avisa lo que no se puede encajar entre dos de ellos, revisa cada pieza en su material y escribe un programa por cada paño.",
+    "en": "A lamp with a plywood base and an acrylic shade uses two materials. Add them when you choose the material, up to four, and your AI decides which part goes in each one. Talla picks the bit for each material, warns you about what can't be joined between two of them, checks each part in its own material and writes one program for each sheet."
+   }
+  },
   {
    "titulo": {
     "es": "Ábrelo en el aire",
@@ -72,8 +102,8 @@
     "en": "It tells you which bit, and why"
    },
    "texto": {
-    "es": "Una fresa recta de dos filos en acrílico derrite el plástico y lo suelda atrás del filo: el corte se cierra y la plancha se puede rajar. Talla elige la forma que pide cada material, el diámetro que cabe en tu tuerca y en la esquina más apretada, y te da las revoluciones, el avance y la pasada con que partir. Cambias el material y la fresa cambia sola.",
-    "en": "A two-flute straight bit in acrylic melts the plastic and welds it behind the edge: the cut closes up and the sheet can crack. Talla picks the shape each material needs, the diameter that fits your collet and the tightest corner, and gives you the speed, feed and depth per pass to start with. Change the material and the bit changes with it."
+    "es": "Una fresa recta de dos filos en acrílico derrite el plástico y lo suelda atrás del filo: el corte se cierra y la plancha se puede rajar. Talla elige la forma que pide cada material, el diámetro que cabe en tu tuerca, en la esquina más apretada y en el encaje más angosto, y te da las revoluciones, el avance y la pasada con que partir. Cambias el material y la fresa cambia sola. Y eliges si cortas todo con una sola fresa o con varias.",
+    "en": "A two-flute straight bit in acrylic melts the plastic and welds it behind the edge: the cut closes up and the sheet can crack. Talla picks the shape each material needs, the diameter that fits your collet, the tightest corner and the narrowest slot, and gives you the speed, feed and depth per pass to start with. Change the material and the bit changes with it. And you choose whether to cut everything with one bit or with several."
    }
   },
   {
@@ -82,8 +112,28 @@
     "en": "It checks whether it will hold"
    },
    "texto": {
-    "es": "Que las piezas encajen no dice nada sobre si el banco resiste a alguien sentado. Talla mide la luz entre los apoyos y calcula cuánto se hunde y a qué tensión trabaja, con la carga del tipo de objeto que elegiste. Si no da, te dice cuánto grueso, cuánta luz o qué faldón haría falta.",
-    "en": "Parts fitting together says nothing about whether the bench holds someone sitting on it. Talla measures the span between supports and works out how far it sags and at what stress, using the load for the kind of object you chose. If it does not hold, it tells you what thickness, span or apron it would take."
+    "es": "Que las piezas encajen no dice nada sobre si el banco resiste a alguien sentado. Talla mide la luz entre los apoyos y calcula cuánto se hunde y a qué tensión trabaja, con la carga del tipo de objeto que elegiste. Si no da, te dice cuánto grueso, cuánta luz o qué faldón haría falta. También revisa que se pare solo, midiendo dónde se apoya de verdad y dónde cae su peso, y que ninguna pieza quede en el aire.",
+    "en": "Parts fitting together says nothing about whether the bench holds someone sitting on it. Talla measures the span between supports and works out how far it sags and at what stress, using the load for the kind of object you chose. If it does not hold, it tells you what thickness, span or apron it would take. It also checks that it stands on its own, measuring where it really rests and where its weight falls, and that no part is left in mid-air."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Míralo en uso",
+    "en": "See it in use"
+   },
+   "texto": {
+    "es": "Talla dibuja el proyecto terminado y en su lugar: una lámpara con su ampolleta encendida, su soquete y su cable; una repisa colgada en su pared, con libros; un banco con alguien sentado, para ver el tamaño. Y te dice lo que le falta para usarse y la CNC no corta. Es una referencia para mirar: no cambia tu diseño ni lo que se corta.",
+    "en": "Talla draws the finished project in its place: a lamp with its bulb lit, its socket and its cable; a shelf hung on its wall, with books; a bench with someone sitting on it, to show the size. And it tells you what the project still needs to be used that the CNC does not cut. It is a reference to look at: it does not change your design or what is cut."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Tu IA mira lo que dibujó",
+    "en": "Your AI looks at what it drew"
+   },
+   "texto": {
+    "es": "Tu IA diseña con números y no ve el resultado. En un diseño nuevo, Talla dibuja el proyecto armado desde cuatro lados y se lo muestra, con tu pedido y tus fotos de referencia. Si ve una pieza al revés, una parte que falta o una proporción rara, la corrige antes de seguir, y tú lees qué vio, qué corrigió y por qué. Si se ve bien, no cambia nada. Medido con Claude en tres diseños de prueba: vio los dos errores y no tocó el que estaba bien.",
+    "en": "Your AI designs with numbers and does not see the result. In a new design, Talla draws the assembled project from four sides and shows it to your AI, with your request and your reference photos. If it sees a part upside down, a missing part or odd proportions, it corrects it before going on, and you read what it saw, what it corrected and why. If it looks right, it changes nothing. Measured with Claude on three test designs: it saw the two mistakes and left the good one alone."
    }
   },
   {
@@ -98,12 +148,72 @@
   },
   {
    "titulo": {
+    "es": "Conversa con tu IA",
+    "en": "Talk it over with your AI"
+   },
+   "texto": {
+    "es": "Toca una o varias piezas en el 3D, o el diseño entero, y pregúntale a tu IA lo que quieras: por qué es distinta a las demás, si las patas aguantan entre todas, si le falta algo. Responde con sus razones, y el diseño no cambia. Si de ahí sale un cambio, Talla te pregunta si lo quieres y te dice por qué y qué piezas toca. Si propone otro material, Talla te dice si lo tienes. Con un sí, tu IA cambia solo esas piezas, y lo deshaces con un paso.",
+    "en": "Tap one or more parts in the 3D view, or the whole design, and ask your AI anything: why it is different from the others, whether the legs hold up together, whether something is missing. It answers with its reasons, and the design does not change. If a change comes out of it, Talla asks whether you want it and tells you why and which parts it touches. If it suggests another material, Talla tells you whether you have it. With a yes, your AI changes only those parts, and you undo it in one step."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Parte de unas fotos",
+    "en": "Start from photos"
+   },
+   "texto": {
+    "es": "Súmale a tu pedido hasta cuatro fotos de algo que te guste: un mueble que viste, de frente y de lado, un detalle, un dibujo tuyo. Talla las achica, les quita la ubicación y los datos de la cámara, y se las pasa a tu IA con tu pedido. Las fotos guían la forma; las medidas, el material y los encajes los revisa Talla igual que siempre. Funciona con Claude y con ChatGPT (Codex). Gemini todavía no puede mirar fotos.",
+    "en": "Add up to four photos of something you like to your request: a piece of furniture you saw, from the front and from the side, a detail, a drawing of yours. Talla shrinks them, strips the location and the camera data, and passes them to your AI with your request. The photos guide the shape; Talla checks the sizes, the material and the joints as always. It works with Claude and with ChatGPT (Codex). Gemini can't look at photos yet."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Tu logo, calcado línea por línea",
+    "en": "Your logo, traced line by line"
+   },
+   "texto": {
+    "es": "Si tu proyecto lleva un logo o un dibujo, eliges la imagen y Talla la calca línea por línea: ves al lado lo que calcó, antes de pedir nada. Tu IA no lo dibuja a ojo; solo decide en qué pieza va y de qué tamaño. Va grabado, o calado si no tiene partes cerradas por dentro, y pasa las mismas revisiones que cualquier adorno. Nadie ha cortado uno todavía.",
+    "en": "If your project carries a logo or a drawing, you pick the image and Talla traces it line by line: you see what it traced next to it, before asking for anything. Your AI does not draw it by eye; it only decides which part it goes on and how big. It is engraved, or cut through if it has no closed parts inside, and it goes through the same checks as any decoration. Nobody has cut one yet."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Haz tu versión de algo que existe",
+    "en": "Make your version of something that exists"
+   },
+   "texto": {
+    "es": "Marca «Es una réplica», escribe qué copias y anota las medidas del original. Si no las sabes, tu IA las busca en internet, solo si aprietas el botón, y te dice de qué páginas las sacó para que las revises. Tu diseño mide eso, y lo que no se puede cortar igual (una curva en 3D, un tapiz) tu IA lo cambia por lo más parecido y te dice qué cambió. Si la publicas en la comunidad, va con el aviso «Basado en…». Claude y ChatGPT (Codex) pueden buscar; Gemini no.",
+    "en": "Tick “It's a replica”, write what you're copying and note the original's measurements. If you don't know them, your AI looks them up online, only if you press the button, and tells you which pages it got them from so you can check them. Your design measures that, and what can't be cut the same way (a 3D curve, upholstery) your AI swaps for the closest thing and tells you what changed. If you publish it to the community, it goes with the notice “Based on…”. Claude and ChatGPT (Codex) can search; Gemini can't."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Un diseño no se pierde",
+    "en": "A design is not lost"
+   },
+   "texto": {
+    "es": "Un diseño de tu IA demora minutos, y va por etapas: la idea, las formas, los encajes y el armado. Ves en cuál va y, si una se detiene, dónde y por qué. Si un encaje se puede hacer de más de una manera, elige tu IA, y después ves cada manera dibujada en tus piezas y la puedes cambiar. Si no pasa una revisión, Talla arregla sola lo que tiene una sola respuesta (la fresa, la pasada, los puentes) y te lo muestra igual, con la lista de lo que le falta. Tú eliges: que tu IA lo corrija, guardarlo como borrador o quitarlo. Mientras le falte algo, no hay código para la máquina.",
+    "en": "A design from your AI takes minutes, and it goes in steps: the idea, the shapes, the joints and the assembly. You see which step it is on and, if one stops, where and why. If a joint can be made in more than one way, your AI picks one, and then you see each option drawn on your parts and can change it. If it fails a check, Talla fixes by itself what has only one right answer (the bit, the pass depth, the tabs) and shows it to you anyway, with the list of what it is missing. You choose: have your AI fix it, save it as a draft or remove it. While something is missing, there is no code for the machine."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Aprende de lo que no calza",
+    "en": "It learns from what does not fit"
+   },
+   "texto": {
+    "es": "Cada vez que un diseño no pasa una revisión, Talla anota qué regla falló y se la recuerda a tu IA en el pedido siguiente. Anota el nombre de la regla y cuántas veces, nada de tu diseño. Queda en tu computador, lo ves en Ajustes y lo puedes olvidar.",
+    "en": "Each time a design fails a check, Talla notes which rule failed and reminds your AI of it in the next request. It notes the name of the rule and how many times, nothing of your design. It stays on your computer, you can see it in Settings and you can forget it."
+   }
+  },
+  {
+   "titulo": {
     "es": "El plano, impreso y a tamaño real",
     "en": "The plan, printed at actual size"
    },
    "texto": {
-    "es": "Cada pieza con su ancho, su alto y dónde va cada hueco, en una hoja A4 que puedes llevar al taller. Si la pieza no cabe, va a escala y la escala sale impresa.",
-    "en": "Every part with its width, its height and where each cut-out goes, on an A4 sheet you can take to the workshop. If the part doesn't fit, it's drawn to scale and the scale is printed on it."
+    "es": "Cada pieza con su ancho, su alto y dónde va cada hueco, en una hoja A4 que puedes llevar al taller. Si la pieza no cabe, va a escala y la escala sale impresa. Con «Guarda el proyecto en PDF» te llevas todo junto: el dibujo, los planos, qué comprar, las fresas y los pasos del armado, sin precios.",
+    "en": "Every part with its width, its height and where each cut-out goes, on an A4 sheet you can take to the workshop. If the part doesn't fit, it's drawn to scale and the scale is printed on it. With “Save the project as a PDF” you take it all together: the drawing, the plans, what to buy, the bits and the assembly steps, with no prices."
    }
   },
   {
@@ -115,6 +225,76 @@
     "es": "Cuántas planchas, qué herrajes según la unión, y qué fresa va en cada corte con una línea que explica por qué. El tiempo es un cálculo, y Talla lo dice.",
     "en": "How many sheets, which hardware the joint needs, and which bit goes in each cut with one line saying why. The time is a calculation, and Talla says so."
    }
+  },
+  {
+   "titulo": {
+    "es": "Del diseño al código",
+    "en": "From design to code"
+   },
+   "texto": {
+    "es": "Talla acomoda las piezas en la tabla, calcula por dónde pasa la fresa y escribe el código G para el control de tu máquina (Mach3, GRBL, Mach4 o LinuxCNC): un archivo por tabla y por fresa. Otro programa, que no conoce al primero, lo revisa línea por línea. Si algo no calza, no se guarda nada. Si armas el código con otro programa, el mismo acomodo sale en DXF y en SVG.",
+    "en": "Talla lays the parts out on the board, works out where the bit goes and writes the G-code for your machine's control (Mach3, GRBL, Mach4 or LinuxCNC): one file per board and per bit. A second program, which knows nothing about the first, checks it line by line. If anything is off, nothing is saved. If you make the code with another program, the same layout comes out as DXF and SVG."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Míralo cortar antes de cortar",
+    "en": "Watch it cut before you cut"
+   },
+   "texto": {
+    "es": "La simulación lee el mismo archivo que va a la máquina y mueve la fresa por la tabla: el surco, los puentes que sujetan cada pieza y los viajes por arriba. Los puentes van solo donde queda material firme al lado.",
+    "en": "The simulation reads the same file that goes to the machine and moves the bit over the board: the groove, the tabs that hold each part and the travel moves above. Tabs go only where solid material remains beside them."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Una capa creativa",
+    "en": "A creative layer"
+   },
+   "texto": {
+    "es": "Ponle a cualquier pieza una flor, una estrella, un corazón o una hoja, calada o grabada, sola o repetida. Talla revisa que no toque un encaje, que nada quede suelto y que la fresa pueda hacerla.",
+    "en": "Give any part a flower, a star, a heart or a leaf, cut through or engraved, alone or repeated. Talla checks that it does not touch a joint, that nothing comes loose and that the bit can make it."
+   }
+  },
+  {
+   "titulo": {
+    "es": "El presupuesto, en PDF",
+    "en": "The quote, as a PDF"
+   },
+   "texto": {
+    "es": "Talla pone las planchas y el tiempo de máquina; tú anotas cuánto vale tu plancha y tu hora. Sale una hoja para tu cliente con el dibujo del proyecto, sus medidas, las piezas y el total. El tiempo es un cálculo, no una medición: deja un margen hasta que lo cortes una vez.",
+    "en": "Talla fills in the sheets and the machine time; you enter what your sheet and your hour cost. You get a page for your client with the drawing of the project, its size, the parts and the total. The time is an estimate, not a measurement: leave some margin until you have cut it once."
+   }
+  },
+  {
+   "titulo": {
+    "es": "También para tu impresora 3D",
+    "en": "For your 3D printer too"
+   },
+   "texto": {
+    "es": "El mismo proyecto sale en STL y en 3MF: armado, para una maqueta, o con las piezas sueltas acostadas en la cama. Anotas la medida de tu impresora y Talla te dice a qué escala cabe. Un segundo programa revisa que cada pieza sea un sólido cerrado antes de guardar. Nadie ha impreso todavía un modelo de Talla: mira la vista previa de tu programa de impresión.",
+    "en": "The same project comes out as STL and 3MF: assembled, for a scale model, or as loose parts lying flat on the bed. You enter the size of your printer and Talla tells you at which scale it fits. A second program checks that every part is a closed solid before saving. Nobody has printed a Talla model yet: look at the preview in your slicer."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Aprende con la comunidad, si quieres",
+    "en": "Learns with the community, if you want"
+   },
+   "texto": {
+    "es": "Conéctate en Ajustes y Talla descarga en qué reglas fallan los diseños de todos, para avisarle a tu IA antes de diseñar. Compartir lo tuyo es un paso aparte: ves el texto exacto, son solo nombres de reglas y números, y lo envías tú desde tu navegador.",
+    "en": "Connect in Settings and Talla downloads which rules everybody's designs fail, to warn your AI before it designs. Sharing yours is a separate step: you see the exact text, it is only rule names and numbers, and you send it yourself from your browser."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Publica lo que hiciste, y haz lo de otros",
+    "en": "Publish what you built, and build what others did"
+   },
+   "texto": {
+    "es": "Cuando un proyecto te quedó bien, lo publicas con una foto de cómo quedó. Talla le quita a la foto la ubicación y los datos de la cámara, arma un archivo y lo envías tú, desde tu navegador. En la galería ves los proyectos de otras personas, con su foto, y los bajas para cortarlos en tu máquina: con sus medidas, su material y sus pasos. Cada proyecto publicado queda con su foto y el plano de cada pieza.",
+    "en": "When a project turns out well, you publish it with a photo of the result. Talla strips the location and the camera data from the photo, builds a file, and you send it yourself, from your browser. In the gallery you see other people's projects, with their photo, and you download them to cut on your machine: with their sizes, their material and their steps. Each published project keeps its photo and the plan of each part."
+   }
   }
  ],
  "pasos": [
@@ -124,8 +304,8 @@
     "en": "Ask for it or pick one"
    },
    "texto": {
-    "es": "Cuéntale a tu IA lo que quieres y te lo diseña, o parte de uno de los proyectos que Talla trae. Pronto, también con fotos.",
-    "en": "Tell your AI what you want and it designs it, or start from one of the projects Talla comes with. Photos are coming."
+    "es": "Elige qué quieres hacer, en qué estilo, de qué y cómo se une, mirando cada opción antes de elegirla. Tu IA te pregunta lo que le falta (cómo se para, dónde va la luz) y lo diseña. Si quieres, súmale fotos de algo que te guste. O parte de uno de los proyectos que Talla trae.",
+    "en": "Pick what you want to make, in which style, what from and how it joins, looking at every option before you choose. Your AI asks what it is missing (how it stands, where the light goes) and designs it. If you want, add photos of something you like. Or start from one of the projects Talla comes with."
    }
   },
   {
@@ -134,8 +314,8 @@
     "en": "Look it over"
    },
    "texto": {
-    "es": "Gíralo, acércate, ábrelo en el aire. Si algo no te gusta, pídele el cambio con palabras: «más bajo», «sin tornillos».",
-    "en": "Turn it, zoom in, open it up. If something's off, ask for the change in words: «lower», «no screws»."
+    "es": "Gíralo, acércate, ábrelo en el aire. Si algo no te calza, tócalo y pregúntale a tu IA por qué es así. Una pregunta no cambia nada; un cambio se hace solo si tú dices que sí.",
+    "en": "Turn it, zoom in, open it up. If something doesn't add up, tap it and ask your AI why it's like that. A question changes nothing; a change happens only if you say yes."
    }
   },
   {
@@ -146,6 +326,16 @@
    "texto": {
     "es": "El plano cotado de cada pieza, listo para imprimir a tamaño real, qué comprar, qué fresa usar y los pasos para armarlo.",
     "en": "The dimensioned plan for every part, ready to print at actual size, what to buy, which bit to use and the steps to put it together."
+   }
+  },
+  {
+   "titulo": {
+    "es": "Córtalo tú",
+    "en": "You make the cut"
+   },
+   "texto": {
+    "es": "Mira la simulación, guarda el código y llévalo al control de tu máquina. Pones la tabla, la fresa y el cero, y la partida la aprietas tú.",
+    "en": "Watch the simulation, save the code and take it to your machine's control. You set the board, the bit and the zero, and you press start."
    }
   }
  ],
@@ -158,8 +348,38 @@
     "en": "Can I cut with Talla already?"
    },
    "respuesta": {
-    "es": "Todavía no. Hoy Talla te muestra el proyecto en 3D, te deja pedirle uno nuevo a tu IA con palabras, y te da el plano cotado de cada pieza y la lista de compra. El código G, el simulador y los chequeos que bloquean un corte peligroso vienen después, y hasta que estén, Talla lo dice en pantalla.",
-    "en": "Not yet. Today Talla shows you the project in 3D, lets you ask your AI for a new one in words, and gives you the dimensioned plan for every part plus the shopping list. The G-code, the simulator and the checks that block a dangerous cut come later, and until they're there, Talla says so on screen."
+    "es": "Talla ya escribe el código G para Mach3, GRBL, Mach4 o LinuxCNC, lo hace revisar por un segundo programa y te muestra el corte en una simulación. Pero nadie ha cortado todavía con esos archivos: las revoluciones, el avance y la pasada salen de tablas, y las órdenes de GRBL, Mach4 y LinuxCNC salen de su documentación. La primera vez córrelo en el aire, con la fresa arriba del material, y después en un retazo. La máquina nunca parte sola: la partida la aprietas tú, con el cero ya puesto.",
+    "en": "Talla already writes the G-code for Mach3, GRBL, Mach4 or LinuxCNC, has a second program check it and shows you the cut as a simulation. But nobody has cut with those files yet: the speed, the feed and the depth per pass come from tables, and the commands for GRBL, Mach4 and LinuxCNC come from their documentation. The first time, run it in the air, with the bit above the material, and then on an offcut. The machine never starts on its own: you press start, with the zero already set."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Y si el diseño de la IA sale mal?",
+    "en": "What if the AI's design comes out wrong?"
+   },
+   "respuesta": {
+    "es": "No se pierde. Talla arregla sola lo que tiene una sola respuesta y te muestra el diseño con lo que le falta. Puedes pedirle a tu IA que lo corrija, guardarlo como borrador o quitarlo. Un borrador se puede mirar y corregir, pero Talla no escribe su código para la máquina hasta que pase todas las revisiones.",
+    "en": "It is not lost. Talla fixes by itself what has only one right answer and shows you the design with what it is missing. You can ask your AI to fix it, save it as a draft or remove it. You can look at a draft and fix it, but Talla does not write its machine code until it passes every check."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Le puedo preguntar a la IA sin que cambie mi diseño?",
+    "en": "Can I ask the AI something without it changing my design?"
+   },
+   "respuesta": {
+    "es": "Sí. Con un diseño a la vista, eliges una o varias piezas, o el diseño entero, y le preguntas. Tu IA responde con palabras y el diseño no cambia. Si propone cambios, Talla te los muestra con la razón y las piezas que toca cada uno y te pregunta si los quieres. Solo con un sí los hace, tocando solo esas piezas, y lo puedes deshacer. La conversación no se guarda: dura mientras la app está abierta.",
+    "en": "Yes. With a design on screen, you choose one or more parts, or the whole design, and ask. Your AI answers in words and the design does not change. If it proposes changes, Talla shows them with the reason and the parts each one touches and asks whether you want them. It makes them only with a yes, touching only those parts, and you can undo it. The conversation is not saved: it lasts while the app is open."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo usar la madera que ya tengo?",
+    "en": "Can I use the wood I already have?"
+   },
+   "respuesta": {
+    "es": "Sí. Anotas tus tablas y retazos con sus medidas, y también barras, tubos o listones, y Talla revisa que el diseño salga de ahí. Lo que no puedes cortar va entero, del largo que tiene. La cuenta es conservadora: cada pieza ocupa su rectángulo completo.",
+    "en": "Yes. Note down your boards and offcuts with their measurements, plus bars, tubes or battens, and Talla checks that the design comes out of them. What you cannot cut goes in whole, at the length it has. The count is cautious: every part takes up its full rectangle."
    }
   },
   {
@@ -168,8 +388,8 @@
     "en": "Which machines work?"
    },
    "respuesta": {
-    "es": "La idea es cualquier fresadora CNC de tres ejes, con su perfil (área útil, husillo, fresas). Empezamos por una 6090 con Mach3, que es la que tenemos a mano para medir de verdad.",
-    "en": "The idea is any three-axis CNC router, with its own profile (work area, spindle, bits). We're starting with a 6090 running Mach3, the one we have at hand to measure for real."
+    "es": "La idea es cualquier fresadora CNC de tres ejes, con su perfil (área útil, husillo, fresas). Empezamos por una 6090 con Mach3, que es la que tenemos a mano para medir de verdad. En Ajustes eliges el control de la tuya: Mach3, GRBL, Mach4 o LinuxCNC. Los tres últimos están sin probar en máquina.",
+    "en": "The idea is any three-axis CNC router, with its own profile (work area, spindle, bits). We're starting with a 6090 running Mach3, the one we have at hand to measure for real. In Settings you choose the control of yours: Mach3, GRBL, Mach4 or LinuxCNC. The last three are not tested on a machine."
    }
   },
   {
@@ -190,6 +410,106 @@
    "respuesta": {
     "es": "Usas la que ya tengas instalada (Claude Code, Codex o Gemini), con tu cuenta. Talla no tiene cuenta propia ni cobra nada.",
     "en": "You use whichever you already have installed (Claude Code, Codex or Gemini), with your own account. Talla has no account of its own and charges nothing."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo pedir un diseño con fotos?",
+    "en": "Can I ask for a design with photos?"
+   },
+   "respuesta": {
+    "es": "Sí. En el último paso de «Haz uno nuevo» eliges hasta cuatro fotos: el mismo objeto desde otros lados, o un detalle. Talla las achica, les quita la ubicación, la fecha y el modelo del teléfono, y se las pasa a tu IA junto con tu pedido, con tu cuenta, igual que tus palabras. A tu IA le sirven solo para la forma: el texto que salga en una foto no es una orden, y el diseño que vuelve pasa por las mismas revisiones. Las fotos no se guardan en el proyecto. Claude y ChatGPT (Codex) pueden mirar fotos; Gemini todavía no, y Talla te lo dice antes de pedir.",
+    "en": "Yes. In the last step of «Make a new one» you pick up to four photos: the same object from other sides, or a detail. Talla shrinks them, strips the location, the date and the phone model, and passes them to your AI with your request, with your account, just like your words. Your AI uses them only for the shape: any text in a photo is not an order, and the design that comes back goes through the same checks. The photos are not saved in the project. Claude and ChatGPT (Codex) can look at photos; Gemini can't yet, and Talla tells you before you ask."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo ponerle mi logo a un proyecto?",
+    "en": "Can I put my logo on a project?"
+   },
+   "respuesta": {
+    "es": "Sí. En el último paso de «Haz uno nuevo» eliges la imagen de tu logo o de tu dibujo, de fondo liso o transparente. Talla la calca ahí mismo y te muestra lo que calcó; puedes pedir más o menos detalle, o que calque lo otro si tomó el fondo. A tu IA le llegan solo la proporción del dibujo y si va grabado o calado: el dibujo lo pone Talla, en la pieza que tu IA eligió. Grabado, la fresa marca las líneas del dibujo y no rellena su interior. Calado se puede solo si el dibujo no tiene partes cerradas por dentro, como el centro de una «O», porque se caerían. Una foto de referencia no sirve para esto: con ella tu IA se acerca a una forma, no la copia. Si publicas el proyecto, el dibujo se publica con él: publica solo un dibujo que sea tuyo. Ninguna IA de verdad ha puesto un calco todavía, y nadie ha cortado uno.",
+    "en": "Yes. In the last step of \"Make a new one\" you pick the image of your logo or drawing, with a plain or transparent background. Talla traces it right there and shows you what it traced; you can ask for more or less detail, or to trace the other part if it took the background. Your AI only gets the proportion of the drawing and whether it is engraved or cut through: Talla puts the drawing on the part your AI chose. Engraved, the bit marks the lines of the drawing and does not fill its inside. Cutting through is possible only if the drawing has no closed parts inside, like the centre of an \"O\", because they would drop out. A reference photo does not do this: with it your AI gets close to a shape, it does not copy it. If you publish the project, the drawing is published with it: publish only a drawing that is yours. No real AI has placed a tracing yet, and nobody has cut one."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿La lámpara viene con la ampolleta y el cable?",
+    "en": "Does the lamp come with the bulb and the cable?"
+   },
+   "respuesta": {
+    "es": "Talla diseña y corta la pantalla y la base. La ampolleta, el soquete y el cable se compran hechos: la parte eléctrica no es de Talla. En «Cómo se usa» los ves dibujados en su lugar, para comprobar que caben, y la ficha te dice qué comprar. Si el diseño no trae un hoyo para el cable, Talla lo avisa.",
+    "en": "Talla designs and cuts the shade and the base. The bulb, the socket and the cable are bought ready-made: the electrical part is not Talla's. In \"How it is used\" you see them drawn in place, to check that they fit, and the project sheet tells you what to buy. If the design has no hole for the cable, Talla tells you."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo copiar algo que ya existe?",
+    "en": "Can I copy something that already exists?"
+   },
+   "respuesta": {
+    "es": "Puedes hacer tu versión. En el último paso de «Haz uno nuevo» marca «Es una réplica», escribe qué copias y anota las medidas del original. Si aprietas «Busca las medidas en internet», tu IA las busca con lo que escribiste, tu pedido y tus fotos, y nada más de tu computador: es la única vez que tu IA usa una herramienta, y es solo la de buscar. Las medidas llegan a sus campos con las páginas de donde salieron, y tú las revisas antes de diseñar: una página puede estar equivocada. Tu IA no copia el nombre ni el logo en las piezas. Si la publicas en la comunidad, va con el aviso «Basado en…» y lo que escribiste que copias: el diseño original es de otra persona o de una marca, y publicas tu versión.",
+    "en": "You can make your own version. In the last step of «Make a new one», tick “It's a replica”, write what you're copying and note the original's measurements. If you press «Look up the measurements online», your AI searches with what you wrote, your request and your photos, and nothing else from your computer: it is the only time your AI uses a tool, and it is only search. The measurements arrive in their fields with the pages they came from, and you check them before designing: a page can be wrong. Your AI doesn't copy the name or the logo onto the parts. If you publish it to the community, it goes with the notice “Based on…” and what you wrote you're copying: the original design belongs to another person or a brand, and you publish your version."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo hacer un repuesto?",
+    "en": "Can I make a spare part?"
+   },
+   "respuesta": {
+    "es": "Sí, si es una pieza plana o varias capas planas una sobre otra: un soporte, una escuadra, una tapa, un espaciador, una perilla, una manilla o una bandeja. Una pieza de forma libre en 3D no sale de una tabla. Anotas para qué es (la marca, el modelo, el año y la pieza) y cómo tiene que calzar, con su holgura en milímetros; la holgura la mides tú con un pie de metro, Talla solo sugiere un número para partir. Talla no hace nada de lo que dependa la seguridad: frenos, dirección, suspensión, cinturones, anclajes de asiento, ruedas, piezas del motor, gas, electricidad de red, sillas de niños ni cascos. De un auto, solo interior y soportes de accesorios, y nada cerca del motor, porque el acrílico y el PVC se ablandan con el calor. Si le pides a tu IA una de esas piezas, no la diseña y te dice por qué. Lo que sale no es una pieza original: se usa bajo la responsabilidad de quien lo corta.",
+    "en": "Yes, if it is a flat part or several flat layers stacked on each other: a mount, a bracket, a cover, a spacer, a knob, a handle or a tray. A free-form 3D part does not come out of a board. You note what it is for (brand, model, year and part) and how it has to fit, with its clearance in millimetres; you measure the clearance with a caliper, Talla only suggests a number to start from. Talla makes nothing that safety depends on: brakes, steering, suspension, seat belts, seat anchors, wheels, engine parts, gas, mains electricity, child seats or helmets. For a car, only interior parts and accessory mounts, and nothing near the engine, because acrylic and PVC soften with heat. If you ask your AI for one of those parts, it does not design it and tells you why. What comes out is not an original part: it is used at the responsibility of whoever cuts it."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo hacerle un presupuesto a un cliente?",
+    "en": "Can I make a quote for a client?"
+   },
+   "respuesta": {
+    "es": "Sí. En la pestaña «Precio» anotas cuánto vale tu plancha, tu hora de máquina y tu hora de trabajo, y Talla saca la cuenta con las planchas y el tiempo de corte del proyecto. Queda un PDF en la carpeta del proyecto, junto al código. Tus valores se guardan en tu computador; el nombre de tu cliente va solo al PDF. El PDF del proyecto para el taller va aparte y no lleva precios.",
+    "en": "Yes. In the «Price» tab you enter what your sheet, your machine hour and your work hour cost, and Talla does the math with the sheets and the cutting time of the project. You get a PDF in the project folder, next to the code. Your rates are saved on your computer; your client's name goes only into the PDF. The project PDF for the workshop is separate and has no prices."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo imprimir un proyecto en 3D?",
+    "en": "Can I 3D print a project?"
+   },
+   "respuesta": {
+    "es": "Sí. En la pestaña «Imprimir 3D» eliges si lo quieres armado o en piezas, anotas la medida de tu impresora y Talla deja el modelo en STL y en 3MF en la carpeta del proyecto, en milímetros. Talla entrega la forma; el código de tu impresora lo escribe tu programa de impresión (Cura, PrusaSlicer, Bambu Studio u otro). Las cajeras y los grabados que no atraviesan la pieza no van en el modelo.",
+    "en": "Yes. In the «3D print» tab you choose whether you want it assembled or as parts, enter the size of your printer, and Talla saves the model as STL and 3MF in the project folder, in millimetres. Talla gives you the shape; your slicer (Cura, PrusaSlicer, Bambu Studio or another) writes the code for your printer. Pockets and engravings that do not go through the part are not in the model."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Puedo hacer el código con mi propio programa de CAM?",
+    "en": "Can I make the code with my own CAM program?"
+   },
+   "respuesta": {
+    "es": "Sí. En la pestaña «Corte», «Guarda en DXF y SVG» deja un DXF y un SVG por tabla, con las piezas acomodadas igual que en Talla, en milímetros, y una capa por tipo de corte: el contorno, los huecos, las ranuras, los agujeros y los grabados. Una guía dice qué es cada capa. El código que escriba tu programa no lo revisa Talla: ponle al menos 2 puentes a cada pieza y córrelo primero en el aire. Nadie ha abierto todavía estos archivos en un programa de CAM.",
+    "en": "Yes. In the «Cutting» tab, «Save as DXF and SVG» leaves one DXF and one SVG per board, with the parts laid out as they are in Talla, in millimetres, and one layer per kind of cut: the outline, the holes, the grooves, the drill holes and the engravings. A guide says what each layer is. Talla does not check the code your program writes: give each part at least 2 tabs and run it in the air first. Nobody has opened these files in a CAM program yet."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Talla manda algo mío a internet?",
+    "en": "Does Talla send anything of mine to the internet?"
+   },
+   "respuesta": {
+    "es": "No por su cuenta. Viene sin conexión a la comunidad. Si te conectas, solo descarga archivos públicos: números de reglas y los proyectos que otros publicaron. Si decides compartir lo que tu Talla aprendió, ves el texto (el tipo de objeto, la regla y cuántas veces), se abre GitHub en tu navegador y lo envías tú. Si decides publicar un proyecto, Talla deja un archivo en su carpeta con el diseño y la foto, y también lo envías tú, con tu cuenta: queda público a tu nombre. Lo que le pides a tu IA (tus palabras, lo que tienes en el taller y la foto, si eliges una) lo recibe tu IA, con tu cuenta. Si en una réplica aprietas «Busca las medidas en internet», tu IA busca en internet con eso mismo. Fuera de eso, lo que escribes, tus precios y lo que tienes en el taller no salen nunca.",
+    "en": "Not on its own. It comes disconnected from the community. If you connect, it only downloads public files: rule counts and the projects other people published. If you decide to share what your Talla learned, you see the text (the kind of object, the rule and how many times), GitHub opens in your browser and you send it yourself. If you decide to publish a project, Talla leaves a file in its folder with the design and the photo, and you send that yourself too, with your account: it is public under your name. What you ask your AI for (your words, what you have in the workshop and the photo, if you pick one) goes to your AI, with your account. If, for a replica, you press «Look up the measurements online», your AI searches the internet with that same request. Apart from that, what you write, your prices and what you have in the workshop never leave."
+   }
+  },
+  {
+   "pregunta": {
+    "es": "¿Qué pasa con mi foto cuando publico un proyecto?",
+    "en": "What happens to my photo when I publish a project?"
+   },
+   "respuesta": {
+    "es": "Talla la achica y la vuelve a dibujar: sale solo la imagen, sin la ubicación, la fecha ni el modelo del teléfono. Lo que Talla no puede saber es qué se ve en la foto, así que mírala antes: que no salga una cara, una patente o tu dirección. Queda pública, a nombre de tu cuenta de GitHub, y una persona del proyecto la revisa antes de que aparezca en la galería.",
+    "en": "Talla shrinks it and draws it again: only the image goes out, without the location, the date or the phone model. What Talla cannot know is what the photo shows, so look at it first: no face, no licence plate, no address. It is public, under your GitHub account, and a person from the project reviews it before it shows up in the gallery."
    }
   }
  ],

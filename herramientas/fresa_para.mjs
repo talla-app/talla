@@ -12,8 +12,12 @@ const require = createRequire(import.meta.url);
 require(path.join(RAIZ, "ui/motor/geometria.js"));
 const F = require(path.join(RAIZ, "ui/motor/fresas.js"));
 
+// Un pedido con `union` pide la fresa del proyecto (F.paraProyecto), con los gruesos que entran en sus encajes (`gruesos`).
+// Uno con `entra` ({tipo, grueso}) pide la que corta la caja pasante de una pieza de otro material (F.entra).
 const pedidos = JSON.parse(process.argv[2] || "[]");
 console.log(JSON.stringify(pedidos.map((p) => {
-  const e = F.elegir(p.material, p.operacion, p);
+  const e = p.entra ? F.entra({ tipo: p.material, grueso: p.grueso }, p.entra).fresa
+    : p.union ? F.paraProyecto(p.material, p.grueso, p.union, p.gruesos)
+    : F.elegir(p.material, p.operacion, p);
   return e && { fresa: e.id, pasada: e.corte && e.corte.pasada, avance: e.corte && e.corte.avance, rpm: e.corte && e.corte.rpm };
 })));

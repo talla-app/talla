@@ -1,72 +1,615 @@
 /* Talla: lo propio de la interfaz. Los colores son los tokens de la pieza «tema» (tema.css: --fondo, --panel, --texto,
    --texto-suave, --linea, --acento…); un color nuevo va como par --x-claro/--x-oscuro con light-dark(). Botones, diálogos y filas
-   son los de «componentes» (.pz-boton, .pz-principal, .pz-campo, .pz-pie…). La app: el acento de la marca y lo propio. */
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-@media (pointer: coarse), (max-width: 760px) { :root { --pz-boton-alto: var(--pz-tactil); --pz-chip-alto: var(--pz-tactil); } }
-.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--linea); background: var(--panel); }
-.barra h1 { margin: 0; font-size: 18px; }
-.suave { color: var(--texto-suave); margin: 0 0 8px; }
-.pantalla-idioma { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-.pantalla-idioma > .pieza-bv { width: min(460px, 100%); padding: 24px; border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); }
+   son los de «componentes» (.pz-boton, .pz-principal, .pz-campo, .pz-pie…).
 
-/* ── El taller: la lista de proyectos, la escena 3D y la ficha. A una columna en pantallas angostas. ── */
-.taller { display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 1px; background: var(--linea);
-          height: calc(100vh - 57px); }
-.taller > * { background: var(--fondo); min-width: 0; overflow: auto; }
-.lista { padding: 16px 12px; }
-.lista h2, .ficha h2 { margin: 0 0 12px; font-size: 16px; }
-.receta { display: grid; gap: 2px; width: 100%; text-align: start; margin-bottom: 8px; padding: 10px 12px; cursor: pointer;
-          border: 1px solid var(--linea); border-radius: var(--radio-chico, 8px); background: var(--panel); color: inherit; font: inherit; }
-.receta:hover { border-color: var(--acento); }
-.receta.elegida { border-color: var(--acento); background: var(--panel-2); }
-.receta-nombre { font-weight: 600; }
-.receta-pie { font-size: 13px; color: var(--texto-suave); }
-.escena { display: flex; flex-direction: column; overflow: hidden; }
-.lienzo-caja { position: relative; flex: 1; min-height: 240px; display: grid; place-items: center; }
-.lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.sin-gl { max-width: 42ch; padding: 24px; text-align: center; color: var(--texto-suave); }
-.controles { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--linea); background: var(--panel); }
-.ficha { padding: 16px; }
-.ficha h3 { margin: 20px 0 8px; font-size: 14px; }
-.datos { margin: 0; display: grid; gap: 8px; }
-.dato { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; font-size: 14px; }
-.dato dt { color: var(--texto-suave); }
-.dato dd { margin: 0; text-align: end; }
-.armado { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; font-size: 14px; }
-.aviso-corte { margin-top: 20px; padding: 10px 12px; border-radius: var(--radio-chico, 8px);
-               background: var(--panel-2); color: var(--texto-suave); font-size: 13px; }
-@media (max-width: 860px) {
-  .taller { grid-template-columns: 1fr; height: auto; }
-  .taller > * { overflow: visible; }
-  .lienzo-caja { flex: none; height: 54vh; }
+   La cara de Talla: fósforo sobre negro. Un taller de noche con una pantalla verde, no una ferretería.
+   Las reglas, que son las de Dieter Rams dichas para una pantalla:
+     · UN color. El verde dice «esto se toca» o «esto está elegido», y nada más. El rojo solo avisa de un peligro.
+     · La letra de ancho fijo es para lo que se mide (milímetros, vueltas, nombres de pieza) y para los rótulos. Lo que se lee
+       de corrido va en la letra del sistema, que para eso está.
+     · Líneas de un pixel y esquinas casi vivas. Nada de sombras para separar: separa el espacio y separa la línea.
+     · Nada se mueve porque sí. Lo que se mueve es la pieza, y se mueve para mostrar cómo encaja.
+   En claro es un plano impreso: papel, tinta y el mismo verde bajado hasta que se lea. */
+:root {
+  --fondo-oscuro: #040605;        --fondo-claro: #f1f3ee;
+  --panel-oscuro: #090d0b;        --panel-claro: #fafbf8;
+  --panel-2-oscuro: #101713;      --panel-2-claro: #e7ebe3;
+  --linea-oscuro: #1a2a21;        --linea-claro: #d0d8cc;
+  --texto-oscuro: #d6f0dd;        --texto-claro: #0a130e;
+  --texto-suave-oscuro: #86aa93;  --texto-suave-claro: #48584e;
+  --tenue-oscuro: #33493c;        --tenue-claro: #a9b5a9;
+  --acento-oscuro: #2bff7a;       --acento-claro: #08783a;
+  --sobre-acento-oscuro: #021308; --sobre-acento-claro: #ffffff;
+  --rojo-oscuro: #ff6b61;         --rojo-claro: #b3261e;
+  --verde-oscuro: #2bff7a;        --verde-claro: #08783a;
+  --sobre-rojo-oscuro: #1b0806;   --sobre-rojo-claro: #ffffff;
+  --sobre-texto-oscuro: #06100a;  --sobre-texto-claro: #ffffff;
+  --sombra-oscuro: 0 0 0 1px #1a2a21, 0 18px 50px rgba(0, 0, 0, .7);
+  --sombra-claro: 0 0 0 1px #d0d8cc, 0 14px 36px rgba(10, 19, 14, .14);
+  --barra-lateral: #040605; --barra-lateral-2: #101713; --barra-lateral-texto: #d6f0dd; --barra-lateral-suave: #86aa93;
+  /* El ámbar es de la app: «ojo con esto», que no es un error. Solo texto y un filete, nunca un fondo. */
+  --ambar-oscuro: #ffc24a;        --ambar-claro: #8a5a00;
+  --ambar: light-dark(var(--ambar-claro), var(--ambar-oscuro));
+  /* La cara del material en la simulación del corte: sobre ella se marca el surco. */
+  --cara-oscuro: #0b1410;         --cara-claro: #e3e9df;
+  --cara: light-dark(var(--cara-claro), var(--cara-oscuro));
+  /* El brillo del fósforo: solo en oscuro, y solo en lo que está encendido. */
+  --brillo: light-dark(transparent, color-mix(in srgb, var(--acento-oscuro) 55%, transparent));
+  --radio: 6px; --radio-chico: 3px; --radio-grande: 8px;
+  --rotulo: 600 11px/1.2 var(--mono);
+  --paso: cubic-bezier(.2, .7, .2, 1);
+}
+@supports not (color: light-dark(#000, #fff)) {
+  :root { --ambar: var(--ambar-claro); --cara: var(--cara-claro); --brillo: transparent; }
+  @media (prefers-color-scheme: dark) { :root:not([data-pz-modo="claro"]) { --ambar: var(--ambar-oscuro); --cara: var(--cara-oscuro); --brillo: rgba(43, 255, 122, .5); } }
+  :root[data-pz-modo="oscuro"] { --ambar: var(--ambar-oscuro); --cara: var(--cara-oscuro); --brillo: rgba(43, 255, 122, .5); }
 }
 
-/* ── Pedirle un diseño a la IA ── */
-.pedir { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--linea); }
-.pedir h2 { margin-bottom: 8px; }
+/* ── El dibujo en líneas (ui/motor/dibujo.js): tinta del acento sobre el panel, con cuatro tonos según la luz ── */
+.dibujo { display: block; width: 100%; height: 100%; overflow: visible; }
+.dibujo .cara:not([fill]).s3 { fill: color-mix(in srgb, var(--acento) 30%, var(--panel)); }
+.dibujo .cara:not([fill]).s2 { fill: color-mix(in srgb, var(--acento) 18%, var(--panel)); }
+.dibujo .cara:not([fill]).s1 { fill: color-mix(in srgb, var(--acento) 10%, var(--panel)); }
+.dibujo .cara:not([fill]).s0 { fill: color-mix(in srgb, var(--acento) 5%, var(--panel)); }
+.dibujo .linea { stroke: var(--acento); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+/* Un cuerpo con su color de verdad (una tabla de pino): la línea es su propia sombra, no el verde. */
+.dibujo .cuerpo:has(.cara[fill]) .linea { stroke: light-dark(rgba(10, 19, 14, .55), rgba(2, 8, 5, .7)); }
+.dibujo .cuerpo.cola .cara { fill: var(--ambar); fill-opacity: .8; }
+/* La pared de donde cuelga una muestra: apenas un plano y un borde punteado. No es una pieza. */
+.dibujo .cuerpo.pared .cara { fill: color-mix(in srgb, var(--acento) 5%, var(--panel)); }
+.dibujo .cuerpo.pared .linea { stroke-opacity: .4; stroke-dasharray: 2 3; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+       -webkit-font-smoothing: antialiased; }
+@media (pointer: coarse), (max-width: 760px) { :root { --pz-boton-alto: var(--pz-tactil); --pz-chip-alto: var(--pz-tactil); } }
+::selection { background: var(--acento); color: var(--sobre-acento); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+h2, h3 { font-weight: 600; }
+.suave { color: var(--texto-suave); margin: 0 0 8px; }
+/* El rótulo: letra de ancho fijo, chica y en mayúsculas. Dice qué es lo que viene debajo, como la placa de una máquina. */
+.rotulo, h3.grupo, .lista h2, .pedir h2, .ficha h3 {
+  margin: 0 0 8px; font: var(--rotulo); letter-spacing: .09em; text-transform: uppercase; color: var(--texto-suave); }
+
+/* ── La barra: el nombre, el lema y Ajustes ── */
+.barra { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--linea); background: var(--fondo); }
+.barra h1 { margin: 0; font: 700 15px/1 var(--mono); letter-spacing: .28em; text-transform: uppercase; color: var(--acento);
+            text-shadow: 0 0 14px var(--brillo); }
+.barra h1::before { content: "▮"; margin-inline-end: 8px; animation: cursor 1.2s steps(2, jump-none) infinite; }
+.barra .lema { margin: 0; font: var(--rotulo); letter-spacing: .09em; text-transform: uppercase; color: var(--texto-suave);
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra .pz-boton { margin-inline-start: auto; }
+@keyframes cursor { from { opacity: 1; } to { opacity: .25; } }
+.pantalla-idioma { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+.pantalla-idioma > .pieza-bv { width: min(460px, 100%); padding: 24px; border: 1px solid var(--linea); border-radius: var(--radio-grande); background: var(--panel); }
+
+/* ── El taller: la lista de proyectos, la escena 3D y la ficha. A una columna en pantallas angostas. ── */
+.taller { display: grid; grid-template-columns: 264px minmax(0, 1fr) 348px; gap: 1px; background: var(--linea);
+          height: calc(100vh - 52px); height: calc(100dvh - 52px); }
+.taller > * { background: var(--fondo); min-width: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--tenue) transparent; }
+.lista { padding: 16px 12px; }
+.receta { display: grid; gap: 2px; width: 100%; text-align: start; margin-bottom: 6px; padding: 10px 12px; cursor: pointer;
+          border: 1px solid var(--linea); border-inline-start-width: 2px; border-radius: var(--radio-chico); background: var(--panel);
+          color: inherit; font: inherit; transition: border-color .15s, background .15s; }
+.receta:hover { border-color: var(--tenue); background: var(--panel-2); }
+.receta.elegida { border-color: var(--linea); border-inline-start-color: var(--acento); background: var(--panel-2); }
+.receta.elegida .receta-nombre { color: var(--acento); }
+.receta-nombre { font-weight: 600; }
+.receta-pie { font: 12px/1.4 var(--mono); color: var(--texto-suave); }
+h3.grupo { margin: 18px 0 8px; display: flex; justify-content: space-between; }
+h3.grupo:first-of-type { margin-top: 4px; }
+
+/* ── La escena: el 3D, los nombres encima y los controles ── */
+.escena { display: flex; flex-direction: column; overflow: hidden !important; }
+.lienzo-caja { position: relative; flex: 1; min-height: 240px; display: grid; place-items: center; overflow: hidden;
+               background: radial-gradient(120% 90% at 50% 38%, color-mix(in srgb, var(--acento) 5%, var(--fondo)), var(--fondo) 62%); }
+/* El visor lee su tinta del `color` del lienzo: así el alambre y la rejilla siguen al tema sin que el visor sepa de temas. */
+.lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; color: var(--acento); cursor: grab; }
+.lienzo:active { cursor: grabbing; }
+.sin-gl { max-width: 42ch; padding: 24px; text-align: center; color: var(--texto-suave); }
+.rotulos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.rotulos .guia { stroke: var(--acento); stroke-width: 1; stroke-dasharray: 2 4; stroke-opacity: .5; }
+.rotulos .casa { fill: var(--acento); }
+.rotulos .tiro { fill: none; stroke: var(--texto-suave); stroke-width: 1; }
+.rotulos .ancla { fill: var(--fondo); stroke: var(--acento); stroke-width: 1.2; }
+.rotulos text { font: 600 11px/1 var(--mono); letter-spacing: .04em; fill: var(--texto); paint-order: stroke; stroke: var(--fondo); stroke-width: 3px; stroke-linejoin: round; }
+.rotulos .encima text { fill: var(--acento); }
+.rotulos .encima .tiro { stroke: var(--acento); }
+/* Lo que no corta la CNC (una barra, un tornillo) va en ámbar: se compra o se corta a mano. */
+.rotulos .no-cnc text { fill: var(--ambar); }
+.rotulos .no-cnc .ancla { stroke: var(--ambar); }
+/* La lluvia de cotas mientras la IA piensa: lo único de la app que se mueve sin que nadie lo toque, y dice «estoy trabajando». */
+.lluvia { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--acento); opacity: .55;
+          background: color-mix(in srgb, var(--fondo) 78%, transparent); }
+.pensando { position: absolute; inset-inline: 0; bottom: 18px; width: max-content; max-width: calc(100% - 24px); margin: 0 auto; padding: 8px 14px;
+            border: 1px solid var(--acento); border-radius: var(--radio-chico); background: var(--fondo); color: var(--acento);
+            font: var(--rotulo); letter-spacing: .09em; text-transform: uppercase; text-align: center; box-shadow: 0 0 18px -6px var(--brillo); }
+/* El reloj de la espera: que se vea que el pedido partió y sigue andando. Números del mismo ancho, para que no baile. */
+.pensando .lleva { display: block; margin-top: 3px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.pensando .lleva:empty { display: none; }
+/* El dibujo de una fresa (ui/motor/dibujo.js): puesta en la tuerca y con la punta abajo; al lado, hacia dónde sale la viruta;
+   abajo, la punta de frente. El metal va claro, el canal oscuro y el filo en el color de la app. */
+.fresa-dib { display: block; flex: none; width: 72px; height: 126px; overflow: visible; }
+.fresa-dib path, .fresa-dib circle { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fresa-dib .fd-cuerpo { fill: color-mix(in srgb, var(--texto) 16%, var(--panel)); stroke: var(--texto); stroke-width: 1.3; }
+.fresa-dib .fd-canal { fill: color-mix(in srgb, var(--fondo) 82%, var(--acento)); stroke: none; }
+.fresa-dib .fd-raya { stroke: var(--texto-suave); stroke-width: 1; }
+.fresa-dib .fd-filo { stroke: var(--acento); stroke-width: 1.6; }
+.fresa-dib .fd-tuerca { fill: var(--panel); stroke: var(--texto-suave); stroke-width: 1.2; }
+.fresa-dib .fd-viruta { stroke: var(--ambar); stroke-width: 1.7; }
+.fresa-dib .fd-frente { fill: color-mix(in srgb, var(--texto) 16%, var(--panel)); stroke: var(--texto); stroke-width: 1.1; }
+/* La capa creativa: los adornos de una pieza. */
+.crea h3 { margin: 18px 0 8px; }
+.crea-piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.crea-pieza, .crea-arreglo, .crea-motivo { display: grid; gap: 4px; justify-items: center; padding: 8px 6px; border: 1px solid var(--linea);
+  border-radius: var(--radio-chico); background: var(--panel); color: var(--texto-suave); font: inherit; font-size: 12px; cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s; }
+.crea-pieza:hover, .crea-arreglo:hover, .crea-motivo:hover { color: var(--texto); border-color: var(--texto-suave); }
+.crea-pieza[aria-pressed="true"], .crea-arreglo[aria-pressed="true"], .crea-motivo[aria-pressed="true"] { border-color: var(--acento);
+  color: var(--acento); background: color-mix(in srgb, var(--acento) 7%, var(--panel)); }
+.crea-pieza svg { width: 100%; height: 44px; }
+.crea-pieza path { fill: color-mix(in srgb, currentColor 12%, transparent); stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.crea-pieza span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crea-pieza small { font: var(--rotulo); letter-spacing: .04em; color: var(--acento); }
+.crea-motivos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.crea-motivo { padding: 6px; }
+.crea-icono { width: 100%; height: 38px; }
+.crea-icono path, .crea-icono circle { fill: color-mix(in srgb, currentColor 16%, transparent); stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.crea-icono rect { fill: none; stroke: currentColor; stroke-width: 1; opacity: .45; vector-effect: non-scaling-stroke; }
+.crea-elegido { margin: 8px 0 0; font-size: 14px; }
+.crea-como { margin: 8px 0 0; font-size: 12.5px; }
+.crea-arreglos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.crea-arreglo { padding: 6px 2px; font-size: 11px; }
+.crea-arreglo .crea-icono { height: 30px; }
+.crea-cuenta { display: grid; grid-template-columns: minmax(0, 1fr) auto 2.5em auto; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; }
+.crea-cuenta .pz-boton { min-width: 34px; padding-inline: 0; }
+.crea-cuenta output { text-align: center; font: var(--rotulo); font-size: 13px; color: var(--texto); }
+.crea-perilla { display: grid; grid-template-columns: 6.2em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; }
+.crea-perilla input { width: 100%; accent-color: var(--acento); }
+.crea-perilla output { text-align: end; font: var(--rotulo); font-size: 12px; color: var(--texto); }
+.crea-resultado { margin-top: 16px; display: grid; gap: 10px; }
+.crea-dibujo { width: 100%; max-height: 240px; border: 1px solid var(--linea); border-radius: var(--radio-chico); background: var(--fondo); }
+.crea-dibujo path, .crea-dibujo rect { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.crea-dibujo .cd-pieza { fill: color-mix(in srgb, var(--texto) 9%, transparent); stroke: var(--texto-suave); stroke-width: 1.3; }
+.crea-dibujo .cd-hueco { fill: var(--fondo); stroke: var(--texto-suave); stroke-width: 1; }
+.crea-dibujo .cd-zona { fill: none; stroke: var(--acento); stroke-width: 1; stroke-dasharray: 3 4; opacity: .5; }
+.crea-dibujo .cd-ya { stroke: var(--texto-suave); stroke-width: 1.2; }
+.crea-dibujo .cd-ya.calado { fill: var(--fondo); }
+.crea-dibujo .cd-ya.grabado, .crea-dibujo .cd-nuevo.grabado { fill: none; stroke-dasharray: 2 2; }
+.crea-dibujo .cd-nuevo { stroke: var(--acento); stroke-width: 1.6; }
+.crea-dibujo .cd-nuevo.calado { fill: color-mix(in srgb, var(--acento) 22%, var(--fondo)); }
+.crea-dibujo .cd-nuevo.malo { stroke: var(--rojo); }
+.crea-dibujo .cd-nuevo.malo.calado { fill: color-mix(in srgb, var(--rojo) 18%, var(--fondo)); }
+.crea-bien { margin: 0; font-size: 13px; color: var(--acento); }
+.crea-hecho { margin: 0; font-size: 13px; }
+.crea-botones { justify-content: flex-start; flex-wrap: wrap; }
+.crea-pie { margin-top: 12px; font-size: 12px; }
+/* ── El corte y la simulación ── */
+/* Cinco pestañas en una fila: todas del mismo ancho, con menos aire, para que entren en la columna y en el celular. */
+/* Siete pestañas en dos filas: arriba las cuatro que son el proyecto, abajo las tres que se hacen con él (cortarlo, imprimirlo,
+   cobrarlo). La grilla es de doce: arriba cada una ocupa tres, abajo cuatro. Así ninguna queda cortada ni sobra un hueco. */
+.ficha .pz-seg.pestanias { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.pestanias button { grid-column: span 3; }
+.pestanias button:nth-child(n+5) { grid-column: span 4; }
+.pestanias button { padding-inline: 2px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* El simulador lee sus colores de aquí: el surco (color), el fondo, las líneas, la fresa y la cara del material. */
+.sim { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+       color: var(--acento); background-color: var(--fondo); outline-color: var(--linea); caret-color: var(--ambar);
+       column-rule-color: var(--cara); }
+.sim-rotulo { position: absolute; inset-inline: 12px; top: 10px; margin: 0; z-index: 1; pointer-events: none;
+              font: var(--rotulo); letter-spacing: .06em; text-transform: uppercase; color: var(--acento);
+              text-shadow: 0 0 6px var(--fondo), 0 0 2px var(--fondo); }
+.sim-controles input[type="range"] { flex: 1 1 140px; min-width: 100px; }
+.sim-tiempo { font: 600 12px/1 var(--mono); color: var(--texto-suave); white-space: nowrap; }
+.corte h3 { margin: 18px 0 8px; }
+.corte-panos, .corte-programas { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.corte-pano { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px;
+              border: 1px solid var(--linea); border-radius: var(--radio-chico); background: var(--panel); }
+.corte-pano.elegido { border-color: var(--acento); }
+.corte-pano svg { width: 56px; height: 64px; }
+.corte-pano svg rect { fill: color-mix(in srgb, var(--acento) 6%, var(--fondo)); stroke: var(--linea); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.corte-pano svg path { fill: color-mix(in srgb, var(--acento) 16%, transparent); stroke: var(--acento); stroke-width: 1; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+.corte-pano span span, .corte-que span { display: block; font-size: 12px; color: var(--texto-suave); }
+.corte-programa { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 8px 10px;
+                  text-align: start; font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--linea);
+                  border-radius: var(--radio-chico); cursor: pointer; }
+.corte-programa:hover { border-color: var(--texto-suave); }
+.corte-programa[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 2px 0 0 var(--acento); }
+.corte-n { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--linea); border-radius: 50%;
+           font: 600 12px/1 var(--mono); color: var(--texto-suave); }
+.corte-programa[aria-pressed="true"] .corte-n { border-color: var(--acento); color: var(--acento); }
+.corte-codigo { margin: 0 0 10px; font-size: 13px; }
+.corte-codigo summary { cursor: pointer; color: var(--texto-suave); }
+.corte-codigo pre { margin: 8px 0 0; padding: 10px; max-height: 260px; overflow: auto; font: 11px/1.5 var(--mono); color: var(--acento);
+                    background: var(--fondo); border: 1px solid var(--linea); border-radius: var(--radio-chico); }
+.corte-antes { margin: 0 0 12px; padding-inline-start: 20px; display: grid; gap: 6px; font-size: 13px; }
+.corte-guardar { display: grid; gap: 10px; justify-items: start; margin: 14px 0 10px; }
+.fila-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* El presupuesto: cada línea de la cuenta es lo que es, sus dos casilleros y, a la derecha, lo que suma. */
+.cobro h3 { margin: 18px 0 8px; }
+.cobro-linea { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.cobro-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cobro-dice { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--texto-suave); }
+.cobro-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; align-items: end; }
+.cobro-campos .pz-campo { margin-top: 8px; }
+.cobro .pz-campo > span { font-weight: 400; font-size: 12px; color: var(--texto-suave); }
+.cobro-campos input, .cobro .medidas input { font-family: var(--mono); }
+.cobro .medidas { align-items: end; }
+.cobro-monto { text-align: end; font: 600 14px/1.2 var(--mono); white-space: nowrap; }
+.cobro-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 14px 0 12px; padding: 12px 14px;
+               border: 1px solid var(--acento); border-radius: var(--radio-chico); background: color-mix(in srgb, var(--acento) 7%, var(--panel)); }
+.cobro-total span { font-weight: 600; }
+.cobro-total output { font: 600 22px/1 var(--mono); color: var(--acento); overflow-wrap: anywhere; text-align: end; }
+.cobro textarea { min-height: 64px; }
+.cobro-marca { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px; font-size: 13px; cursor: pointer; }
+.cobro-marca input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--acento); }
+.corte-guardar > * { max-width: 100%; }
+.corte-malos { padding: 10px 12px; border-inline-start: 2px solid var(--ambar); background: var(--panel); font-size: 13px; }
+.corte-malos p { margin: 0 0 6px; }
+.corte-malos ul, .corte-listo ul { margin: 0 0 8px; padding-inline-start: 18px; display: grid; gap: 4px; }
+.corte-listo { font-size: 13px; min-width: 0; }
+.corte-listo li { font: 12px/1.4 var(--mono); overflow-wrap: anywhere; }
+.corte-ruta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.corte-ruta code { font: 12px/1.4 var(--mono); overflow-wrap: anywhere; color: var(--acento); }
+.corte-pie { margin-top: 4px; }
+/* Los DXF y SVG: otra salida, para quien arma el código con otro programa. Va aparte, después del código de Talla. */
+.corte-vectores { display: grid; gap: 10px; justify-items: start; }
+.corte-vectores > * { max-width: 100%; margin-block: 0; }
+.zona-hojas { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.zona-hojas .corte-guardar { margin-bottom: 0; }
+.zona-eliminar { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--linea); display: grid; gap: 8px; justify-items: start; }
+p.zona-eliminar { font-size: 12.5px; }
+.zona-eliminar .suave { margin: 0; font-size: 12.5px; }
+.fresa-ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.fresa-texto { display: grid; gap: 3px; font-size: 14px; }
+.fresa-texto .rotulo { margin: 0; }
+.fresa-texto .senas { font: var(--rotulo); letter-spacing: .06em; text-transform: uppercase; color: var(--acento); }
+.fresa-texto .suave { color: var(--texto-suave); font-size: 13px; }
+.explica .fresa-ficha { margin: 12px 0 10px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.leyenda-fresa { margin: 0 0 4px; font-size: 12.5px; }
+ul.compra.fresas .fresa-dib { width: 84px; height: 147px; }
+/* La espera de un diseño en la mesa, a todo el cuerpo: quien apretó «Diséñalo» ve al tiro que partió, cuánto lleva y qué viene. */
+.trabajando { position: relative; display: grid; place-items: center; min-height: min(58dvh, 480px); padding: 30px 18px; overflow: hidden;
+              border: 1px solid var(--acento); border-radius: var(--radio-grande); background: var(--panel); box-shadow: 0 0 36px -16px var(--brillo); }
+.trabajando-caja { position: relative; display: grid; gap: 12px; justify-items: center; max-width: 46ch; padding: 20px 22px; text-align: center;
+                   border-radius: var(--radio-grande); background: color-mix(in srgb, var(--fondo) 86%, transparent); }
+.trabajando .rotulo { margin: 0; color: var(--acento); }
+.trabajando h2 { margin: 0; font-size: clamp(22px, 3.2vw, 32px); font-weight: 500; line-height: 1.2; color: var(--texto); text-wrap: balance; }
+.trabajando .reloj { margin: 0; font: 600 clamp(26px, 5vw, 44px)/1.1 var(--mono); color: var(--acento); font-variant-numeric: tabular-nums;
+                     text-shadow: 0 0 22px var(--brillo); }
+.trabajando .suave { margin: 0; }
+.etapas { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 7px; text-align: start; font-size: 14px; color: var(--texto-suave); }
+.etapas li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 9px; align-items: baseline; }
+.etapas li::before { content: ""; width: 8px; height: 8px; border: 1px solid var(--tenue); border-radius: 50%; }
+.etapas .hecho { color: var(--texto); }
+.etapas .hecho::before { border-color: var(--acento); background: var(--acento); }
+.etapas .ahora { color: var(--acento); }
+.etapas .ahora::before { border-color: var(--acento); animation: late .9s ease-in-out infinite alternate; }
+.etapas .falla { color: var(--ambar); }
+.etapas .falla::before { border-color: var(--ambar); background: var(--ambar); }
+/* Un diseño por etapas: cada línea dice qué hace la etapa y quién la hizo, o cuánto lleva. */
+.por-etapa b { font-weight: 600; color: inherit; }
+.por-etapa .hace { display: block; font-size: 13px; color: var(--texto-suave); }
+.por-etapa .dice { display: block; font-size: 13px; }
+.por-etapa .reloj-etapa { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.trabajando.detenido { min-height: 0; }
+.trabajando .etapa-falla { width: 100%; text-align: start; }
+.etapa-falla .pz-pie { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.etapas-caja { display: grid; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--acento);
+               background: color-mix(in srgb, var(--acento) 7%, var(--panel)); }
+.etapas-caja.detenido { border-bottom-color: var(--ambar); background: color-mix(in srgb, var(--ambar) 7%, var(--panel)); }
+.etapas-caja .titulo-etapas { margin: 0; font-weight: 600; }
+.etapas-caja .etapa-falla { margin-top: 0; }
+@keyframes late { from { background: transparent; box-shadow: none; } to { background: var(--acento); box-shadow: 0 0 10px var(--brillo); } }
+/* La misma espera, en la barra: se ve desde cualquier pantalla y con cualquier desplazamiento. */
+.ocupada { display: flex; align-items: center; gap: 8px; margin: 0 0 0 auto; padding: 5px 11px; border: 1px solid var(--acento); border-radius: 999px;
+           font: var(--rotulo); letter-spacing: .09em; text-transform: uppercase; color: var(--acento); white-space: nowrap; }
+.ocupada i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--acento); animation: late .9s ease-in-out infinite alternate; }
+.ocupada .lleva-barra { color: var(--texto); font-variant-numeric: tabular-nums; }
+.barra .ocupada + .pz-boton { margin-inline-start: 0; }
+/* El botón que ya se apretó no se apaga: late, y dice «Diseñando…». Apagado se lee como «no hizo nada». */
+.pz-boton.anda[disabled] { opacity: 1; cursor: progress; }
+.pz-boton.anda::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 9px; border-radius: 50%; background: currentColor;
+                         animation: late .9s ease-in-out infinite alternate; }
+.aviso-vista { margin: 0 0 12px; padding: 9px 12px; font-size: 13px; border-inline-start: 2px solid var(--ambar); background: var(--panel); color: var(--texto); }
+.pedir .aviso-vista { margin-top: 10px; }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--linea); background: var(--panel); }
+.controles .vistas { margin-inline-start: auto; }
+.controles .pz-boton[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); }
+/* El recorrido: la apertura en el aire se arrastra con el dedo, cuadro por cuadro. Una línea y un cursor, nada más. */
+#recorrido { flex: 1 1 140px; min-width: 110px; height: 28px; margin: 0; background: none; cursor: ew-resize; appearance: none; -webkit-appearance: none; }
+#recorrido::-webkit-slider-runnable-track { height: 2px; background: var(--tenue); }
+#recorrido::-moz-range-track { height: 2px; background: var(--tenue); }
+#recorrido::-moz-range-progress { height: 2px; background: var(--acento); }
+#recorrido::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 20px; margin-top: -9px; border: 0; border-radius: 1px;
+                                   background: var(--acento); box-shadow: 0 0 12px var(--brillo); }
+#recorrido::-moz-range-thumb { width: 8px; height: 20px; border: 0; border-radius: 1px; background: var(--acento); box-shadow: 0 0 12px var(--brillo); }
+#recorrido:disabled { opacity: .4; cursor: default; }
+
+/* ── La ficha ── */
+.ficha { padding: 18px 16px 28px; }
+.ficha h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
+.ficha h3 { margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.ficha .pz-seg { display: flex; margin-bottom: 14px; }
+/* Lo que tu IA vio al mirar el dibujo: la hoja con las cuatro vistas, dentro de la propuesta. */
+.vistazo-hoja { display: block; max-width: 100%; height: auto; margin-top: 6px; border: 1px solid var(--linea); border-radius: 6px; }
+.vistazo li .suave { display: block; }
+/* Cómo se usa: lo que Talla dibuja alrededor del proyecto y lo que le falta para usarse. */
+.ficha h4 { margin: 14px 0 6px; font-size: 14px; font-weight: 600; color: var(--texto); }
+.uso-lista { margin: 6px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--texto-suave); }
+#ver-uso { margin-bottom: 8px; }
+#ver-uso[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); }
+.datos { margin: 0; display: grid; gap: 0; }
+.dato { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: baseline; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--linea); }
+.dato:last-child { border-bottom: 0; }
+.dato dt { color: var(--texto-suave); }
+.dato dd { margin: 0; text-align: end; font: 13px/1.4 var(--mono); }
+/* Los pasos llevan su número en una columna propia: con un botón adentro, el marcador de la lista se va a la última línea. */
+.armado { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; counter-reset: paso; }
+.armado li { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: baseline; counter-increment: paso; }
+.armado li::before { content: counter(paso, decimal-leading-zero); font: 11px var(--mono); color: var(--texto-suave); }
+.armado li:has(.paso[aria-pressed="true"])::before { color: var(--acento); }
+.pista { margin: -2px 0 8px; font-size: 13px; }
+.armado .paso { width: 100%; text-align: start; margin: 0; padding: 6px 8px; cursor: pointer; font: inherit; color: inherit;
+                background: none; border: 1px solid transparent; border-radius: var(--radio-chico); }
+.armado .paso:hover { border-color: var(--linea); background: var(--panel); }
+.armado .paso[aria-pressed="true"] { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 8%, var(--panel)); }
+.aviso-corte { margin: 14px 0 0; padding: 9px 12px; border-inline-start: 2px solid var(--tenue); background: var(--panel);
+               color: var(--texto-suave); font-size: 13px; }
+.aviso-malo, .aviso-bueno { margin: 0 0 10px; padding: 9px 12px; font-size: 13px; border-inline-start: 2px solid var(--rojo);
+                            background: color-mix(in srgb, var(--rojo) 9%, var(--panel)); color: var(--rojo); }
+.aviso-bueno { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 7%, var(--panel)); color: var(--texto); }
+/* El nombre que se escribe solo: el texto de verdad está, pero sin tinta; encima va el ruido que se va ordenando. */
+.descifra { position: relative; color: transparent !important; }
+.descifra::after { content: attr(data-ruido); position: absolute; inset: 0; color: var(--acento); font-family: var(--mono);
+                   font-size: .86em; letter-spacing: 0; white-space: nowrap; overflow: hidden; }
+
+/* ── Pedirle un diseño a la IA (columna izquierda) ── */
+.pedir { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--linea); }
+.pedir h2 { margin-top: 16px; }
 .pedir textarea { width: 100%; resize: vertical; }
 .pedir .pz-pie { margin-top: 8px; }
-.problemas { margin-top: 12px; padding: 10px 12px; border-radius: var(--radio-chico, 8px);
-             background: var(--panel-2); font-size: 13px; }
+.pedir .pz-boton.ancho { width: 100%; }
+.pedir .pz-campo > span { font-weight: 400; font-size: 13px; color: var(--texto-suave); }
+/* La conversación con la IA sobre el diseño que se mira: lo de la persona a la derecha, lo de la IA a la izquierda. */
+.pedir select { width: 100%; }
+.pedir .charla-toca { margin: 4px 0 10px; font-size: 12px; }
+.charla { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; }
+.charla-turno { padding: 8px 10px; border-radius: var(--radio-chico); background: var(--panel); font-size: 13px; }
+.charla-turno.persona { margin-inline-start: 18px; background: var(--panel-2); }
+.charla-turno.ia { margin-inline-end: 6px; border-inline-start: 2px solid var(--acento); }
+.charla-quien { margin: 0 0 3px; font: 11px/1.3 var(--mono); color: var(--texto-suave); }
+.charla-texto { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.charla-espera { margin: 0; display: flex; justify-content: space-between; gap: 8px; color: var(--texto-suave); }
+.charla-cambios { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linea); }
+.charla-cambios.abierto { border-top-color: var(--acento); }
+.charla-pregunta { margin: 0 0 4px; font-weight: 600; }
+.charla-cambios ul { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.charla-cambios .suave { font-size: 12px; }
+.charla-cambio { display: inline-flex; gap: 6px; align-items: baseline; }
+.charla-cambios .pz-pie { display: flex; flex-wrap: wrap; gap: 8px; }
+.charla-porque { margin: 2px 0 0 22px; font-size: 12px; color: var(--texto-suave); overflow-wrap: anywhere; }
+.charla-cambios li > .suave:not(.charla-porque), .charla-cambios li > .aviso-ojo, .charla-cambios li > .aviso-malo { margin: 4px 0 0 22px; }
+.charla-cambios .charla-material { margin: 6px 0 2px 22px; }
+.charla-piezas { margin: 4px 0 2px; }
+.problemas { margin-top: 12px; padding: 10px 12px; border-inline-start: 2px solid var(--ambar); background: var(--panel); font-size: 13px; }
 .problemas p { margin: 0 0 6px; }
 .problemas ul { margin: 0 0 6px; padding-inline-start: 18px; display: grid; gap: 4px; }
 .propuesta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-             padding: 10px 12px; border-bottom: 1px solid var(--linea); background: var(--panel); }
+             padding: 10px 12px; border-bottom: 1px solid var(--acento); background: color-mix(in srgb, var(--acento) 7%, var(--panel)); }
 .propuesta p { margin: 0; font-weight: 600; }
 .propuesta .pz-pie { margin: 0; display: flex; gap: 8px; }
-.pensando { position: relative; margin: 0; padding: 10px 14px; border-radius: 999px;
-            background: var(--panel); color: var(--texto-suave); font-size: 13px; }
+/* Un diseño al que le falta algo se muestra igual: la lista de lo que falta va a todo el ancho, en ámbar. */
+.propuesta .pz-pie { flex-wrap: wrap; }
+.propuesta.con-falta { border-bottom-color: var(--ambar); background: color-mix(in srgb, var(--ambar) 7%, var(--panel)); }
+.propuesta .falta, .propuesta .arreglado { flex: 1 1 100%; font-size: 13px; }
+.propuesta .falta p { font-weight: 500; margin: 0 0 4px; }
+.propuesta .falta ul, .propuesta .arreglado ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 3px; }
+.propuesta .arreglado summary { cursor: pointer; color: var(--acento); }
+.propuesta .arreglado ul { margin-top: 4px; }
+/* Cómo encajan: las maneras de cada encaje, cada una con su dibujo. Va a todo el ancho de la propuesta; abierto tiene su
+   propio alto y se desplaza por dentro, para no sacar el 3D de la pantalla. */
+.propuesta .maneras { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13px; }
+.propuesta .maneras p { font-weight: 400; }
+.propuesta .maneras.abierto { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--linea);
+                              max-height: min(70vh, 640px); overflow-y: auto; }
+.propuesta .maneras .maneras-titulo { font-weight: 600; font-size: 15px; }
+.manera-caso { display: grid; gap: 8px; }
+.propuesta .manera-caso > p { font-weight: 600; }
+.manera-caso .opciones { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.opcion.manera { grid-template-rows: auto; grid-auto-rows: auto; align-content: start; }
+.opcion.manera .opcion-dibujo { aspect-ratio: 16 / 10; overflow: hidden; }
+/* El dibujo de una manera es un acercamiento: lo que queda fuera del cuadro se corta, y no crece al pasar el puntero. */
+.opcion.manera .dibujo { overflow: hidden; }
+/* Lo que corta esa manera: la misma línea del dibujo, más gruesa y del color del texto. */
+.dibujo .marca { stroke: var(--texto); stroke-width: 2.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.opcion.manera:hover .opcion-dibujo { transform: none; }
+.opcion.manera .opcion-pie { display: block; }
+.opcion.manera .opcion-pie.manera-cual { color: var(--acento); font-weight: 600; }
+.opcion.manera:disabled { cursor: default; }
+.opcion.manera:disabled:not([aria-pressed="true"]) { opacity: .55; }
+/* Ajustes: lo que Talla aprendió, una lección por línea con su cuenta y su botón para olvidarla. */
+.aprendido { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.aprendido li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; font-size: 13px; }
+.aprendido .veces { color: var(--texto-suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* ── Planos cotados (ui/motor/plano.js) ──────────────────────────────────────────────────────────────────────────────── */
+/* ── La mesa de diseño: una frase que se va completando, tarjetas con su dibujo y la explicación de lo que estás mirando ── */
+.mesa { max-width: 1240px; margin: 0 auto; padding: 18px 20px 0; display: grid; gap: 18px;
+        min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px); grid-template-rows: auto auto 1fr auto; }
+.mesa-cabeza { display: flex; align-items: center; gap: 14px; }
+.mesa-cabeza .rotulo { margin: 0; white-space: nowrap; }
+.mesa-cabeza #cancelar-nuevo { margin-inline-end: auto; padding-inline: 8px; color: var(--texto-suave); white-space: nowrap; }
+.migas { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.migas li { width: 26px; height: 2px; background: var(--tenue); transition: background .3s; }
+.migas li.hecho { background: color-mix(in srgb, var(--acento) 55%, var(--tenue)); }
+.migas li[aria-current] { background: var(--acento); box-shadow: 0 0 10px var(--brillo); }
+/* La frase: lo que llevas elegido, dicho como lo diría una persona. Cada parte subrayada vuelve a su paso. */
+.frase { margin: 0; max-width: 34ch; font-size: clamp(24px, 3.3vw, 40px); line-height: 1.28; letter-spacing: -.02em; font-weight: 500;
+         color: var(--texto-suave); text-wrap: balance; }
+.frase .hueco { display: inline; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--texto); cursor: pointer;
+                text-decoration: underline; text-decoration-color: var(--tenue); text-decoration-thickness: 1px; text-underline-offset: .2em;
+                transition: color .15s, text-decoration-color .15s; }
+.frase .hueco:hover { text-decoration-color: var(--texto); }
+.frase .hueco[aria-current] { color: var(--acento); text-decoration-color: var(--acento); text-decoration-thickness: 2px; text-shadow: 0 0 22px var(--brillo); }
+.preguntas { max-width: 680px; padding: 4px 0 12px; }
+.preguntas h2 { margin: 0 0 10px; }
+.preguntas .pregunta { margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
+.preguntas legend { margin: 0 0 4px; padding: 0; font-weight: 600; overflow-wrap: anywhere; }
+.preguntas .pz-chips { margin: 4px 0 6px; }
+.preguntas .pz-pie { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mesa-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 430px); gap: 24px; align-items: start; }
+.mesa-opciones h2 { margin: 0 0 14px; font-size: 17px; font-weight: 500; color: var(--texto); }
+.mesa-opciones h3.rotulo, .mesa-opciones p.rotulo { margin-top: 20px; }
+.opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 10px; }
+.opciones.chicas { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.opcion { position: relative; display: grid; grid-template-rows: auto auto 1fr; gap: 4px; padding: 10px 12px 12px; text-align: start; cursor: pointer;
+          border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel); color: inherit; font: inherit;
+          transition: border-color .15s var(--paso), background .15s var(--paso), transform .2s var(--paso); }
+.opcion:hover, .opcion:focus-visible { border-color: var(--tenue); background: var(--panel-2); }
+.opcion:hover .opcion-dibujo { transform: scale(1.04); }
+.opcion[aria-pressed="true"] { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 7%, var(--panel));
+                               box-shadow: inset 0 0 0 1px var(--acento), 0 0 28px -12px var(--brillo); }
+.opcion[aria-pressed="true"]::after { content: ""; position: absolute; top: 10px; inset-inline-end: 10px; width: 7px; height: 7px;
+                                      background: var(--acento); box-shadow: 0 0 10px var(--brillo); }
+.opcion[aria-pressed="true"] .opcion-nombre { color: var(--acento); }
+.opcion-dibujo { display: block; aspect-ratio: 4 / 3; padding: 6px 4px; transition: transform .35s var(--paso); }
+.chicas .opcion-dibujo { aspect-ratio: 1; }
+.opcion-nombre { font-weight: 600; line-height: 1.25; }
+.opcion-pie { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.35; color: var(--texto-suave); }
+.barras { display: inline-flex; align-items: flex-end; gap: 2px; flex: none; }
+.barras i { width: 4px; height: 6px; background: var(--tenue); }
+.barras i:nth-child(2) { height: 9px; }
+.barras i:nth-child(3) { height: 12px; }
+.barras i.si { background: var(--acento); }
+/* La explicación: el dibujo de la opción que miras, armándose, y qué es en palabras de taller. Se queda a la vista al bajar. */
+/* Cabe entera en la ventana: la muestra arriba, con alto fijo, y el texto corre por dentro. Si el texto se cortara abajo,
+   quien elige un estilo no llega a leer qué le pone a su diseño. */
+.explica { position: sticky; top: 14px; display: flex; flex-direction: column; max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px);
+           border: 1px solid var(--linea); border-radius: var(--radio-grande); background: var(--panel); overflow: hidden; }
+.muestra { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 10; max-height: 28vh; max-height: 28dvh; border-bottom: 1px solid var(--linea); overflow: hidden;
+           background: radial-gradient(110% 90% at 50% 40%, color-mix(in srgb, var(--acento) 6%, var(--fondo)), var(--fondo) 66%); }
+.muestra-svg { position: absolute; inset: 0; padding: 18px; }
+#explica-texto { padding: 16px 18px 18px; overflow: auto; min-height: 0; overscroll-behavior: contain; }
+#explica-texto .dice { margin: 0 0 14px; font-size: 15px; line-height: 1.45; color: var(--texto); }
+/* La barra de correr queda a la vista: en un Mac se esconde sola, y entonces nadie sabe que el texto sigue hacia abajo. */
+#explica-texto::-webkit-scrollbar { width: 9px; }
+#explica-texto::-webkit-scrollbar-thumb { background: var(--tenue); border: 2px solid var(--panel); border-radius: 999px; }
+/* Los rasgos de un estilo, de un vistazo: lo que le pone al diseño cabe arriba, sin bajar. */
+.rasgos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.rasgos li { padding: 3px 9px; border: 1px solid var(--tenue); border-radius: 999px; font-size: 12.5px; line-height: 1.4; white-space: nowrap; }
+.rasgos li:nth-child(-n + 2) { border-color: var(--acento); color: var(--acento); }
+.sugiere-linea { margin: 0 0 14px; padding: 8px 10px; border-inline-start: 2px solid var(--acento); background: color-mix(in srgb, var(--acento) 5%, var(--panel));
+                 font-size: 13.5px; line-height: 1.45; }
+.sugiere-linea .rotulo { display: block; margin-bottom: 2px; color: var(--acento); }
+#explica-texto p.rotulo { margin: 14px 0 6px; color: var(--acento); }
+#explica-texto > p.rotulo:first-child { margin-top: 0; color: var(--texto-suave); }
+#explica-texto h3 { margin: 0 0 8px; font-size: 21px; line-height: 1.2; letter-spacing: -.01em; }
+#explica-texto > .suave:last-child { margin: 12px 0 0; font-size: 13px; }
+.medidor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font: 12px/1.3 var(--mono); color: var(--texto-suave); }
+.porque { margin: 0; display: grid; gap: 0; }
+.porque > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--linea); }
+.porque dt { font: var(--rotulo); letter-spacing: .07em; text-transform: uppercase; color: var(--texto-suave); padding-top: 3px; }
+.porque dd { margin: 0; font-size: 14px; }
+.pista-muestra { margin: 10px 0 0; font-size: 12.5px; }
+/* Las familias de tipos: primero se elige la familia, y abajo quedan solo sus tarjetas. La que guarda lo elegido lleva un punto. */
+.familias { margin-bottom: 14px; }
+.familias .pz-chip.con-elegido::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-start: 8px; vertical-align: middle;
+                                        background: var(--acento); box-shadow: 0 0 8px var(--brillo); }
+/* Lo que Talla sugiere, con su porqué. No es una orden: al lado va el botón para tomarlo, o la marca de que ya está. */
+.sugerencia { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; padding: 10px 14px;
+              border: 1px solid var(--linea); border-inline-start: 2px solid var(--acento); border-radius: var(--radio-chico);
+              background: color-mix(in srgb, var(--acento) 5%, var(--panel)); }
+.sugerencia > div { flex: 1 1 280px; min-width: 0; }
+.sugerencia p { margin: 0; font-size: 14px; line-height: 1.45; }
+.sugerencia p.rotulo { margin-bottom: 3px; color: var(--acento); }
+.marca { justify-self: start; margin-top: 4px; padding: 2px 7px; border: 1px solid var(--linea); border-radius: 999px;
+         font: 600 10.5px/1.5 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--texto-suave); white-space: nowrap; }
+.marca.si { border-color: var(--acento); color: var(--acento); }
+.gruesos .pz-chip.sugerido { border-style: dashed; border-color: var(--acento); }
+.aviso-ojo { margin: 12px 0 0; padding: 9px 12px; font-size: 13px; border-inline-start: 2px solid var(--ambar);
+             background: color-mix(in srgb, var(--ambar) 8%, var(--panel)); color: var(--texto); }
+.de-donde + .aviso-ojo { margin: 0 0 12px; }
+.mesa-pie { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; margin: 0 -20px; padding: 12px 20px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linea);
+            background: color-mix(in srgb, var(--fondo) 92%, transparent); backdrop-filter: blur(8px); }
+.mesa-pie .pz-principal { min-width: 148px; }
+.mesa textarea { width: 100%; min-height: 148px; font-size: 16px; }
+
+/* El material: de dónde sale, el grueso, y lo que la persona ya tiene en el taller. */
+.de-donde { display: flex; margin-bottom: 14px; }
+.gruesos { align-items: center; }
+.gruesos .pz-chip { font: 13px var(--mono); }
+.otro { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: 6px; font-size: 13px; color: var(--texto-suave); }
+.otro input { width: 84px; padding: 7px 9px; border: 1px solid var(--linea); border-radius: var(--radio-chico); background: var(--fondo);
+              color: var(--texto); font: 13px var(--mono); }
+.tengo { margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.tengo-fila { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.tengo-dibujo { display: block; height: 44px; }
+.tengo-texto { display: grid; gap: 1px; font: 13px/1.4 var(--mono); }
+.tengo-texto .suave { margin: 0; font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.tengo-fila .pz-boton { color: var(--texto-suave); }
+.pz-pie.agregar { justify-content: flex-start; margin-top: 14px; }
+.agrega { margin-top: 16px; padding: 4px 16px 16px; border: 1px solid var(--tenue); border-radius: var(--radio); background: var(--panel); }
+.agrega .rotulo { margin-top: 16px; }
+.agrega .opcion { background: var(--fondo); }
+.medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 10px; }
+.medidas.dos { grid-template-columns: 1fr 1fr; }
+.medidas.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Los otros materiales del proyecto: cada uno en su bloque, con el material y el grueso lado a lado. */
+.otros-materiales { margin-top: 22px; }
+.otros { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.otro-material { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; align-items: end; padding: 4px 14px 12px;
+  border: 1px solid var(--tenue); border-radius: var(--radio); background: var(--panel); }
+.otro-material .otro-para, .otro-material > p, .otro-material [data-otro-quita] { grid-column: 1 / -1; }
+.otro-material > p { margin: 2px 0 6px; }
+.otro-material .otro-nombre { margin: 12px 0 4px; font: 13px/1.4 var(--mono); }
+.otro-material [data-otro-quita] { justify-self: start; color: var(--texto-suave); }
+.otros-materiales > p[class^="aviso"] { margin-top: 10px; }
+/* El modelo para imprimir en 3D: las dos maneras y la lista de escalas. */
+.m3d h3 { margin: 18px 0 8px; }
+.m3d-modos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.m3d-modo, .m3d-escala { text-align: start; cursor: pointer; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--panel);
+  color: var(--texto); font: inherit; }
+.m3d-modo { display: grid; gap: 4px; align-content: start; padding: 10px 12px; }
+.m3d-modo b { font-size: 14px; }
+.m3d-modo span { font-size: 12.5px; line-height: 1.35; color: var(--texto-suave); }
+.m3d-escalas { display: grid; gap: 4px; margin-bottom: 10px; }
+.m3d-escala { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 10px; }
+.m3d-escala b { font-size: 13px; }
+.m3d-mide { font: 12px/1.4 var(--mono); color: var(--texto-suave); overflow-wrap: anywhere; }
+.m3d-nota { font-size: 12px; color: var(--texto-suave); }
+.m3d-nota.bueno { color: var(--acento); }
+.m3d-nota.malo { color: var(--ambar); }
+.m3d-modo:hover, .m3d-escala:hover { border-color: var(--tenue); }
+.m3d-modo[aria-pressed="true"], .m3d-escala[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.m3d-modo[aria-pressed="true"] b, .m3d-escala[aria-pressed="true"] b { color: var(--acento); }
+.m3d-queda { margin: 0 0 10px; font-size: 13px; }
+.m3d .medidas { align-items: end; }
+.m3d .medidas input { font-family: var(--mono); }
+.medidas input { font-family: var(--mono); }
+.agrega .suave { margin-top: 10px; font-size: 13px; }
+/* ¿Cómo lo puedes cortar? Tres caminos, y uno no existe: la CNC no corta fierro. Se muestra apagado, con el porqué. */
+.cortes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.corte { display: grid; gap: 4px; align-content: start; padding: 10px 12px; text-align: start; cursor: pointer; border: 1px solid var(--linea);
+         border-radius: var(--radio-chico); background: var(--fondo); color: var(--texto-suave); font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.corte b { font-size: 14px; color: var(--texto); }
+.corte:hover:not([disabled]) { border-color: var(--tenue); }
+.corte[aria-pressed="true"] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.corte[aria-pressed="true"] b { color: var(--acento); }
+.corte[disabled] { cursor: not-allowed; border-style: dashed; }
+.corte[disabled] b { color: var(--texto-suave); text-decoration: line-through; }
+
+/* ── Planos cotados (ui/motor/plano.js) ── */
 .planos { display: grid; gap: 14px; margin-top: 12px; }
 .hoja { margin: 0; display: grid; gap: 6px; }
-.hoja figcaption { font-size: 13px; color: var(--texto-suave); }
+.hoja figcaption { font: 12px/1.4 var(--mono); color: var(--texto-suave); }
 /* El SVG viene en milímetros: aquí se achica a la columna, y al imprimir vuelve a su tamaño de verdad. */
 .plano { width: 100%; height: auto; background: var(--panel); border: 1px solid var(--linea);
-         border-radius: var(--radio-chico, 8px); color: var(--texto); font-family: inherit; }
+         border-radius: var(--radio-chico); color: var(--texto); font-family: var(--mono); }
 .plano .pieza { fill: var(--panel-2); stroke: currentColor; stroke-width: .5; stroke-linejoin: round; }
 .plano .hueco { fill: var(--fondo); stroke: currentColor; stroke-width: .4; stroke-linejoin: round; }
+.plano .grabado { fill: none; stroke: var(--acento); stroke-width: .35; stroke-linejoin: round; stroke-dasharray: 1.2 .7; }
 .plano .ruta { fill: none; stroke: var(--acento); stroke-width: .3; stroke-dasharray: 2 1.5; }
 .plano .centro { fill: none; stroke: var(--acento); stroke-width: .3; }
 .plano .cota { fill: none; stroke: var(--acento); stroke-width: .25; }
@@ -79,16 +622,67 @@ body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 
 .plano .suave { fill: var(--texto-suave); font-size: 3.8px; }
 .plano .fin { text-anchor: end; }
 
-/* ── Qué comprar (ui/motor/lista.js) ─────────────────────────────────────────────────────────────────────────────────── */
-.compra { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; }
-.compra li { display: grid; gap: 2px; }
+/* ── Qué comprar, qué fresa, si aguanta y si sale de lo que tienes ── */
+.compra { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; font-size: 14px; }
+.compra li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.compra li:last-child { border-bottom: 0; }
 .compra.lineas li { display: block; }
 .compra strong { font-weight: 600; }
-.compra .suave { color: var(--texto-suave); font-size: 13px; }
-.aviso-malo { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radio-chico, 8px);
-              background: color-mix(in srgb, var(--rojo) 12%, transparent); color: var(--rojo); font-size: 13px; }
+.compra .suave { margin: 0; color: var(--texto-suave); font-size: 13px; }
+li.resiste, ul.compra.fresas > li { display: flex; flex-direction: column; gap: 2px; }
+li.resiste.malo strong { color: var(--rojo); }
+.numeros { font: 12px/1.5 var(--mono); color: var(--acento); }
+.acomodo { display: grid; gap: 12px; margin-top: 10px; }
+.acomodo figure { margin: 0; display: grid; gap: 4px; }
+.acomodo figcaption { font: 12px/1.4 var(--mono); color: var(--texto-suave); }
+/* El ancho de cada paño lo pone la app (atributo `width` del SVG): todos van a la misma escala. */
+.tabla-svg { display: block; max-width: 100%; height: auto; }
+.tabla-svg .tabla { fill: var(--panel-2); stroke: var(--tenue); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tabla-svg .puesta { fill: color-mix(in srgb, var(--acento) 16%, var(--panel)); stroke: var(--acento); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.tabla-svg text { fill: var(--texto); font-family: var(--mono); }
 
-/* ── Al imprimir: solo los planos, a tamaño de verdad, en blanco ─────────────────────────────────────────────────────── */
+/* Ajustes: los títulos del diálogo, como rótulos. */
+.pz-dialogo h3 { margin: 22px 0 8px; font: var(--rotulo); letter-spacing: .09em; text-transform: uppercase; color: var(--texto-suave); }
+.pz-dialogo .medidas .pz-campo { margin-top: 4px; }
+
+/* ── Pantallas angostas: una columna. En la mesa, la explicación va arriba y se queda pegada mientras eliges. ── */
+@media (max-width: 1080px) {
+  .taller { grid-template-columns: 232px minmax(0, 1fr) 300px; }
+}
+@media (max-width: 860px) {
+  .taller { grid-template-columns: 1fr; height: auto; }
+  .taller > * { overflow: visible; }
+  .escena { order: -1; }
+  .lienzo-caja { flex: none; height: 54vh; height: 54dvh; }
+  .controles .vistas { margin-inline-start: 0; }
+  .barra .lema { display: none; }
+  .mesa { padding: 14px 14px 0; gap: 14px; }
+  .mesa-pie { margin: 0 -14px; padding-inline: 14px; }
+  /* En inglés, «Back to the workshop», las migas y «STEP 5 OF 5» no cabían en 390 px. */
+  .mesa-cabeza { gap: 8px; flex-wrap: wrap; }
+  .mesa-cuerpo { grid-template-columns: 1fr; gap: 16px; }
+  /* La muestra queda cuadrada y fija: si siguiera el alto del texto, el lienzo cambiaría de forma con cada explicación. */
+  .explica { order: -1; top: 8px; z-index: 1; display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: start; max-height: 40dvh; }
+  .muestra { aspect-ratio: 1; max-height: none; border-bottom: 0; border-inline-end: 1px solid var(--linea); }
+  #explica-texto { padding: 10px 12px; overflow: auto; max-height: 40dvh; }
+  .migas li { width: 14px; }
+  #explica-texto h3 { font-size: 17px; }
+  .porque > div { grid-template-columns: 1fr; gap: 0; padding: 6px 0; }
+  .opciones { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+  .opciones.chicas { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .cortes { grid-template-columns: 1fr; }
+  .tengo-fila { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .mesa-pie .pz-boton { flex: 1; }
+  .ocupada span:first-of-type { display: none; }      /* en un celular queda el punto y el reloj */
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra h1::before { animation: none; }
+  .etapas .ahora::before, .ocupada i, .pz-boton.anda::before { animation: none; background: var(--acento); }
+  .opcion, .opcion-dibujo, .migas li, .frase .hueco { transition: none; }
+  .opcion:hover .opcion-dibujo { transform: none; }
+}
+
+/* ── Al imprimir: solo los planos, a tamaño de verdad, en blanco ── */
 @page { size: A4 landscape; margin: 0; }
 @media print {
   .barra, .lista, .escena, .no-impreso, .hoja figcaption { display: none !important; }
@@ -108,28 +702,122 @@ body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 
   .plano .titulo { fill: #000; }
   .plano .marco { stroke: #999; }
 }
+/* Con cuántas fresas se corta: la elección y, debajo, lo que cuesta cada una. */
+.cuantas-fresas, .el-control { display: grid; gap: 6px; margin: 8px 0 12px; }
+.cuantas-fresas .suave, .el-control .suave { margin: 0; }
 
-/* ── Los pasos del armado se tocan: cada uno se mira en 3D ───────────────────────────────────────────────────────────── */
-.pista { margin: -4px 0 8px; font-size: 13px; }
-.armado .paso { width: 100%; text-align: start; margin: 0; padding: 6px 8px; cursor: pointer; font: inherit; color: inherit;
-                background: none; border: 1px solid transparent; border-radius: var(--radio-chico, 8px); }
-.armado .paso:hover { border-color: var(--linea); background: var(--panel); }
-.armado .paso[aria-pressed="true"] { border-color: var(--acento); background: var(--panel-2); }
-.armado li::marker { color: var(--texto-suave); }
+/* El aprendizaje de la comunidad (Ajustes): conectarse, lo que falla en los diseños de todos y lo que se comparte. */
+.comunidad { display: grid; gap: 8px; margin: 8px 0 12px; justify-items: start; }
+.comunidad .suave { margin: 0; }
+.comunidad .aprendido { width: 100%; margin: 0; }
+.aprendido.de-todos li { grid-template-columns: 1fr auto; }
+.comunidad .aporte { display: block; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--linea);
+  border-radius: var(--radio); background: var(--cara); color: var(--texto); font: 12px/1.5 var(--mono); overflow-wrap: anywhere;
+  max-height: 9em; overflow: auto; }
 
-/* El proyecto nuevo: los menús en dos columnas, que en el teléfono pasan a una. */
-.pedir.nuevo .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pz-hueco, .6rem); }
-.pedir.nuevo .rejilla .ancho { grid-column: 1 / -1; }
-.pedir .pz-boton.ancho { width: 100%; }
-.pedir.nuevo select, .pedir.nuevo input { width: 100%; }
-@media (max-width: 560px) { .pedir.nuevo .rejilla { grid-template-columns: 1fr; } }
+/* ── Compartir: publicar un proyecto con su foto, y la galería de la comunidad ──
+   La foto es lo único de la app que no es un dibujo: va sin marco de más, a su proporción, y nada le compite. */
+.pedir .pz-pie.dos { display: grid; gap: 8px; }
+.zona-publicar { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--linea); display: grid; gap: 8px; justify-items: start; }
+.zona-publicar h3, .zona-publicar .suave { margin: 0; }
+.zona-publicar .suave { font-size: 12.5px; }
+.zona-publicar + .zona-eliminar { margin-top: 16px; }
+.publicar { display: grid; gap: 10px; }
+.publicar h3, .publicar p, .publicar ul, .publicar ol { margin: 0; }
+.publicar h3 { margin-top: 6px; }
+.publicar .va, .publicar .pasos-publicar { padding-inline-start: 20px; display: grid; gap: 6px; }
+.foto-vista { margin: 0; display: grid; gap: 6px; }
+.foto-vista img { display: block; width: 100%; max-height: 280px; object-fit: contain; background: var(--panel-2);
+                  border: 1px solid var(--linea); border-radius: var(--radio); }
+.foto-vista figcaption { font-size: 12.5px; color: var(--texto-suave); }
+.foto-elegir { position: relative; justify-self: start; cursor: pointer; }
+.foto-elegir input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.foto-elegir:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
+.foto-elegir:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.foto-elegir input:disabled { cursor: not-allowed; }
+/* El calco, debajo de las fotos de referencia: la imagen que se eligió y, al lado, lo que Talla calcó. Grabado se ve con
+   líneas y calado, lleno: como va a quedar en la pieza. */
+.calco { display: grid; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.calco h3, .calco p { margin: 0; }
+.calco .foto-botones { justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin: 0; }
+.calco-vista { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.calco-vista .calco-imagen, .calco-trazo { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: none; object-fit: contain;
+  border: 1px solid var(--linea); border-radius: var(--radio); }
+/* Un fondo de tono medio: un logo blanco y uno negro se ven los dos. */
+.calco-vista .calco-imagen { background: var(--texto-suave); }
+.calco-trazo { background: var(--panel-2); padding: 6px; box-sizing: border-box; }
+.calco-trazo.grabado path { fill: none; stroke: var(--acento); stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.calco-trazo.calado path { fill: var(--acento); stroke: none; }
+.calco-ajustes { display: grid; gap: 10px; }
+.calco-ajustes .pz-campo { margin: 0; }
+.calco-ajustes input[type="range"] { padding: 0; accent-color: var(--acento); }
+.calco-modo { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.calco-modo legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.calco-modo label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.calco-modo input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--acento); }
+.calco-modo label:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+/* Las fotos de referencia, en el último paso de la mesa: debajo del pedido, chicas, y opcionales. */
+.foto-referencia { display: grid; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.foto-referencia h3 { margin: 0; }
+.foto-referencia p { margin: 0; }
+.fotos-vista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.fotos-vista li { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.fotos-vista .foto-vista img { aspect-ratio: 4 / 3; max-height: none; }
+.fotos-vista .pz-boton { justify-self: start; }
+.foto-referencia .foto-botones { justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin: 0; }
+.ficha-foto { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin: 0 0 10px; border: 1px solid var(--linea);
+              border-radius: var(--radio); }
+.de-quien { margin: 0 0 8px; font: 12px/1.4 var(--mono); color: var(--acento); }
+.galeria { grid-template-rows: none; align-content: start; padding-bottom: 28px; }
+.galeria .mesa-cabeza #cerrar-galeria { margin-inline-end: auto; padding-inline: 8px; color: var(--texto-suave); white-space: nowrap; }
+.galeria-titulo h2 { margin: 0 0 6px; font-size: 22px; font-weight: 500; color: var(--texto); }
+.galeria-titulo .suave { margin: 0; max-width: 70ch; }
+.galeria-aviso { display: grid; gap: 10px; justify-items: start; max-width: 62ch; padding: 16px; border: 1px solid var(--linea);
+                 border-radius: var(--radio); background: var(--panel); }
+.galeria-aviso p { margin: 0; }
+.galeria .aviso-vista, .galeria .aviso-ojo { margin: 0; }
+.obras { align-content: start; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.obra { padding: 0 0 12px; overflow: hidden; }
+.obra > span:not(.obra-foto) { padding-inline: 12px; }
+.obra-foto, .obra-grande { display: block; aspect-ratio: 4 / 3; background: var(--panel-2); overflow: hidden; }
+.obra-foto { border-bottom: 1px solid var(--linea); margin-bottom: 6px; transition: transform .35s var(--paso); }
+.obra-foto .foto, .obra-grande .foto { display: block; width: 100%; height: 100%; object-fit: cover; }
+.obra-foto .sin-foto, .obra-grande .sin-foto { display: block; width: 100%; height: 100%; padding: 12px; box-sizing: border-box; }
+.obra-ficha { position: sticky; top: 12px; display: grid; gap: 10px; padding: 0 0 14px; border: 1px solid var(--linea);
+              border-radius: var(--radio); background: var(--panel); overflow: hidden; }
+.obra-ficha > :not(.obra-grande) { margin-inline: 14px; }
+.obra-ficha > .pz-boton { justify-self: start; }
+.obra-ficha h3 { margin-block: 4px 0; font-size: 18px; font-weight: 600; color: var(--texto); }
+.obra-ficha .suave, .obra-ficha .aviso-ojo { margin-block: 0; }
+@media (max-width: 860px) {
+  .obra-ficha { position: static; order: -1; }
+  .obra-grande { aspect-ratio: 16 / 9; }
+  .obras { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+}
 
-/* Los proyectos agrupados por tipo de objeto. */
-h3.grupo { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--pz-suave, #8a8a8a); margin: 1rem 0 .3rem; }
-h3.grupo:first-child { margin-top: .2rem; }
+/* Los repuestos: la regla antes de elegir el tipo, y los datos de para qué es en el último paso. */
+.regla-repuesto { display: grid; gap: .55rem; margin: .2rem 0 1rem; padding: .9rem 1rem; border: 1px solid var(--linea);
+  border-radius: var(--radio); }
+.regla-repuesto p { margin: 0; max-width: 68ch; }
+fieldset.repuesto { display: grid; gap: .6rem; margin: 0 0 1rem; padding: .9rem 1rem; border: 1px solid var(--linea);
+  border-radius: var(--radio); min-width: 0; }
+fieldset.repuesto legend { padding: 0 .4rem; font-weight: 600; }
+fieldset.repuesto p { margin: 0; }
+.repuesto-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; }
+/* «Qué pieza es» es el dato más largo (80 letras): va en su propia fila, a todo el ancho. */
+.repuesto-datos label:last-child { grid-column: 1 / -1; }
+.repuesto-holgura { max-width: 12rem; }
 
-/* ¿Aguanta? y las fresas: una ficha por línea, con sus números. */
-li.resiste, ul.compra.fresas > li { display: flex; flex-direction: column; gap: .15rem; }
-li.resiste.malo strong { color: var(--pz-error, #d44); }
-.numeros { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--pz-suave, #8a8a8a); }
+/* Una réplica de algo que existe, en el último paso de la mesa y en la ficha (bin/receta_investiga.py). */
+.replica { display: grid; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.replica h3, .replica p { margin: 0; }
+.replica-si { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.replica-si input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--acento); }
+.replica-medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .6rem; }
+.replica .pz-pie { justify-content: flex-start; margin: 0; }
+.replica-hallado { display: grid; gap: 6px; padding: 10px 12px; border-inline-start: 2px solid var(--acento); background: var(--panel); }
+.replica-fuentes, .adaptaciones { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 6px; font-size: 13px; }
+.replica-fuentes .url { color: var(--texto-suave); font-family: var(--mono); overflow-wrap: anywhere; }
+.replica-ficha { display: grid; gap: 8px; margin: 10px 0; }
+.replica-ficha h3, .replica-ficha p, .adaptaciones p { margin: 0; }

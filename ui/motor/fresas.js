@@ -23,8 +23,8 @@
   const F = {};
 
   /**
-   * Las formas de fresa que entiende Talla. Para cada una: cuántos filos trae, qué deja el fondo, qué operaciones hace y qué
-   * hace bien y mal. `id` de una fresa es «familia-número»: recta-6, espiral-abajo-6, o-flute-3, v-60.
+   * Las formas de fresa que entiende Talla. Para cada una: cuántos filos trae, qué deja el fondo, qué operaciones hace, hacia
+   * dónde saca la viruta (`viruta`: arriba, abajo o las-dos; sin dato, hacia los lados) y qué hace bien y mal. `id` de una fresa es «familia-número»: recta-6, espiral-abajo-6, o-flute-3, v-60.
    */
   F.FAMILIAS = {
     "recta": {
@@ -33,27 +33,27 @@
       dice: "Dos filos derechos. La más común y la más barata. En madera y MDF anda bien; en plástico derrite.",
     },
     "espiral-arriba": {
-      filos: 2, fondo: "plano", hace: ["contorno", "cajera", "ranura"],
+      filos: 2, fondo: "plano", hace: ["contorno", "cajera", "ranura"], viruta: "arriba",
       nombre: "espiral ascendente de {d} mm",
       dice: "La viruta sale para arriba, así el fondo queda limpio y no se tapa el corte. Astilla la cara de arriba.",
     },
     "espiral-abajo": {
-      filos: 2, fondo: "plano", hace: ["contorno", "cajera", "ranura"],
+      filos: 2, fondo: "plano", hace: ["contorno", "cajera", "ranura"], viruta: "abajo",
       nombre: "espiral descendente de {d} mm",
       dice: "Empuja la viruta hacia abajo y deja la cara de arriba impecable. No limpia el fondo: no sirve para cajeras hondas.",
     },
     "compresion": {
-      filos: 2, fondo: "plano", hace: ["contorno"], minimo: 6,
+      filos: 2, fondo: "plano", hace: ["contorno"], minimo: 6, viruta: "las-dos",
       nombre: "fresa de compresión de {d} mm",
       dice: "Sube abajo y baja arriba a la vez: las DOS caras quedan sin astillar. Es la fresa del terciado y del enchapado.",
     },
     "o-flute": {
-      filos: 1, fondo: "plano", hace: ["contorno", "cajera", "ranura"],
+      filos: 1, fondo: "plano", hace: ["contorno", "cajera", "ranura"], viruta: "arriba",
       nombre: "fresa de un filo (O-flute) de {d} mm",
       dice: "Un solo filo pulido y mucho espacio para la viruta: el plástico sale entero en vez de derretirse y volver a pegarse.",
     },
     "ball": {
-      filos: 2, fondo: "redondo", hace: ["cajera", "grabado"],
+      filos: 2, fondo: "redondo", hace: ["cajera", "grabado"], viruta: "arriba",
       nombre: "fresa de punta redonda de {d} mm",
       dice: "Deja el fondo con forma de media caña. Para relieve y curvas, no para un fondo plano.",
     },
@@ -68,7 +68,7 @@
       dice: "Marca la superficie sin atravesarla. Para líneas finas y números.",
     },
     "broca": {
-      filos: 2, fondo: "punta", hace: ["taladro"],
+      filos: 2, fondo: "punta", hace: ["taladro"], viruta: "arriba",
       nombre: "broca de {d} mm",
       dice: "Hace el agujero de un tiro, sin mover la máquina. Más rápida y más redonda que un agujero fresado.",
     },
@@ -87,7 +87,7 @@
    * 2500 mm/min, y pasarse de ahí se nota en el canto antes que en el amperímetro. Y la pasada no la pone la fresa sino el
    * husillo: una fresa de 6 mm aguanta bajar 6 mm de una vez, pero 1,5 kW por aire se ahoga; 4 mm es lo que saca.
    *
-   * Son los datos de una 6090 GENÉRICA, a propósito conservadores: de la máquina de David todavía no tenemos el área útil, la
+   * Son los datos de una 6090 GENÉRICA, a propósito conservadores: de la máquina del taller todavía no tenemos el área útil, la
    * potencia ni la tuerca. Cuando lleguen (basta una foto de la placa del husillo y de la tuerca), esto se corrige y el código G
    * queda calibrado. Mientras, la app elige como si la máquina fuera la más modesta de su clase.
    */
@@ -98,6 +98,47 @@
     pasadaMax: 4.0,               // mm por vuelta: un husillo de 1,5 kW por aire no saca más en MDF de 15, aunque la fresa sí
     rpm: [8000, 24000],           // lo que da un husillo de 1,5 kW por aire
     calibrada: false,             // false: nadie midió esto en una máquina. La interfaz lo dice.
+    // La superficie de corte: lo que la fresa alcanza de tope a tope, [ancho en X, largo en Y] en mm. NO es la medida de la
+    // mesa: es el recorrido. 600 × 900 es la nominal de una 6090, y `areaMedida` dice si alguien la midió en la máquina de
+    // verdad (Ajustes → Tu máquina). De aquí salen tres cosas: qué pieza no cabe (abajo, en `revisar`), en qué paños hay que
+    // trozar una plancha, y más adelante el acomodo de los cortes y el tope del código G.
+    area: [600, 900],
+    areaMedida: false,
+    // La franja libre: los milímetros de cada orilla del paño donde la fresa no entra, ni cortando ni de viaje. Es el lugar
+    // de las prensas o de los tornillos que sujetan la tabla a la mesa. 3 mm es lo que Talla deja siempre; quien sujeta
+    // por las orillas anota en Ajustes cuánto se meten sus prensas. De aquí sale el borde del acomodo (ui/motor/alcanza.js),
+    // lo que bloquea el plan de corte (ui/motor/corte.js) y lo que revisa bin/codigo_revisa.py sobre el archivo.
+    margen: 3,
+  };
+  //: La nominal, para volver a ella cuando la persona borra su medida.
+  const AREA_NOMINAL = [600, 900];
+  //: La franja libre que Talla deja si nadie anota otra, y lo más que se puede pedir, en mm.
+  F.MARGEN = 3;
+  F.MARGEN_MAX = 100;
+
+  /**
+   * La superficie de corte medida en la máquina de verdad, en mm. Con algo que no sea dos medidas posibles, vuelve a la
+   * nominal. Devuelve si quedó una medida de la persona.
+   */
+  F.superficie = function (ancho, largo) {
+    const ok = [ancho, largo].every((v) => typeof v === "number" && Number.isFinite(v) && v >= 100 && v <= 5000);
+    F.MAQUINA.area = ok ? [ancho, largo] : AREA_NOMINAL.slice();
+    F.MAQUINA.areaMedida = ok;
+    return ok;
+  };
+  /**
+   * La franja libre por lado que la persona anotó, en mm enteros. Con algo que no sea un número entre 0 y F.MARGEN_MAX,
+   * vuelve a la de siempre. Devuelve si quedó la de la persona.
+   */
+  F.franja = function (mm) {
+    const ok = typeof mm === "number" && Number.isInteger(mm) && mm >= 0 && mm <= F.MARGEN_MAX;
+    F.MAQUINA.margen = ok ? mm : F.MARGEN;
+    return ok;
+  };
+  /** ¿Un rectángulo de a × b mm cabe en la superficie de corte, derecho o girado un cuarto de vuelta? */
+  F.cabe = function (a, b) {
+    const [x, y] = F.MAQUINA.area;
+    return (a <= x + 1e-6 && b <= y + 1e-6) || (b <= x + 1e-6 && a <= y + 1e-6);
   };
 
   //: Los diámetros que se consiguen, en mm. 3,175 y 6,35 son 1/8" y 1/4": los dos vástagos de casi toda fresa de router china.
@@ -112,6 +153,7 @@
 
   //: Cuánto corta de largo cada diámetro, en mm, en una fresa corriente. Una fresa más larga que esto se dobla y vibra.
   const LARGO_UTIL = { 1: 4, 2: 8, 3: 12, 3.175: 17, 4: 15, 6: 22, 6.35: 25, 8: 30, 10: 35, 12: 40 };
+  F.LARGO_UTIL = LARGO_UTIL;          // la repite bin/codigo_revisa.py, y pruebas/test_app.py revisa que digan lo mismo
 
   /**
    * Qué pide cada material, y es lo que cambia todo al cambiar de material:
@@ -206,7 +248,7 @@
       const n = Number(m[1]);
       const fam = F.FAMILIAS[nombre];
       return {
-        id: t, familia: nombre, numero: n, filos: fam.filos, fondo: fam.fondo, hace: fam.hace,
+        id: t, familia: nombre, numero: n, filos: fam.filos, fondo: fam.fondo, hace: fam.hace, viruta: fam.viruta || "",
         diametro: fam.grados ? null : n,
         largoUtil: fam.grados ? null : (LARGO_UTIL[n] || Math.round(n * 3.5)),
       };
@@ -264,6 +306,20 @@
     return menor === Infinity ? Infinity : menor;
   };
 
+  /** Lo más angosto de un contorno, en mm: el ancho de una caja, por girada que esté. La misma cuenta de armable.js. */
+  function _angosto(pts) {
+    let menor = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (l < 1e-9) continue;
+      const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
+      let lo = Infinity, hi = -Infinity;
+      for (const q of pts) { const d = q[0] * nx + q[1] * ny; if (d < lo) lo = d; if (d > hi) hi = d; }
+      if (hi - lo < menor) menor = hi - lo;
+    }
+    return menor;
+  }
+
   /** En qué situación trabaja la fresa: atravesar, quedarse arriba, o vaciar por dentro. De aquí sale qué forma sirve. */
   F.situacion = function (operacion, profundidad, grueso) {
     if (operacion === "cajera") return "cajera";
@@ -291,6 +347,8 @@
     if (operacion === "taladro") return _simple("broca", cabe(Math.min(g.ancho || 4, F.MAQUINA.diametroMax)) || 3, material, operacion, g);
     if (operacion === "avellanado") return _simple("avellanador", 10, material, operacion, g);
     if (operacion === "v-carve") return _simple("v", 60, material, operacion, g);
+    // Grabar es seguir una línea sin atravesar: lo hace la punta en V, que deja la línea más fina mientras menos baja.
+    if (operacion === "grabado") return _simple("v", 60, material, operacion, g);
 
     let tope = F.MAQUINA.diametroMax;
     if (Number.isFinite(g.ancho)) tope = Math.min(tope, g.ancho);
@@ -299,11 +357,15 @@
     if (Number.isFinite(g.radio) && g.radio > 0.05) tope = Math.min(tope, g.radio * 2);
     let d = cabe(tope);
     if (!d) return null;
-    // Que llegue al fondo. Las finas cortan corto, así que si no alcanza se sube de diámetro, no se baja.
+    // Que llegue al fondo. El largo no crece parejo con el diámetro: la de 1/8" (3,175) corta 17 mm y la de 4, 15. Por eso,
+    // si la que cabe no llega, primero se busca una más fina que llegue, y que también cabe. Solo si no hay ninguna se sube
+    // de diámetro, aunque esa no quepa: el aviso de _simple y las revisiones lo dicen.
     const alcanza = (x) => (LARGO_UTIL[x] || x * 3.5) >= (g.profundidad || 0) + 1;
     if (!alcanza(d)) {
+      const fina = F.DIAMETROS.filter((x) => x < d && alcanza(x)).pop();
       const mayor = F.DIAMETROS.find((x) => x > d && x <= F.MAQUINA.diametroMax + 1e-9 && alcanza(x));
-      if (mayor) d = mayor;
+      if (fina) d = fina;
+      else if (mayor) d = mayor;
     }
     // Entre la más gruesa que cabe y una medio milímetro más fina, gana la que se consigue. Medio milímetro de diámetro no
     // cambia nada en el canto; tener la fresa o no tenerla, sí.
@@ -320,6 +382,58 @@
       return _simple(fam, d, material, operacion, { ...g, situacion });
     }
     return null;
+  };
+
+  //: Las uniones que llevan un encaje del ancho del material: una caja, una ranura o una muesca donde entra el canto de
+  //: otra pieza. Las repite bin/receta.py para decírselo a la IA (pruebas/test_app.py revisa que sean las mismas).
+  F.ENCAJAN = ["caja-y-espiga", "cola-de-milano", "encaje-a-presion", "ranura-y-lengueta", "cuna"];
+  //: Cuánto más angosta que el encaje tiene que ser la fresa, en mm. En un encaje de su mismo ancho la fresa entra justa
+  //: y no puede hacer el alivio de los rincones: el plan de corte lo bloquea (pruebas/lecciones.mjs lo mide).
+  F.HOLGURA_ENCAJE = 0.5;
+  /**
+   * La fresa de un proyecto ANTES de que exista el diseño: la de contorno para ese material y ese grueso que además entra
+   * en los encajes de esa unión. Con acrílico de 5 mm y encaje a presión los encajes miden 5 mm, y la fresa de 6 de
+   * siempre no entra: va una de 4. Con un tablero de 15 no cambia nada. Es la que se le dice a la IA.
+   */
+  F.paraProyecto = function (material, grueso, union, gruesos) {
+    const g = { profundidad: grueso, grueso };
+    if (!F.ENCAJAN.includes(union)) return F.elegir(material, "contorno", g);
+    // Con varios materiales, en una pieza de este puede entrar una de cualquier grueso del proyecto: la fresa es la que
+    // entra en el encaje más angosto que sí se puede cortar. El que no se puede cortar lo dice F.entra, y no cambia la
+    // fresa de los demás.
+    const entran = [...new Set((Array.isArray(gruesos) && gruesos.length ? gruesos : [grueso]).filter((x) => x > 0))].sort((a, b) => a - b);
+    for (const x of entran) {
+      const e = F.entra({ tipo: material, grueso }, { grueso: x });
+      if (e.fresa) return e.fresa;
+    }
+    return F.elegir(material, "contorno", g);
+  };
+
+  /**
+   * La fresa que corta, en una pieza de `hospeda` ({tipo, grueso}), la caja pasante donde entra una pieza de `entra`
+   * ({grueso}). La caja mide de ancho el grueso de la que entra; la fresa tiene que ser F.HOLGURA_ENCAJE más angosta que
+   * eso (si no, no hace el alivio de los rincones) y cortar de largo todo el grueso de la que recibe, más 1 mm.
+   * Devuelve {fresa} con la fresa elegida, o {fresa: null, frase, valores} con el porqué. Con las tablas de hoy, en terciado
+   * de 15 entra un acrílico de 4, 5 o 6 (con la de 1/8", que corta 17 mm) y uno de 8 (con la de 6); uno de 3 no: la fresa que
+   * entra en esa caja es la de 2, que corta 8 mm.
+   */
+  F.entra = function (hospeda, entra) {
+    const h = hospeda || {}, ancho = ((entra || {}).grueso || 0) - F.HOLGURA_ENCAJE, baja = h.grueso || 0;
+    const e = ancho > 0 ? F.elegir(h.tipo, "contorno", { profundidad: baja, grueso: baja, ancho }) : null;
+    const f = e && F.leer(e.id);
+    if (f && f.diametro <= ancho + 1e-9 && (f.largoUtil || 0) >= baja + 1) return { fresa: e };
+    // La más larga que entra en la caja y en la tuerca de la máquina: es la que más se acerca, y es el número que se le
+    // dice a la persona. Una de 12 mm no cabe en una ER11, y nombrarla sería decir que con otra fresa sí se puede.
+    let largo = 0, diametro = 0;
+    for (const x of F.DIAMETROS) {
+      if (x <= ancho + 1e-9 && x <= F.MAQUINA.diametroMax + 1e-9 && (LARGO_UTIL[x] || 0) > largo) { largo = LARGO_UTIL[x]; diametro = x; }
+    }
+    if (!diametro) return { fresa: null, ...frase("una caja de {a} mm de ancho: no entra ninguna fresa", { a: _corto((entra || {}).grueso || 0) }) };
+    return {
+      fresa: null,
+      ...frase("una caja de {a} mm de ancho que atraviesa {g} mm de {material}: la fresa más larga que entra en ella es la de {d} mm, que corta {l} mm",
+        { a: _corto((entra || {}).grueso || 0), g: _corto(baja), material: h.tipo, d: _corto(diametro), l: largo }),
+    };
   };
 
   function _simple(fam, numero, material, operacion, g) {
@@ -340,7 +454,8 @@
     return {
       id, familia: fam, diametro: f.diametro, filos: info.filos,
       nombre: F.nombre(id),
-      porque: frase("{forma} {material}", { forma: info.dice, material: m.dice }),
+      // El porqué va en dos frases, cada una entera. Una sola frase «{forma} {material}» no se puede traducir: como patrón
+      // calza con cualquier texto de dos palabras, y en ui/idiomas/en.json tapaba todo lo que faltaba traducir.
       forma: frase(info.dice), material: frase(m.dice),
       corte: F.corte(material, id),
       situacion: g.situacion || null,
@@ -356,8 +471,16 @@
   F.corte = function (material, fresa) {
     const m = F.MATERIALES[material];
     const f = F.leer(fresa);
-    if (!m || !f.familia || !f.diametro) return null;
+    if (!m || !f.familia) return null;
     const rpm = Math.min(Math.max(m.rpm, F.MAQUINA.rpm[0]), F.MAQUINA.rpm[1]);
+    if (f.familia === "v") {
+      // Una punta en V no tiene un diámetro: corta más ancho mientras más baja, y la punta misma casi no gira. Va a la mitad
+      // de lo que pediría el diente y nunca a más de 1500 mm/min; baja poco, de una pasada.
+      const pide = rpm * f.filos * m.diente * 0.5;
+      return { rpm, avance: Math.min(Math.round(pide / 10) * 10, 1500, F.MAQUINA.avanceMax), pasada: 1.5, diente: m.diente * 0.5,
+        limitado: false, calculado: true };
+    }
+    if (!f.diametro) return null;
     // avance = revoluciones × filos × lo que avanza cada filo. El pórtico pone el techo: si el cálculo se pasa, manda el techo
     // y se dice, porque cortar más lento de lo que pide el diente quema la pieza y hay que saberlo.
     const pide = rpm * f.filos * m.diente;
@@ -378,12 +501,46 @@
   F.revisar = function (receta) {
     const e = [];
     try {
-      const material = ((receta || {}).material || {}).tipo;
-      const grueso = ((receta || {}).material || {}).grueso;
-      const m = F.MATERIALES[material];
-      if (!m) return e;
+      if (!receta) return e;
+      // Los gruesos del proyecto: una caja mide lo que la pieza que entra, y esa puede ser de otro material.
+      const gruesos = G.materiales(receta).map((x) => x.grueso).filter((x) => x > 0);
       for (const p of (receta.piezas || [])) {
+        // Cada pieza con su material y su grueso: en una lámpara, la base de terciado y la pantalla de acrílico.
+        const md = G.materialDe(receta, p), material = md.tipo, grueso = md.grueso;
+        const m = F.MATERIALES[material];
+        if (!m) continue;
         const huecos = (p.huecos || []).map((h) => G.leerContorno(h));
+        // Una caja angosta que atraviesa una pieza gruesa no tiene fresa: la que entra en ella corta corto. Pasa con una
+        // pieza delgada que entra en una gruesa (acrílico de 3 en terciado de 15). Las aberturas no piden alivio: la fresa
+        // tiene que entrar, nada más.
+        huecos.forEach((h, j) => {
+          const ancho = _angosto(h);
+          const esCaja = gruesos.some((x) => Math.abs(ancho - x) <= 1);
+          const entra = esCaja ? ancho - F.HOLGURA_ENCAJE : ancho - 0.01;
+          let largo = 0;
+          for (const x of F.DIAMETROS) if (x <= entra + 1e-9) largo = Math.max(largo, LARGO_UTIL[x] || 0);
+          if (Number.isFinite(grueso) && largo < grueso + 1) {
+            e.push(malo("{pieza}: el hueco {n} mide {a} mm en lo más angosto y atraviesa {g} mm de {material}: ninguna fresa que entre ahí corta tan largo (la más larga corta {l} mm). Una pieza que entra en una caja pasante tiene que ser más gruesa, o la que la recibe, más delgada",
+              { pieza: p.id, n: j + 1, a: _corto(Math.round(ancho * 10) / 10), g: _corto(grueso), material, l: largo }, "bloquea"));
+          }
+        });
+        // La pieza contra la superficie de corte. Una pieza más grande que el recorrido de la máquina no se corta, ni
+        // girada: eso bloquea. Una que cabe pero no deja lugar para que la fresa la rodee por fuera queda avisada: la
+        // nominal de 600 × 900 no está medida, y dos milímetros de recorrido de más o de menos deciden el caso.
+        const caja = G.caja(G.leerContorno(p.contorno));
+        const [ax, ay] = F.MAQUINA.area;
+        const medidas = { pieza: p.id, a: _corto(Math.round(caja.ancho * 10) / 10), b: _corto(Math.round(caja.alto * 10) / 10), x: _corto(ax), y: _corto(ay) };
+        if (!F.cabe(caja.ancho, caja.alto)) {
+          e.push(malo("{pieza}: mide {a} × {b} mm y la superficie de corte de la máquina es de {x} × {y} mm. No cabe ni girada: hay que partirla en dos piezas que se unan",
+            medidas, "bloquea"));
+        } else {
+          const contorno = (p.operaciones || []).find((o) => o.tipo === "contorno");
+          const d = (contorno && F.leer(contorno.fresa).diametro) || 6;
+          if (!F.cabe(caja.ancho + d, caja.alto + d)) {
+            e.push(malo("{pieza}: mide {a} × {b} mm y entra justa en la superficie de corte, de {x} × {y} mm. La fresa necesita {d} mm más para rodearla: mide el recorrido de tu máquina antes de cortarla",
+              { ...medidas, d: _corto(d) }, "aviso"));
+          }
+        }
         for (const [k, o] of (p.operaciones || []).entries()) {
           const donde = { pieza: p.id, n: k + 1 };
           const f = F.leer(o.fresa);
@@ -447,7 +604,8 @@
           }
           // ¿Habría una mejor? No bloquea: avisa, con el porqué.
           if (o.tipo === "contorno" || o.tipo === "cajera") {
-            const mejor = F.elegir(material, o.tipo, { profundidad: o.profundidad || grueso, grueso });
+            // Al mismo diámetro o menos: una fresa más gruesa puede no entrar en las cajas de esta pieza.
+            const mejor = F.elegir(material, o.tipo, { profundidad: o.profundidad || grueso, grueso, ancho: f.diametro || undefined });
             if (mejor && mejor.familia !== f.familia) {
               e.push(malo("{pieza}: la operación {n} queda mejor con una {mejor}: {porque}",
                 { ...donde, mejor: F.texto(F.nombre(mejor.id)), porque: F.texto(mejor.forma) }, "mejor"));

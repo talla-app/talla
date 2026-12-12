@@ -10,6 +10,9 @@ de las seis apps:
 - El pedido NUNCA va como argumento del proceso (cualquier programa del computador puede ver los argumentos): va por la entrada
   estándar o en un archivo de la carpeta temporal (Alcancía).
 - Material opcional (fotos, PDF): se copian a la carpeta temporal y la IA solo puede leer esas copias (Repasa).
+- Fotos sin herramientas (`imagenes=`): la IA las mira sin poder leer nada. Claude las recibe dentro del pedido por la entrada
+  estándar (`--input-format stream-json`, bloques «image» en base64) y Codex con `-i`. Gemini no puede: `puede_ver()` lo dice y
+  `preguntar` responde el error «no_ve» en vez de mandar el pedido sin la foto (Talla).
 - Revisión a fondo opcional: leer una carpeta, solo lectura y nunca los secretos (Esquema).
 - Escribir opcional (`escribir=carpeta`): la IA edita archivos SOLO dentro de esa carpeta, sin terminal, sin internet ni
   subagentes (Claude: Read/Glob/Grep/Edit/Write con acceptEdits; Codex: sandbox workspace-write en esa carpeta). Quien la usa
@@ -21,10 +24,19 @@ de las seis apps:
 - En vivo (`preguntar_vivo`): cuenta qué archivos lee la IA mientras trabaja (Claude con stream-json, Codex con --json) y se puede
   detener. Usa el MISMO armado del comando que `ejecutar` (`_armar`): las protecciones viven en un solo lugar.
 - A Claude solo se le prohíben las herramientas que su versión conoce: así no avisa «Permission deny rule … matches no known tool».
+- Esfuerzo opcional (`esfuerzo=`, uno de `ESFUERZOS`): cuánto razona la IA. Claude y Antigravity con `--effort`, Codex con
+  `-c model_reasoning_effort=…`, cada uno solo si su CLI lo conoce. El Gemini CLI no tiene la opción: ahí se ignora.
+- Sin internet: Codex trae su búsqueda web prendida de fábrica («cached», Config basics, «Web search mode»). Se apaga siempre
+  con `-c web_search="disabled"` si su CLI conoce `-c`; un Codex que no lo conoce es anterior a esa búsqueda.
+- Buscar en internet, solo si la app lo pide (`buscar=True`) y nada más: Claude con `--tools WebSearch` (la búsqueda la hace
+  Anthropic: el computador no visita ninguna página) y Codex con `-c web_search="cached"` (un índice de OpenAI, sin páginas en
+  vivo). Sin material, sin carpetas y sin ninguna otra herramienta. Gemini no: `puede_buscar()` lo dice y `preguntar` responde
+  «no_busca». Lo que vuelve es texto de afuera: la app lo revisa con una lista blanca antes de usarlo.
 
 Uso: ia.py probar <entrada.json {"ia": "claude"}> <salida.json>   → {ia, ok, error?, codigo?}
-     ia.py lista <salida.json>                                     → {ias: [{id, nombre, instalada}], elegida}
+     ia.py lista <salida.json>                                     → {ias: [{id, nombre, instalada, ve, busca}], elegida}
 """
+import base64
 import json
 import os
 import re
@@ -55,14 +67,30 @@ ERRORES = {
     "desconocida": "No conozco esa IA.",
     "actualizar": "Actualiza {ia} para usarla con {app}: tu versión no conoce las protecciones que necesitamos.",
     "detenido": "Detuviste a {ia}.",
+    "no_ve": "{ia} no puede mirar fotos. Claude y ChatGPT (Codex) sí pueden.",
+    "imagen": "No pude mandarle la foto a {ia}: tiene que ser PNG, JPEG, GIF o WebP, y más liviana.",
+    "no_busca": "{ia} no puede buscar en internet. Claude y ChatGPT (Codex) sí pueden.",
 }
+#: Fotos que la IA mira sin herramientas (`imagenes=`): el tipo sale de los primeros bytes, nunca del nombre del archivo.
+TIPOS_IMAGEN = {"image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif", "image/webp": ".webp"}
+#: Topes. La entrada estándar de `claude -p` tiene un tope de 10 MB, con el pedido adentro («Run Claude Code programmatically»,
+#: «Pipe data through Claude»), y en base64 una foto crece un tercio: 6 MB de fotos son 8 MB de texto.
+MAX_IMAGEN = 3 * 1024 * 1024
+MAX_IMAGENES = 4
+MAX_IMAGENES_TOTAL = 6 * 1024 * 1024
+#: Cuánto razona la IA (`esfuerzo=`): los niveles que nombran los tres CLI. Claude Code: `--effort <level>` («low, medium, high,
+#: xhigh, max», `claude --help` de la 2.1.220). Codex: `model_reasoning_effort` («low, medium, high, xhigh, max, or ultra.
+#: Available levels depend on the model», Config Reference), por `codex exec -c` («Inline configuration override for the
+#: non-interactive run», Developer commands). Antigravity: `--effort` («low, medium, high, xhigh, or max (depending on the
+#: model)», CLI reference y Headless mode). El Gemini CLI no tiene una opción para esto (CLI reference): ahí se ignora.
+ESFUERZOS = ("low", "medium", "high", "xhigh", "max")
 #: Herramientas que Claude Code ya no trae desde esa versión: prohibirlas solo produce el aviso «matches no known tool». Se quitan
 #: de la lista SOLO si el CLI conoce --tools (entonces la IA ni siquiera carga otras herramientas que las pedidas).
 RETIRADAS = {"MultiEdit": (2, 1, 0)}
 
 
 #: Errores que la persona arregla en la app: a estos se les suma la «ayuda» que declara app.json.
-CON_AYUDA = ("no_instalada", "actualizar")
+CON_AYUDA = ("no_instalada", "actualizar", "no_ve", "no_busca")
 
 
 def ayuda():
@@ -74,6 +102,18 @@ def ayuda():
 
 class VersionVieja(Exception):
     """El CLI no conoce una protección obligatoria: nunca se corre sin ella; se le pide a la persona actualizarlo."""
+
+
+class NoVe(Exception):
+    """La IA elegida no puede mirar fotos sin herramientas: el pedido no sale sin la foto."""
+
+
+class ImagenMala(Exception):
+    """Una foto que no es PNG, JPEG, GIF ni WebP, o que pesa demasiado: no se manda."""
+
+
+class NoBusca(Exception):
+    """La IA elegida no sabe buscar en internet con solo esa herramienta: el pedido no sale."""
 
 
 INSTRUCCION_ARCHIVO = ("Lee el archivo instrucciones.md de esta carpeta (y el material que menciona) y haz exactamente lo que pide. "
@@ -105,7 +145,10 @@ def comando(ia):
 
 
 def lista():
-    return [{"id": k, "nombre": v[1], "instalada": comando(k) is not None} for k, v in IAS.items()]
+    """`ve`: si puede mirar fotos sin herramientas (`puede_ver`); `busca`: si puede buscar en internet con solo esa herramienta
+    (`puede_buscar`). Para que la interfaz lo diga antes de pedir."""
+    return [{"id": k, "nombre": v[1], "instalada": comando(k) is not None, "ve": puede_ver(k), "busca": puede_buscar(k)}
+            for k, v in IAS.items()]
 
 
 def elegida():
@@ -134,6 +177,65 @@ def puede_escribir(ia=None):
     """Si la IA sabe editar archivos limitada a una carpeta (`escribir=`): Claude y Codex. Si no, usa una respuesta con los archivos."""
     ia = ia or elegida()
     return ia in ("claude", "codex") and bool(comando(ia))
+
+
+def puede_ver(ia=None):
+    """Si la IA puede mirar fotos sin herramientas (`imagenes=`). Claude: bloques «image» por la entrada estándar
+    (`--input-format stream-json`; Agent SDK, «Send messages to a running agent», «Send a follow-up with an image»). Codex:
+    `codex exec --image` («Command line options», «codex exec»). Gemini no: el Gemini CLI lee una imagen solo con su herramienta
+    read_file, y el «@» es para texto («CLI commands», «At commands»); Antigravity en modo sin pantalla recibe solo bloques de
+    texto («Headless mode», «Stream prompts from stdin»)."""
+    return (ia or elegida()) in ("claude", "codex")
+
+
+def puede_buscar(ia=None):
+    """Si la IA puede buscar en internet con solo esa herramienta (`buscar=True`). Claude: `--tools WebSearch` («CLI reference»:
+    --tools deja disponibles solo las herramientas que nombra), y la búsqueda corre en los servidores de Anthropic. Codex:
+    `-c web_search="cached"` («Config basics», «Web search mode»: resultados de un índice de OpenAI, sin páginas en vivo). Gemini
+    no: el Gemini CLI deja solo una herramienta con una política aparte (`--allowed-tools` está obsoleto, «Policy Engine»), y
+    Antigravity no tiene cómo."""
+    return (ia or elegida()) in ("claude", "codex")
+
+
+def _tipo_imagen(cabeza):
+    """El tipo de una foto por sus primeros bytes; None si no es PNG, JPEG, GIF ni WebP."""
+    if cabeza.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if cabeza.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if cabeza[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if cabeza[:4] == b"RIFF" and cabeza[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _leer_imagenes(imagenes):
+    """[(tipo, bytes)] de las fotos, revisadas. Lanza ImagenMala si una no sirve o si son demasiadas."""
+    imagenes = list(imagenes)
+    if len(imagenes) > MAX_IMAGENES:
+        raise ImagenMala("demasiadas")
+    fotos, total = [], 0
+    for ruta in imagenes:
+        try:
+            with open(ruta, "rb") as f:
+                datos = f.read(MAX_IMAGEN + 1)
+        except (OSError, TypeError, ValueError):
+            raise ImagenMala("no se pudo leer") from None
+        tipo = _tipo_imagen(datos[:12])
+        total += len(datos)
+        if not tipo or len(datos) > MAX_IMAGEN or total > MAX_IMAGENES_TOTAL:
+            raise ImagenMala("tipo o tamaño")
+        fotos.append((tipo, datos))
+    return fotos
+
+
+def _mensaje_claude(prompt, fotos):
+    """El pedido con sus fotos como un mensaje de `--input-format stream-json`: una línea JSON por la entrada estándar."""
+    contenido = [{"type": "text", "text": prompt}] + [
+        {"type": "image", "source": {"type": "base64", "media_type": t, "data": base64.b64encode(d).decode("ascii")}} for t, d in fotos]
+    return json.dumps({"type": "user", "message": {"role": "user", "content": contenido}, "parent_tool_use_id": None,
+                       "session_id": ""}, ensure_ascii=False) + "\n"
 
 
 #: Lo que sí puede usar Claude al escribir (y nada más: ni terminal, ni internet, ni subagentes).
@@ -253,8 +355,8 @@ def _sin_avisos(texto):
 _ayuda_exec = {}  # clave del comando → texto de `codex exec --help`
 
 
-def _codex_json(cmd):
-    """Si `codex exec` conoce --json (versiones viejas no): una vez por versión del comando."""
+def _codex_exec(cmd):
+    """El texto de `codex exec --help`: una vez por versión del comando ("" si no se pudo leer)."""
     clave = _clave(cmd)
     if clave not in _ayuda_exec:
         try:
@@ -263,15 +365,37 @@ def _codex_json(cmd):
             _ayuda_exec[clave] = (r.stdout or "") + (r.stderr or "")
         except (OSError, subprocess.SubprocessError):
             _ayuda_exec[clave] = ""
-    return re.search(r"(?<![\w-])--json(?![\w-])", _ayuda_exec[clave]) is not None
+    return _ayuda_exec[clave]
+
+
+def _codex_conoce(cmd, opcion):
+    return re.search(r"(?<![\w-])" + re.escape(opcion) + r"(?![\w-])", _codex_exec(cmd)) is not None
+
+
+def _codex_json(cmd):
+    """Si `codex exec` conoce --json (versiones viejas no)."""
+    return _codex_conoce(cmd, "--json")
 
 
 # ── Armar el comando (un solo lugar para todas las protecciones) ─────────────────────────────────────────────────────────────
 
-def _armar(prompt, ia, tmp, *, archivos=(), leer=None, no_leer=(), modelo=None, vivo=False, escribir=None):
+def _armar(prompt, ia, tmp, *, archivos=(), leer=None, no_leer=(), modelo=None, vivo=False, escribir=None, imagenes=(),
+           esfuerzo=None, buscar=False):
     """Cómo correr la IA en la carpeta temporal `tmp`: {cmd, entrada, env, salida, formato, comando}. Lo usan `ejecutar` y
     `preguntar_vivo`: las protecciones se arman SOLO aquí. `formato`: "texto", "claude-json" o "codex-json" (en vivo, si el CLI
-    sabe contar lo que hace). Lanza FileNotFoundError (no está) o VersionVieja (le falta una protección)."""
+    sabe contar lo que hace, o con fotos en Claude). Lanza FileNotFoundError (no está), VersionVieja (le falta una protección
+    o no sabe recibir fotos), NoVe (esa IA no mira fotos), NoBusca (esa IA no busca con solo esa herramienta) o ImagenMala (la
+    foto no sirve). El esfuerzo va solo si el CLI lo conoce: no es una protección, y sin él la IA razona lo de siempre."""
+    if esfuerzo is not None and esfuerzo not in ESFUERZOS:
+        raise ValueError("Ese esfuerzo no existe: usa uno de ESFUERZOS.")  # nunca llega a la línea de comandos algo de afuera
+    if imagenes and not puede_ver(ia):
+        raise NoVe(ia)  # nunca se manda el pedido sin la foto: la respuesta no tendría nada que ver con ella
+    if buscar and not puede_buscar(ia):
+        raise NoBusca(ia)
+    if buscar and (archivos or leer or escribir):
+        # Lo que busca en internet no lee nada del computador: una página no puede pedirle que lea o mande un archivo.
+        raise ValueError("Buscar en internet va sin material ni carpetas.")
+    fotos = _leer_imagenes(imagenes) if imagenes else []
     cmd0 = comando(ia)
     if not cmd0:
         raise FileNotFoundError(IAS[ia][0][0])
@@ -307,8 +431,25 @@ def _armar(prompt, ia, tmp, *, archivos=(), leer=None, no_leer=(), modelo=None, 
         json_ = vivo and _codex_json(cmd0)
         # Al escribir, su sandbox (sin red) solo deja escribir en la carpeta de trabajo.
         modo, donde = ("workspace-write", escribir) if escribir else ("read-only", tmp)
-        cmd = [cmd0, "exec", "--skip-git-repo-check", "-s", modo, "-C", donde, "-o", salida, *(["--json"] if json_ else [])]
-        cmd += [x for c in copias if c.endswith(IMAGENES) for x in ("-i", c)]
+        if fotos and _codex_exec(cmd0) and not _codex_conoce(cmd0, "--image"):
+            raise VersionVieja("--image")
+        ver = []
+        for k, (tipo, datos) in enumerate(fotos):
+            ver.append(os.path.join(tmp, f"foto-{k + 1}{TIPOS_IMAGEN[tipo]}"))
+            with open(ver[-1], "wb") as f:
+                f.write(datos)
+        ver += [c for c in copias if c.endswith(IMAGENES)]
+        # «-i» va justo después de «exec»: recibe varios archivos y, al final, se tragaría el «-» (el pedido por la entrada
+        # estándar) como si fuera una foto más. La opción que sigue lo corta.
+        cmd = [cmd0, "exec", *[x for c in ver for x in ("-i", c)], "--skip-git-repo-check", "-s", modo, "-C", donde, "-o", salida,
+               *(["--json"] if json_ else [])]
+        # Su búsqueda web viene prendida de fábrica: se apaga siempre, salvo que la app pida buscar (y entonces, del índice).
+        if _codex_conoce(cmd0, "--config"):
+            cmd += ["-c", 'web_search="cached"' if buscar else 'web_search="disabled"']
+        elif buscar:
+            raise VersionVieja("--config")
+        if esfuerzo and _codex_conoce(cmd0, "--config"):
+            cmd += ["-c", f'model_reasoning_effort="{esfuerzo}"']  # el valor es TOML: entre comillas es un texto
         cmd += (["-m", modelo] if modelo else []) + ["-"]
         return {**r, "cmd": cmd, "salida": salida, "formato": "codex-json" if json_ else "texto"}
 
@@ -317,7 +458,8 @@ def _armar(prompt, ia, tmp, *, archivos=(), leer=None, no_leer=(), modelo=None, 
         with open(os.path.join(tmp, "instrucciones.md"), "w", encoding="utf-8") as f:
             f.write(prompt)
         cmd = [cmd0, "--output-format", "text", "--sandbox", "--add-dir", tmp, *(["--add-dir", leer] if leer else []),
-               *(["--model", modelo] if modelo else []), "-p", INSTRUCCION_ARCHIVO]
+               *(["--model", modelo] if modelo else []),
+               *(["--effort", esfuerzo] if esfuerzo and _soporta(cmd0, "--effort") else []), "-p", INSTRUCCION_ARCHIVO]
         return {**r, "cmd": cmd, "entrada": None}
 
     if ia == "gemini":
@@ -328,11 +470,16 @@ def _armar(prompt, ia, tmp, *, archivos=(), leer=None, no_leer=(), modelo=None, 
     # Claude Code: sin servidores MCP de la persona y sin su memoria. Sin material ni carpeta: ninguna herramienta. Con material o
     # carpeta: solo leer, y nunca lo que escribe, ejecuta o sale a internet, ni los secretos. Las protecciones obligatorias: si el
     # CLI dice que no las conoce, no se corre (se pide actualizarlo).
-    for obligatoria in ("--strict-mcp-config", "--disallowedTools"):
+    # Con fotos: van dentro del pedido, por la entrada estándar, como bloques «image» de un mensaje stream-json. Así Claude las
+    # mira sin ninguna herramienta (probado con Claude Code 2.1.220 y --tools "": herramientas [] y la foto bien descrita).
+    for obligatoria in ("--strict-mcp-config", "--disallowedTools", *(("--input-format", "stream-json") if fotos else ())):
         if not _soporta(cmd0, obligatoria) and _conoce_ayuda(cmd0):
             raise VersionVieja(obligatoria)
-    flujo = vivo and _soporta(cmd0, "stream-json")
-    cmd = [cmd0, "-p", "--output-format", *(["stream-json", "--verbose"] if flujo else ["text"]), "--strict-mcp-config"]
+    flujo = bool(fotos) or (vivo and _soporta(cmd0, "stream-json"))
+    cmd = [cmd0, "-p", *(["--input-format", "stream-json"] if fotos else []), "--output-format",
+           *(["stream-json", "--verbose"] if flujo else ["text"]), "--strict-mcp-config"]
+    if fotos:
+        r["entrada"] = _mensaje_claude(prompt, fotos)
     if escribir:
         # Editar SOLO en esa carpeta: sus herramientas de archivos, nunca terminal, internet ni subagentes, ni los secretos.
         permitidas = [h for h in ESCRIBE_CLAUDE if h in _prohibido(cmd0) or h in ("Read", "Glob", "Grep")]
@@ -349,12 +496,20 @@ def _armar(prompt, ia, tmp, *, archivos=(), leer=None, no_leer=(), modelo=None, 
         cmd += ["--allowedTools", "Read,Glob,Grep", "--disallowedTools", ",".join(_prohibido(cmd0) + _sin_secretos(no_leer))]
         if _soporta(cmd0, "--tools"):
             cmd += ["--tools", "Read,Glob,Grep"]  # además, las demás herramientas ni siquiera se cargan
+    elif buscar:
+        # Solo la búsqueda web. Sin --tools no hay cómo dejar una sola herramienta: no se corre.
+        if not _soporta(cmd0, "--tools"):
+            raise VersionVieja("--tools")
+        cmd += ["--allowedTools", "WebSearch", "--disallowedTools", ",".join(h for h in _prohibido(cmd0) if h != "WebSearch"),
+                "--tools", "WebSearch"]
     else:
         cmd += ["--disallowedTools", "*"]
         if _soporta(cmd0, "--tools"):
             cmd += ["--tools", ""]
     if modelo:
         cmd += ["--model", modelo]
+    if esfuerzo and _soporta(cmd0, "--effort"):
+        cmd += ["--effort", esfuerzo]
     if _soporta(cmd0, "--safe-mode"):
         cmd.append("--safe-mode")
     if _soporta(cmd0, "--setting-sources"):
@@ -364,21 +519,36 @@ def _armar(prompt, ia, tmp, *, archivos=(), leer=None, no_leer=(), modelo=None, 
 
 # ── Correr ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def ejecutar(prompt, *, ia=None, timeout=600, archivos=(), leer=None, no_leer=(), modelo=None, escribir=None):
+def ejecutar(prompt, *, ia=None, timeout=600, archivos=(), leer=None, no_leer=(), modelo=None, escribir=None, imagenes=(),
+             esfuerzo=None, buscar=False):
     """Corre la IA y devuelve un CompletedProcess (stdout = respuesta).
 
     archivos: material que la IA puede leer (se copian a la carpeta temporal como material-N.ext).
     leer: una carpeta que la IA puede LEER entera (revisión a fondo), nunca lo de `no_leer`. Se ignora si la IA no sabe leer.
     modelo: nombre de modelo para el CLI, si la app deja elegirlo.
     escribir: una carpeta donde la IA puede EDITAR archivos (solo ahí, sin terminal). Antes, `puede_escribir()`.
+    imagenes: fotos que la IA MIRA sin herramientas (PNG, JPEG, GIF o WebP; hasta MAX_IMAGENES). Antes, `puede_ver()`.
+    esfuerzo: cuánto razona la IA, uno de ESFUERZOS («low» … «max»). Va solo si su CLI lo conoce (el Gemini CLI no).
+    buscar: la IA puede buscar en internet, y nada más (sin material ni carpetas). Antes, `puede_buscar()`. Lo que responde es
+    texto de afuera: revísalo con una lista blanca.
     """
     ia = ia or elegida()
     with tempfile.TemporaryDirectory(prefix=f"{nucleo.app()['id']}-ia-") as tmp:
-        c = _armar(prompt, ia, tmp, archivos=archivos, leer=leer, no_leer=no_leer, modelo=modelo, escribir=escribir)
+        c = _armar(prompt, ia, tmp, archivos=archivos, leer=leer, no_leer=no_leer, modelo=modelo, escribir=escribir,
+                   imagenes=imagenes, esfuerzo=esfuerzo, buscar=buscar)
         r = subprocess.run(c["cmd"], input=c["entrada"], stdin=subprocess.DEVNULL if c["entrada"] is None else None, text=True,
                            encoding="utf-8", capture_output=True, timeout=timeout, cwd=tmp, env=c["env"])
         if ia == "claude":
             _aprender(c["comando"], r.stderr)
+        if c["formato"] == "claude-json":
+            # Con fotos la respuesta llega en stream-json: el texto viene en la línea final {"type": "result"}.
+            final = None
+            for linea in (r.stdout or "").splitlines():
+                final = _evento_claude(linea, lambda e: None) or final
+            texto, es_error = final or ("", True)
+            if es_error:
+                return subprocess.CompletedProcess(c["cmd"], r.returncode or 1, "", "\n".join(x for x in (r.stderr, texto) if x))
+            return subprocess.CompletedProcess(c["cmd"], r.returncode, texto, r.stderr)
         if c["salida"]:
             texto = _leer_salida(c["salida"])
             return subprocess.CompletedProcess(c["cmd"], r.returncode, texto, r.stderr)
@@ -417,6 +587,12 @@ def preguntar(prompt, **opciones):
         return "", error("demora")
     except VersionVieja:
         return "", error("actualizar")
+    except NoVe:
+        return "", error("no_ve")
+    except NoBusca:
+        return "", error("no_busca")
+    except ImagenMala:
+        return "", error("imagen")
     if r.returncode != 0 or not (r.stdout or "").strip():
         detalle = (_sin_avisos(r.stderr)[-1:] or [""])[0][:300]
         return "", error("sin_respuesta" if detalle else "sin_respuesta_corta", detalle)
@@ -466,6 +642,8 @@ def _evento_claude(linea, al_evento):
                     al_evento({"t": "escribe", "ruta": e["file_path"][:1000]})
                 elif h in ("Glob", "Grep") and isinstance(e.get("pattern"), str):
                     al_evento({"t": "busca", "patron": e["pattern"][:200], **({"ruta": e["path"][:1000]} if isinstance(e.get("path"), str) else {})})
+                elif h == "WebSearch" and isinstance(e.get("query"), str):
+                    al_evento({"t": "web", "consulta": e["query"][:200]})
     return None
 
 
@@ -487,6 +665,12 @@ def _evento_codex(linea, al_evento):
         _uso(x.get("usage"), al_evento)
         return
     item = x.get("item") if isinstance(x.get("item"), dict) else x.get("msg") if isinstance(x.get("msg"), dict) else x
+    # Una búsqueda en internet (con buscar=True): un «web_search» con su «query». Se cuenta una vez, al terminar: al empezar puede
+    # no traer la consulta todavía.
+    if item.get("type") == "web_search":
+        if x.get("type") != "item.started" and isinstance(item.get("query"), str) and item["query"].strip():
+            al_evento({"t": "web", "consulta": item["query"][:200]})
+        return
     if str(x.get("type") or item.get("type") or "") in ("item.completed", "exec_command_end"):
         return
     # Al escribir (workspace-write), Codex cuenta los archivos que cambia en un «file_change» o «patch_apply».
@@ -527,23 +711,31 @@ def detenido(error):
 
 
 def preguntar_vivo(prompt, *, ia=None, timeout=600, archivos=(), leer=None, no_leer=(), modelo=None, al_evento=None, detener=None,
-                   escribir=None):
+                   escribir=None, imagenes=(), esfuerzo=None, buscar=False):
     """Como `preguntar`, pero cuenta lo que la IA va haciendo: `al_evento({"t": "lee" | "busca" | "escribe", …})` por cada archivo
     que lee, búsqueda que hace o archivo que cambia (con `escribir`), y `{"t": "uso", "entrada", "cache", "salida"}` con los tokens
-    que la IA dice haber usado (Claude y Codex; Gemini no lo cuenta). `detener()`: si devuelve True, se corta la IA. Devuelve (texto, error)
+    que la IA dice haber usado (Claude y Codex; Gemini no lo cuenta). Con `buscar`, `{"t": "web", "consulta"}` por cada búsqueda
+    en internet. `detener()`: si devuelve True, se corta la IA. Devuelve (texto, error)
     con error None o {codigo, plantilla, valores}; codigo "detenido" si se detuvo (ver `detenido(error)`)."""
     ia = ia or elegida()
     error = _errores(ia)
     al_evento = al_evento or (lambda e: None)
     with tempfile.TemporaryDirectory(prefix=f"{nucleo.app()['id']}-ia-") as tmp:
         try:
-            c = _armar(prompt, ia, tmp, archivos=archivos, leer=leer, no_leer=no_leer, modelo=modelo, vivo=True, escribir=escribir)
+            c = _armar(prompt, ia, tmp, archivos=archivos, leer=leer, no_leer=no_leer, modelo=modelo, vivo=True, escribir=escribir,
+                       imagenes=imagenes, esfuerzo=esfuerzo, buscar=buscar)
             p = subprocess.Popen(c["cmd"], stdin=subprocess.PIPE if c["entrada"] is not None else subprocess.DEVNULL,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=tmp, env=c["env"])
         except FileNotFoundError:
             return "", error("no_instalada")
         except VersionVieja:
             return "", error("actualizar")
+        except NoVe:
+            return "", error("no_ve")
+        except NoBusca:
+            return "", error("no_busca")
+        except ImagenMala:
+            return "", error("imagen")
         except OSError as ex:
             return "", error("sin_respuesta", str(ex)[:300])
         err, lineas, final = [], [], [None]

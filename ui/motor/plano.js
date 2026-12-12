@@ -57,7 +57,9 @@
       ancho: redondo(caja.ancho),
       alto: redondo(caja.alto),
       caja,
-      grueso: (receta.material || {}).grueso,
+      // El material de la pieza: con varios materiales, cada pieza tiene el suyo y su grueso.
+      material: G.materialDe(receta, pieza).tipo,
+      grueso: G.materialDe(receta, pieza).grueso,
       cantidad: pieza.cantidad,
       huecos,
       formas,
@@ -131,6 +133,12 @@
     const partes = [];
     partes.push(camino(G.leerContorno(pieza.contorno), "pieza"));
     for (const h of pieza.huecos || []) partes.push(camino(G.leerContorno(h), "hueco"));
+    // La capa creativa: un calado se ve como un hueco (atraviesa), un grabado como una línea fina sobre la cara.
+    const Ad = globalThis.TallaAdornos;
+    if (Ad) {
+      for (const c of Ad.calados(pieza)) partes.push(camino(G.leerContorno(c), "hueco calado"));
+      for (const g of Ad.grabados(pieza)) partes.push(camino(G.leerContorno(g.contorno), "grabado"));
+    }
 
     // Los recorridos que no son el contorno: una cajera o una ranura se ve como línea de puntos.
     for (const o of pieza.operaciones || []) {

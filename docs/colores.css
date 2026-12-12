@@ -1,6 +1,6 @@
 /* Lo genera la pieza «pagina» desde docs/pagina.json → «acento»: el color de Talla sobre los tokens de «tema». Para otro
    color, cambia pagina.json y corre pieza.py generar . pagina; lo propio de la app va en un archivo suyo, no aquí. */
 :root {
-  --acento-claro: #b26a16;
-  --acento-oscuro: #e8a33d;
+  --acento-claro: #08783a;
+  --acento-oscuro: #2bff7a;
 }

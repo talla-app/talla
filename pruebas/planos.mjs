@@ -98,7 +98,8 @@ for (const f of archivos) {
   // Una plancha chica tiene que avisar, no callarse.
   const chica = copia(r);
   chica.material.plancha = [100, 100];
-  ok(L.de(chica).problemas.some((p) => L.texto(p).includes("no entra en la plancha")),
+  for (const m of Object.values(chica.materiales || {})) m.plancha = [100, 100];
+  ok(L.de(chica).problemas.some((p) => /no entra en (la|su) plancha/.test(L.texto(p))),
     `${r.id}: con una plancha de 100 × 100 mm nadie avisó`);
 }
 

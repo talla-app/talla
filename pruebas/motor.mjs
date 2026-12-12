@@ -8,7 +8,9 @@
 // 4) el área triangulada es igual al área del contorno, y con huecos es el área menos los huecos;
 // 5) desplazar hacia adentro reduce el área y nunca deja el contorno cruzado consigo mismo;
 // 6) la extrusión da vértices válidos, sin NaN, y una malla cerrada (cada canto con su cara);
-// 7) nada de esto cambia si el contorno viene con puntos repetidos o con el cierre explícito.
+// 7) nada de esto cambia si el contorno viene con puntos repetidos o con el cierre explícito;
+// 8) con miles de puntos, la separación entre un hueco y su borde da lo mismo que comparar todo con todo, y al instante.
+import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -137,6 +139,90 @@ console.log("Triangular");
   ok(t4.triangulos.length >= 3, "el hueco redondo deja triángulos");
 }
 
+console.log("Caras con huecos");
+{
+  // Lo que se mide de una pieza con huecos, sin mirarla:
+  //   · la cara mide lo que tiene que medir (contorno menos huecos): no sobra ni falta un triángulo;
+  //   · la malla es cerrada: cada lado de cada triángulo tiene un vecino que lo recorre al revés. Si la cara y la pared no
+  //     comparten sus vértices queda una costura, y por ahí se ve el fondo.
+  const rect = (x, y, a, b) => [["M", x, y], ["L", x + a, y], ["L", x + a, y + b], ["L", x, y + b], ["Z"]];
+  const circ = (cx, cy, r) => [["M", cx - r, cy], ["A", r, r, 0, 1, 1, cx + r, cy], ["A", r, r, 0, 1, 1, cx - r, cy], ["Z"]];
+  // Con `exacta` los puntos se comparan sin redondear: es lo que pide un modelo para imprimir (ui/motor/modelo.js), donde
+  // dos puntos a una millonésima no son el mismo punto.
+  const cerrada = (v, exacta) => {
+    const lados = new Map(), k = (i) => [v[i], v[i + 1], v[i + 2]].map((n) => (exacta ? n : Math.round(n * 1e6))).join(",");
+    for (let t = 0; t < v.length; t += 3 * G.POR_VERTICE) {
+      const c = [0, 1, 2].map((j) => k(t + j * G.POR_VERTICE));
+      for (let j = 0; j < 3; j++) {
+        const ida = c[j] + ">" + c[(j + 1) % 3];
+        lados.set(ida, (lados.get(ida) || 0) + 1);
+      }
+    }
+    let sueltos = 0;
+    for (const [lado, n] of lados) {
+      const [a, b] = lado.split(">");
+      if (n !== 1 || lados.get(b + ">" + a) !== 1) sueltos++;
+    }
+    return sueltos;
+  };
+  const mide = (contorno, huecos, que) => {
+    const p = G.leerContorno(contorno), hs = huecos.map((h) => G.leerContorno(h));
+    const t = G.triangular(p, hs);
+    const debe = Math.abs(G.area(p)) - hs.reduce((a, h) => a + Math.abs(G.area(h)), 0);
+    cerca(areaTri(t.puntos, t.triangulos), debe, debe * 1e-9 + 1e-6, `${que}: área de la cara`);
+    const malla = G.extruir({ contorno, huecos, grueso: 15 });
+    ok(cerrada(malla) === 0, `${que}: la malla queda cerrada, sin costuras`);
+    ok(cerrada(malla, true) === 0, `${que}: y cosida punto por punto, sin redondear`);
+  };
+
+  // Huecos en fila y en columna, alineados: lo normal en un mueble (una hilera de cajas) y lo que rompía los puentes.
+  const fila = [];
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) fila.push(rect(40 + i * 160, 30 + j * 90, 40, 15));
+  mide(rect(0, 0, 900, 300), fila, "15 cajas alineadas");
+  // Los 10 huecos del asiento del banco tal cual estaban: dos hileras en los bordes y cuatro al medio.
+  mide(rect(0, 0, 900, 300), [...[0, 1].flatMap((k) => [45, 140, 235].map((y) => rect(k ? 870 : 15, y, 15, 40))),
+    ...[100, 185].flatMap((y) => [250, 610].map((x) => rect(x, y, 40, 15)))], "un asiento con sus cajas");
+  mide(rect(0, 0, 200, 150), [circ(50, 50, 12), circ(150, 50, 12), circ(100, 100, 20), rect(20, 110, 30, 20)], "redondos y cuadrados juntos");
+  // Un contorno con muescas (los dedos de una caja) y huecos adentro.
+  mide([["M", 0, 0], ["L", 200, 0], ["L", 200, 20], ["L", 185, 20], ["L", 185, 40], ["L", 200, 40], ["L", 200, 100], ["L", 0, 100],
+    ["L", 0, 40], ["L", 15, 40], ["L", 15, 20], ["L", 0, 20], ["Z"]], [rect(40, 30, 40, 15), rect(120, 30, 40, 15), circ(100, 75, 10)], "dedos y huecos");
+  // Sin huecos también. Con puntos de más en un borde, o con espigas, cortar orejas dejaba la cara sin coser a la pared: de
+  // lejos no se nota, y el programa de impresión lo rechaza. Por eso la cara se arma siempre por franjas.
+  mide([["M", 0, 0], ["L", 50, 0], ["L", 100, 0], ["L", 100, 30], ["L", 100, 60], ["L", 40, 60], ["L", 0, 60], ["L", 0, 20], ["Z"]], [], "un borde con puntos de más");
+  mide([["M", 0, 0], ["L", 30, 0], ["L", 30, -15], ["L", 60, -15], ["L", 60, 0], ["L", 120, 0], ["L", 120, 80], ["L", 90, 80], ["L", 90, 95],
+    ["L", 50, 95], ["L", 50, 80], ["L", 0, 80], ["Z"]], [], "una pieza con espigas");
+  mide(circ(50, 50, 50), [], "un disco");
+  mide(circ(50, 50, 50), [circ(50, 50, 30)], "un aro");
+  // Al azar, con semilla: 60 planchas con huecos que no se tocan.
+  let semilla = 20261207;
+  const azar = () => ((semilla = (semilla * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let n = 0; n < 60; n++) {
+    const huecos = [], cajas = [];
+    for (let i = 0; i < 40 && huecos.length < 12; i++) {
+      // A la rejilla de 10 mm a propósito: los huecos caen alineados, que es el caso difícil.
+      const a = 10 + Math.floor(azar() * 5) * 10, b = 10 + Math.floor(azar() * 4) * 10;
+      const x = 10 + Math.floor(azar() * 36) * 10, y = 10 + Math.floor(azar() * 22) * 10;
+      if (x + a > 390 || y + b > 240 || cajas.some((c) => x < c[0] + c[2] + 5 && c[0] < x + a + 5 && y < c[1] + c[3] + 5 && c[1] < y + b + 5)) continue;
+      cajas.push([x, y, a, b]);
+      huecos.push(azar() < 0.3 && a === b ? circ(x + a / 2, y + b / 2, a / 2) : rect(x, y, a, b));
+    }
+    mide(rect(0, 0, 400, 250), huecos, `plancha al azar ${n} (${huecos.length} huecos)`);
+  }
+
+  // Un «hueco» pegado al borde no es un hueco: es una muesca. No se puede triangular ni cortar, y se deja fuera.
+  const borde = G.leerContorno(rect(0, 0, 200, 150));
+  cerca(G.separacion(G.leerContorno(rect(20, 30, 40, 15)), borde), 20, 1e-9, "separación: lo más cerca que un hueco llega del borde");
+  cerca(G.separacion(G.leerContorno(rect(0, 30, 40, 15)), borde), 0, 1e-9, "separación: un hueco pegado al borde da cero");
+  ok(G.separacion(G.leerContorno(rect(-10, 30, 40, 15)), borde) === 0, "separación: uno que cruza el borde da cero");
+  ok(G.huecoDentro(G.leerContorno(rect(20, 30, 40, 15)), borde), "un hueco adentro es un hueco");
+  ok(!G.huecoDentro(G.leerContorno(rect(0, 30, 40, 15)), borde), "uno pegado al borde no");
+  ok(!G.huecoDentro(G.leerContorno(rect(300, 30, 40, 15)), borde), "uno afuera tampoco");
+  const pegado = G.triangular(borde, [G.leerContorno(rect(0, 30, 40, 15)), G.leerContorno(rect(80, 60, 40, 15))]);
+  cerca(areaTri(pegado.puntos, pegado.triangulos), 200 * 150 - 40 * 15, 1e-6, "el hueco pegado al borde se deja fuera y el otro se respeta");
+  ok(cerrada(G.extruir({ contorno: rect(0, 0, 200, 150), huecos: [rect(0, 30, 40, 15), rect(80, 60, 40, 15)], grueso: 15 })) === 0,
+    "y la pieza igual queda cerrada: no aparece un hoyo en la cara");
+}
+
 console.log("Desplazar");
 {
   const p = G.leerContorno(CUADRADO);
@@ -221,6 +307,91 @@ console.log("Piezas grandes");
   ok(r.triangulos.length > 0, "una pieza de 600 puntos se triangula");
   ok(ms < 3000, `una pieza de 600 puntos tarda menos de 3 s: ${ms} ms`);
   console.log(`  (600 puntos en ${ms} ms)`);
+
+  // Con miles de puntos, G.separacion y G.huecoDentro miran solo los tramos que pueden cambiar la respuesta (un árbol de
+  // cajas). La respuesta tiene que ser la misma, número por número, que comparando todos los tramos con todos: polígonos
+  // densos al azar, que se cruzan, se tocan, quedan uno dentro del otro o lejos, y uno que comparte vértices con el otro.
+  let semilla = 20261209;
+  const azar = () => { semilla = (semilla * 1664525 + 1013904223) % 4294967296; return semilla / 4294967296; };
+  const estrella = (cx, cy, r, n) => {
+    const ondas = 2 + Math.floor(azar() * 9), amp = azar() * 0.3, fase = azar() * 6;
+    return Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, rr = r * (1 + amp * Math.sin(ondas * a + fase)); return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; });
+  };
+  let distintas = 0, casos = 0;
+  for (let k = 0; k < 30; k++) {
+    const lejos = [0, 0.5, 1, 2][k % 4];
+    const a = estrella(300, 300, 50 + azar() * 150, 100 + Math.floor(azar() * 1500));
+    const b = estrella(300 + (azar() - 0.5) * 300 * lejos, 300 + (azar() - 0.5) * 300 * lejos, 20 + azar() * 200, 100 + Math.floor(azar() * 1500));
+    const pegado = a.map(([x, y], i) => (i % 7 ? [300 + (x - 300) * 0.9, 300 + (y - 300) * 0.9] : [x, y]));
+    for (const [h, c] of [[b, a], [a, b], [pegado, a]]) {
+      casos += 2;
+      if (G.separacion(h, c) !== G._separacionTodos(h, c)) distintas++;
+      if (G.huecoDentro(h, c) !== (h.every((q) => G.dentro(q, c)) && G._separacionTodos(h, c) > G.JUNTA)) distintas++;
+    }
+  }
+  ok(!distintas, `con miles de puntos, separación y hueco adentro dan lo mismo que comparar todo con todo (${distintas} de ${casos} distintas)`);
+  // Y el ojo de un aro curvo de más de 5.000 puntos se revisa al instante. Antes, comparando todo con todo, cada vez
+  // demoraba más de medio segundo, y la revisión de si se puede armar lo pregunta muchas veces.
+  const circ = (rr) => { const q = rr * 0.5523; return [["M", 2 * rr, rr], ["C", 2 * rr, rr + q, rr + q, 2 * rr, rr, 2 * rr], ["C", rr - q, 2 * rr, 0, rr + q, 0, rr], ["C", 0, rr - q, rr - q, 0, rr, 0], ["C", rr + q, 0, 2 * rr, rr - q, 2 * rr, rr], ["Z"]]; };
+  const aro = G.leerContorno(circ(160)), ojo = G.leerContorno(circ(120)).map(([x, y]) => [x + 40, y + 40]);
+  const t1 = performance.now();
+  let siempre = true;
+  for (let i = 0; i < 10; i++) siempre = G.huecoDentro(ojo, aro) && siempre;
+  const ms2 = performance.now() - t1;
+  ok(siempre && aro.length + ojo.length > 5000, `el ojo de un aro curvo es un hueco (${aro.length + ojo.length} puntos)`);
+  ok(ms2 < 1500, `y diez veces se saben en menos de 1,5 s: ${Math.round(ms2)} ms`);
+
+  // G.dentroDe(p) es G.dentro con el índice de p: lo que A.sePisan pregunta por cada punto de su rejilla. Tiene que
+  // responder lo mismo en cada punto: al azar, en los vértices, a la altura justa de cada vértice (donde el rayo pasa por
+  // una punta), en la mitad de cada tramo y sobre los lados horizontales. Y con contornos de cero, uno y dos puntos.
+  const peine = [[0, 0], [200, 0], [200, 60]];
+  for (let x = 190; x > 0; x -= 10) peine.push([x, (x / 10) % 2 ? 60 : 20], [x - 5, (x / 10) % 2 ? 60 : 20]);
+  peine.push([0, 60]);
+  let mal = 0, preguntas = 0;
+  for (const p of [aro, ojo, estrella(300, 300, 120, 2000), estrella(0, 0, 5, 37), peine, [], [[1, 1]], [[0, 0], [10, 10]]]) {
+    const en = G.dentroDe(p), c = p.length ? G.caja(p) : { x: 0, y: 0, ancho: 10, alto: 10 }, qs = [];
+    for (let i = 0; i < 400; i++) qs.push([c.x - c.ancho * 0.1 + azar() * c.ancho * 1.2, c.y - c.alto * 0.1 + azar() * c.alto * 1.2]);
+    p.forEach(([x, y], i) => {
+      const [u, v] = p[(i + 1) % p.length];
+      qs.push([x, y], [(x + u) / 2, (y + v) / 2], [c.x + azar() * c.ancho, y], [x - 1e-9, y], [x + 1e-9, y], [x, y + 1e-12]);
+    });
+    qs.push([NaN, c.y], [c.x, NaN]);
+    for (const q of qs) { preguntas++; if (en(q) !== G.dentro(q, p)) mal++; }
+  }
+  ok(!mal, `G.dentroDe responde lo mismo que G.dentro en cada punto (${mal} de ${preguntas} distintas)`);
+}
+
+// ── Varios materiales ────────────────────────────────────────────────────────────────────────────────────────────────────
+// G.porMaterial parte la receta en una receta de un solo material por cada uno. Cada pieza queda en una sola parte, con el
+// material que dice G.materialDe, y cada copia del ensamble va con su pieza. Con un solo material, la receta va tal cual.
+{
+  const carpeta = path.join(RAIZ, "recetas");
+  for (const archivo of fs.readdirSync(carpeta).filter((f) => f.endsWith(".json")).sort()) {
+    const r = JSON.parse(fs.readFileSync(path.join(carpeta, archivo), "utf8"));
+    const ms = G.materiales(r), partes = G.porMaterial(r);
+    ok(ms[0].clave === "" && ms[0].tipo === r.material.tipo && ms[0].grueso === r.material.grueso, `${r.id}: el primer material es el de arriba, con la clave ""`);
+    ok(ms.length === 1 + Object.keys(r.materiales || {}).length, `${r.id}: un material por cada uno de «materiales», más el de arriba`);
+    if (ms.length === 1) {
+      ok(partes.length === 1 && partes[0].receta === r && !G.variosMateriales(r), `${r.id}: un solo material, la receta va tal cual`);
+      continue;
+    }
+    ok(G.variosMateriales(r), `${r.id}: trae varios materiales`);
+    const vistas = partes.flatMap((x) => x.receta.piezas.map((p) => p.id));
+    ok(vistas.length === r.piezas.length && new Set(vistas).size === r.piezas.length, `${r.id}: cada pieza va en una sola parte`);
+    for (const x of partes) {
+      const q = x.receta;
+      ok(!q.materiales && !q.armado && !q.extras && q.material.tipo === x.tipo && q.material.grueso === x.grueso,
+        `${r.id}/${x.clave || "arriba"}: la parte es una receta de un solo material, el suyo`);
+      for (const p of q.piezas) {
+        const m = G.materialDe(r, p.id);
+        ok(m.clave === x.clave && m.grueso === x.grueso && !("material" in p), `${r.id}/${p.id}: va en la parte de su material`);
+      }
+      const ids = new Set(q.piezas.map((p) => p.id));
+      ok(JSON.stringify(q.ensamble) === JSON.stringify(r.ensamble.filter((e) => ids.has(e.pieza))), `${r.id}/${x.clave || "arriba"}: cada copia va con su pieza`);
+    }
+    // Una clave que la receta no trae vale como el de arriba: así nada queda sin material.
+    ok(G.materialDe(r, { id: "x", material: "no-existe" }).clave === "", `${r.id}: una clave que no está es el material de arriba`);
+  }
 }
 
 console.log(fallas ? `\n✗ ${fallas} de ${total} fallaron` : `\n✓ ${total} revisiones del motor`);
