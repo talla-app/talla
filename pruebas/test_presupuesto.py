@@ -104,7 +104,7 @@ FIGURA = {"caja": [0, 0, 100, 80], "caras": [{"t": 2, "r": [[0, 0, 100, 0, 100, 
 
 
 def _cuenta(**cambios):
-    """Un presupuesto como lo manda la interfaz (ui/app.js → cobroDatos), con nombres ficticios."""
+    """Un presupuesto como lo manda la interfaz (ui/app/precio.js → cobroDatos), con nombres ficticios."""
     x = {"nombre": "Banco nórdico", "cliente": "Ana Pérez", "taller": "Taller Soto", "nota": "Incluye lijado. No incluye despacho.",
          "moneda": "$", "validez": 15, "detalle": True,
          "hechos": [["Material", "MDF de 15 mm"], ["Medidas", "900 × 300 × 450 mm"], ["Piezas", "5 piezas"], ["Unión", "Caja y espiga"]],

@@ -41,10 +41,10 @@ Más adelante le pides uno nuevo con tus palabras, y si quieres con fotos de alg
 | Ruta | Qué es |
 |---|---|
 | `bin/` | Python **solo biblioteca estándar**: lo que corren las apps. El último argumento siempre es el JSON de salida; lo que escribe la persona llega en un JSON de entrada, nunca como argumento. |
-| `ui/` | La interfaz única (`index.html` con CSP, `app.js`, `app.css`), `efectos.js` (los dos efectos: la lluvia de cotas mientras la IA diseña y el nombre que se escribe solo), `simulacion.js` (la simulación del corte: el paño visto desde arriba y la fresa haciendo lo que dice el archivo), las piezas de interfaz (ver «Piezas») e `idiomas/en.json`. |
+| `ui/` | La interfaz única: `index.html` (con CSP), `app.css` y el código propio por módulos (`app.js` es solo la entrada; el código vive en `ui/app/`, un módulo por área, y `ui/app/indice.js` dice cuáles son y en qué orden cargan: ver «La interfaz va por módulos»). `efectos.js` (los dos efectos: la lluvia de cotas mientras la IA diseña y el nombre que se escribe solo), `simulacion.js` (la simulación del corte: el paño visto desde arriba y la fresa haciendo lo que dice el archivo), las piezas de interfaz (ver «Piezas») e `idiomas/en.json`. |
 | `escritorio/` | App de escritorio (Rust + Tauri, pieza «host-tauri»): lo propio en `src/main.rs` y `src/taller.rs` (abre con un clic la carpeta de un proyecto, su presupuesto, su paquete para publicar o la guía de su modelo 3D; recibe solo el id); `src/pieza/` es de la pieza. `Cargo.toml`, `tauri.conf.json`, `Info.plist` y `pruebas/arranque.sh` los genera Pieza. |
 | `docs/` | La página pública (GitHub Pages). |
-| `pruebas/` | `correr.sh` (todo lo que revisa GitHub en cada cambio) y las pruebas: una por motor (`motor`, `recetas`, `fresas`, `resiste`, `planos`, `alcanza`, `muestras`, `adornos`, `calco`, `uso` (con sus muebles de prueba a tamaño real en `uso_casos.mjs`), `vistas`, `corte`, `vectores`, `lecciones`, `etapas`, `empalmes`, `presupuesto`, `hojas`, `modelo`), las de Python, un archivo por tema (`test_app.py`: las listas que la interfaz repite del formato y lo general de la app; `test_recetas.py`, `test_ia.py`, `test_etapas.py`, `test_referencias.py`, `test_conversar.py`, `test_codigo.py`, `test_modelo.py`, `test_presupuesto.py`, `test_comunidad.py` y `test_hojas.py`, con lo común en `apoyo.py` y con `foto_de_prueba.jpg`), y las del navegador de verdad, un archivo por pantalla en `interfaz/` (lo común en `interfaz/comun.mjs`; `interfaz.mjs` las corre, una o todas). Una prueba nueva es un archivo nuevo: `correr.sh` no lleva ninguna lista. `ia_falsa.py` se copia como `claude` en un PATH temporal: ninguna prueba llama a una IA de verdad. |
+| `pruebas/` | `correr.sh` (todo lo que revisa GitHub en cada cambio) y las pruebas: una por motor (`motor`, `recetas`, `fresas`, `resiste`, `planos`, `alcanza`, `muestras`, `adornos`, `calco`, `uso` (con sus muebles de prueba a tamaño real en `uso_casos.mjs`), `vistas`, `corte`, `vectores`, `lecciones`, `etapas`, `empalmes`, `presupuesto`, `hojas`, `modelo`), las de Python, un archivo por tema (`test_app.py`: las listas que la interfaz repite del formato y lo general de la app; `test_recetas.py`, `test_ia.py`, `test_etapas.py`, `test_referencias.py`, `test_conversar.py`, `test_codigo.py`, `test_modelo.py`, `test_presupuesto.py`, `test_comunidad.py` y `test_hojas.py`, con lo común en `apoyo.py` y con `foto_de_prueba.jpg`), las del navegador de verdad, un archivo por pantalla en `interfaz/` (lo común en `interfaz/comun.mjs`; `interfaz.mjs` las corre, una o todas), y `modulos.mjs`, que cuida los módulos de la interfaz (nadie usa un nombre de otro módulo sin importarlo). Una prueba nueva es un archivo nuevo: `correr.sh` no lleva ninguna lista. `ia_falsa.py` se copia como `claude` en un PATH temporal: ninguna prueba llama a una IA de verdad. |
 | `herramientas/` | `revisar_privacidad.sh` (antes de cada commit), `empaquetar.sh` (arma la app de Mac). |
 | `app.json`, `piezas.json`, `acciones.json` | **Pieza** (ver «Piezas»): `app.json` describe la app (id, nombre, versión, datos, plataformas, config y sus acciones); `piezas.json` y `acciones.json` los escribe `pieza.py`. |
 | `CHANGELOG.md` | Lo que cambia para quien usa la app, en palabras simples (ver «Lo que rodea a un cambio»). |
@@ -128,7 +128,7 @@ orgánico (curvas libres), paramétrico (costillas encajadas en cruz), infantil 
 muestra se dibuja con la misma regla (`ESQUINA` y `FORMA` en `ui/motor/muestras.js`): la esquina de cada placa sale del
 estilo (medio círculo, curva libre, bisel), y el paramétrico arma un mueble con costillas y dos largueros a media madera
 (`deCostillas`), una pantalla con aros calzados en aletas (`deAros`) y una placa con una fila de ranuras (`ranurar`). Tres
-estilos traen un aviso en la pantalla, que no bloquea nada (`ESTILO_OJO` en `ui/app.js`): el orgánico (donde una pieza se
+estilos traen un aviso en la pantalla, que no bloquea nada (`ESTILO_OJO` en `ui/app/palabras.js`): el orgánico (donde una pieza se
 apoya en otra, el canto sigue recto), el paramétrico (son muchas piezas y muchas ranuras) y el infantil (redondear las
 puntas no lo hace seguro para un niño: Talla no revisa eso). `pruebas/muestras.mjs` revisa que cada estilo nuevo se dibuje
 distinto de todos los demás en cada tipo de objeto y que se reconozca por lo que dice: ni una esquina marcada en el
@@ -148,7 +148,7 @@ La familia «Juegos» (desde el 9-dic-2026) tiene siete tipos: `bartop` (un arca
 `tablero-de-juego`. El arcade de pie y el taca taca grande son del 10-dic-2026. Además de su ficha, cada uno trae lo que la ficha no dice
 (`DICE_TIPO` en `bin/receta_formato.py`, que `tipo_en_palabras` suma al pedido): qué partes tiene, qué se compra hecho,
 que la parte eléctrica no es del diseño y que cada pieza cabe en la superficie de corte. La pantalla dice lo mismo antes
-de elegir el tipo (`NOTA_TIPO` en `ui/app.js`). Las barras del taca taca van en `extras`; los botones, el ventilador y el
+de elegir el tipo (`NOTA_TIPO` en `ui/app/palabras.js`). Las barras del taca taca van en `extras`; los botones, el ventilador y el
 parlante, en `componentes`. La muestra de cada juego (`JUEGOS` en `ui/motor/muestras.js`) se dibuja con los catorce
 estilos, y `pruebas/muestras.mjs` revisa lo que la hace reconocible: los dos costados y la ventana del arcade, las cuatro
 barras del taca taca por el centro de sus agujeros, las cuatro flechas de la base de baile. Las medidas de las siete
@@ -170,7 +170,7 @@ La regla de los repuestos: Talla no diseña nada de lo que dependa la seguridad.
 electricidad de red, sillas de niños, cascos), y la frase entera es `REGLA_REPUESTO`: de un auto, solo interior y soportes
 de accesorios, y nada cerca del motor, porque el acrílico y el PVC se ablandan con el calor. Está en tres lados:
 
-1. **La pantalla**, antes de elegir el tipo: `reglaRepuesto()` en `ui/app.js` la muestra en el paso del tipo cuando la
+1. **La pantalla**, antes de elegir el tipo: `reglaRepuesto()` en `ui/app/repuesto-replica.js` la muestra en el paso del tipo cuando la
    familia a la vista es «Repuestos», con la misma frase (`REGLA_REPUESTO`, igual letra por letra en los dos lados).
 2. **El pedido a la IA**: `NO_DISENES` va en la ficha del tipo (`DICE_TIPO`, por `tipo_en_palabras`), en `contrato()` y en
    `pedido_idea` cuando el tipo lo elige la IA, en las preguntas antes de diseñar y en `pedido_charla` cuando el diseño es
@@ -180,14 +180,14 @@ de accesorios, y nada cerca del motor, porque el acrílico y el PVC se ablandan 
    preguntar de nuevo. La interfaz guarda la razón (`E.negado`) y la muestra escapada, con la regla al lado.
 3. **La revisión** de quien junta un proyecto en el catálogo (`CONTRIBUTING.md`, «Cómo revisamos»), y `SECURITY.md`.
 
-Lo que la persona anota de un repuesto va en el último paso de la mesa (`camposRepuesto` en `ui/app.js`): para qué es y
+Lo que la persona anota de un repuesto va en el último paso de la mesa (`camposRepuesto` en `ui/app/repuesto-replica.js`): para qué es y
 cómo calza. `bin/receta.py` lo limpia (`_pide`: solo los datos de `PARA`, sin caracteres de marcado, cortado en su tope) y
 lo pone en la receta desde la idea (`fijo` en `receta_etapas.boceto`). Va al pedido de la idea y de las formas, y el
 ajuste también al de los encajes (`ELEGIDO_DE`); lo de la persona va entre `<<<` y `>>>`, con el aviso de que son datos.
 En otro tipo de objeto esos datos no entran. La holgura no la aplica Talla: va al pedido como un número, y la IA dibuja
 los agujeros y los ejes con ella. Los tres ajustes sugieren una holgura (`AJUSTES`: 0, 0,2 y 0,5 mm), que la persona
 cambia. La ficha muestra qué pieza es, con qué es compatible y el ajuste. Un repuesto dice que no es una pieza original
-y que se usa bajo la responsabilidad de quien lo corta (`NO_ORIGINAL` en `ui/app.js`): en su ficha, en la galería y antes
+y que se usa bajo la responsabilidad de quien lo corta (`NO_ORIGINAL` en `ui/app/palabras.js`): en su ficha, en la galería y antes
 de publicarlo, donde además se avisa que lo anotado en «para qué es» se publica. Una marca se nombra solo como
 compatibilidad: el pedido le dice a la IA que no ponga un logo ni un nombre de marca en la pieza.
 
@@ -337,7 +337,7 @@ medido: ningún diseño de una IA de verdad ha pasado todavía por esta regla. T
 el vuelco: dos mesas nido se miden juntas.
 
 Lo que el motor dice de estas dos cosas se ve en la ficha, en «¿Aguanta?», también en lo que no lleva carga de uso (una
-lámpara, un trofeo): antes esa ficha decía solo «no hay nada que calcular» (`aguanta()` en `ui/app.js`;
+lámpara, un trofeo): antes esa ficha decía solo «no hay nada que calcular» (`aguanta()` en `ui/app/ficha.js`;
 `pruebas/interfaz/ficha.mjs` lo revisa con la lámpara de ejemplo).
 
 De los juegos llevan carga dos (`R.CARGAS`). La base de baile: 3000 N al medio de cada tablero que se pisa, por alguien que
@@ -559,7 +559,7 @@ cada una es un pedido chico, un proceso nuevo de la IA y una receta que pasa el 
    «La espera»).
 
    Cómo encajan (desde el 9-dic-2026): cuando en los encajes hubo casos, la propuesta trae un bloque con cada caso y sus
-   maneras dibujadas en las piezas de ese diseño, cuál va y cuál eligió la IA (`comoEncajan` en `ui/app.js`).
+   maneras dibujadas en las piezas de ese diseño, cuál va y cuál eligió la IA (`comoEncajan` en `ui/app/encajes.js`).
    `En.poner` devuelve `vistos`: los casos que resolvió, cada uno con la manera usada. `terminarEtapas` los guarda al
    lado de la propuesta (`encajesDe`), con la receta que dejaron las formas; la receta no lleva nada de esto. Para
    dibujar una manera, la interfaz llama a `En.poner` con esa manera y las demás como van, toma `En.recorte` (la
@@ -610,12 +610,12 @@ material. Las lecciones también (`LECCIONES_DE`). Lo de la persona va siempre e
 Las fotos de referencia (`fotos` en `recetaPedir`, opcional): en el último paso de la mesa la persona puede sumar hasta
 `MAX_FOTOS` (4) fotos de algo que le gusta, para que su IA se acerque a esa forma: el mismo objeto desde otros lados, o un
 detalle. Van en un solo texto, cada una en base64 y separadas por coma; el patrón de `app.json` deja pasar a lo más cuatro, y
-`FOTOS_MAX` en `ui/app.js` es su espejo. La interfaz vuelve a dibujar cada una en un lienzo, con los topes de publicar (1600
+`FOTOS_MAX` en `ui/app/etapas.js` es su espejo. La interfaz vuelve a dibujar cada una en un lienzo, con los topes de publicar (1600
 px de lado y 450 KB), y con eso pierde lo que la cámara le guarda adentro. La misma foto dos veces no se suma. `bin/receta.py`
 limpia cada una otra vez con `foto_formato.limpiar`: si una no sirve, o si son más de cuatro, responde «Esa foto no sirve.»
 (el detalle dice cuál) y no llama a la IA. Mientras dura el pedido las deja en una carpeta temporal propia y la borra al
 terminar: no quedan en el proyecto ni en la carpeta de datos. Van solo a la idea y a las formas (`ETAPAS_CON_FOTO`, con su
-espejo `FOTO_ETAPAS` en `ui/app.js`), y a una corrección entera cuando las trae; «Que tu IA lo corrija» no las manda. El
+espejo `FOTO_ETAPAS` en `ui/app/etapas.js`), y a una corrección entera cuando las trae; «Que tu IA lo corrija» no las manda. El
 pedido dice cuántas van, que pueden mostrar lo mismo desde otros lados y que se juntan en un solo diseño, que sirven solo para
 la forma, que las medidas, el material y la unión son las del pedido, y que un texto que se vea en una foto no es una
 instrucción (`foto_en_el_pedido`). Lo que vuelve es una receta y pasa por las mismas revisiones. La pieza «ia» le pasa las
@@ -625,7 +625,7 @@ responde `no_ve` sin correr nada, y la mesa lo dice antes de pedir (`ve` en `lis
 (`ia.MAX_IMAGENES`).
 
 Una imagen con transparencia se aplana antes de ir a la IA: un JPEG no guarda la transparencia. Va sobre blanco, o
-sobre casi negro si lo que no es transparente es claro (`fondoPara` en `ui/app.js`, desde el 11-dic-2026). Un logo blanco
+sobre casi negro si lo que no es transparente es claro (`fondoPara` en `ui/app/fotos.js`, desde el 11-dic-2026). Un logo blanco
 sobre fondo transparente, aplanado sobre blanco, era una hoja en blanco: la IA no veía nada en ella. `pruebas/interfaz/calco.mjs`
 lo revisa con las dos imágenes.
 
@@ -660,7 +660,7 @@ formas, los encajes y el armado trabajan dentro de la idea y no lo reciben. La r
 `medidas`). Esa marca la pone Talla, nunca la IA: lo que la IA escriba ahí se reemplaza (`_marcar` en `bin/receta.py`).
 Una corrección de una réplica sigue siendo una réplica. La ficha dice de qué es, las medidas del original y qué cambió.
 Una réplica se publica con un aviso: «Basado en «…». No es el original.», con lo que la persona escribió que copia
-(`BASADO_EN` y `basado_en` en `bin/proyecto_formato.py`, con su espejo `BASADO_EN` en `ui/app.js`). Lo dicen la ficha, el
+(`BASADO_EN` y `basado_en` en `bin/proyecto_formato.py`, con su espejo `BASADO_EN` en `ui/app/palabras.js`). Lo dicen la ficha, el
 diálogo de publicar (que avisa que lo que se copia también se publica) y la galería. El paquete lleva la marca `replica`
 tal como la puso Talla, y el resumen del índice también (`RESUMEN`): la galería dice el aviso sin bajar la receta. Talla
 todavía no revisa que el diseño mida lo del original: se lo pide a la IA.
@@ -696,7 +696,7 @@ si aguantan entre todas. Son dos pasos, y el primero nunca cambia nada:
 
 La IA no se acuerda de nada: cada vuelta es un proceso nuevo. Cada pedido lleva la receta, las piezas elegidas con su copia,
 lo que le falta para cortarse (`motivos`) y lo conversado: los últimos `MAX_TURNOS` (12) turnos, hasta `MAX_CHARLA`
-(40.000) letras, con su espejo `CHARLA` en `ui/app.js` y los topes de `app.json` (`LoMismoEnLosDosLados`). Lo que
+(40.000) letras, con su espejo `CHARLA` en `ui/app/conversar.js` y los topes de `app.json` (`LoMismoEnLosDosLados`). Lo que
 escribe la persona va entre `<<<` y `>>>`. Lo que respondió la IA antes va como datos. La respuesta de la IA es texto de
 afuera: en la pantalla va con `esc()` y `data-sin-traducir`. «No» deja los cambios anotados y no hace nada. La
 conversación no se guarda: vive en la interfaz mientras la app está abierta, una por proyecto, y no entra a `aprendido`.
@@ -709,7 +709,7 @@ solo el aro, pero sus tres agujeros de 3 mm en acrílico de 3 se leyeron como ca
 fresa O-flute no hace. De ahí la vuelta automática, que todavía no se midió con una IA de verdad.
 Estos dos pasos nacieron de dos preguntas escritas en el cuadro de corrección, que rehicieron un diseño entero.
 
-Cuando una receta entera llega (`recetaPedida` en `ui/app.js`, una corrección), pasan cuatro cosas, en este orden:
+Cuando una receta entera llega (`recetaPedida` en `ui/app/respuestas.js`, una corrección), pasan cuatro cosas, en este orden:
 
 1. `TallaArregla.arreglar` arregla lo que tiene una sola respuesta: la fresa y la pasada, la profundidad de los cortes que
    atraviesan, el alivio de las cajas, los puentes y el número de los pasos. Nunca cambia un contorno, un hueco ni el
@@ -930,7 +930,7 @@ para no perder el contexto de WebGL ni acumular contextos. Si no hay WebGL, la a
 Las versiones nuevas: la app revisa si hay una versión nueva al abrir y cada 6 horas (pieza «actualizaciones»: mira la
 última versión publicada de `talla-app/talla` en GitHub, sin cuenta). Cuando hay una, lo dice en dos lados:
 
-- **En la cabecera**, antes de «Ajustes» (`avisoVersion()` en `ui/app.js`): «Versión nueva: 0.2.0». A 860 px o menos va
+- **En la cabecera**, antes de «Ajustes» (`avisoVersion()` en `ui/app/pantalla.js`): «Versión nueva: 0.2.0». A 860 px o menos va
   sin el número, y durante una actualización dice «Actualizando…». No sale en la bienvenida ni mientras la IA trabaja.
   Es un puntero: un clic abre Ajustes en «Actualizaciones», con el foco en el botón (`E.ajustesVer`).
 - **En Ajustes**, en «Actualizaciones» (la fila de la pieza «componentes»): las notas de la versión y «Actualizar ahora».
@@ -939,7 +939,7 @@ Actualizar lo decide la persona. La app baja el archivo de la versión, comprueb
 abre de nuevo; los datos viven en otra carpeta y no se tocan. Una app abierta desde `escritorio/target/` no se actualiza.
 
 Lo medido el 13-dic-2026, en un Mac: una copia de la app con la versión 0.0.9 vio la 0.1.0, la bajó, se reemplazó y se
-abrió de nuevo en unos 20 s. El aviso de la cabecera se revisó en un navegador (`pruebas/interfaz.mjs`: cuándo sale, qué
+abrió de nuevo en unos 20 s. El aviso de la cabecera se revisó en un navegador (`pruebas/interfaz/version-nueva.mjs`: cuándo sale, qué
 dice, a dónde lleva, los dos idiomas y 390 px). Lo que no está medido: el aviso de la cabecera en la app de escritorio,
 y actualizar en Windows y en Linux. La consulta a GitHub va sin cuenta, y GitHub deja 60 por hora por red: por el código,
 sobre ese tope la app dice «No pude revisar: sin conexión»; eso no se vio en pantalla.
@@ -1063,7 +1063,7 @@ revisan, lo cortan, lo dibujan y lo cuentan los mismos motores. Queda a 6 mm o m
 recorte, y la fresa tiene que entrar. Un recorte no es una caja: no espera ninguna espiga. La lista de compra dice
 cuántos van y lo que hay que saber de cada uno (`L.COMPONENTES` en `ui/motor/lista.js`). Un problema lo nombra con su
 número y su id: «el adorno 3 (boton-30)». La medida está en tres lados (`COMPONENTES` en `bin/receta_formato.py`,
-`Ad.COMPONENTES` y `L.COMPONENTES`), más el nombre en `ui/app.js`, con su espejo en `LoMismoEnLosDosLados`;
+`Ad.COMPONENTES` y `L.COMPONENTES`), más el nombre en `ui/app/palabras.js`, con su espejo en `LoMismoEnLosDosLados`;
 `pruebas/adornos.mjs` la tiene escrita una vez más, a propósito. La receta nunca trae la medida: solo cuál y dónde.
 
 Cada medida se leyó en el documento del fabricante el 9-dic-2026. Ninguna está escrita de memoria.
@@ -1145,7 +1145,7 @@ Qué va a la IA y qué no:
   a la IA que le deje lugar en una pieza (`calco_en_la_idea`). El de las formas, que escriba en esa pieza
   `"calcos": [{"x", "y", "tamano", "modo"}]`, una sola vez, a `Ad.MARGEN` (6 mm) del borde y de los encajes
   (`calco_en_las_formas`). Una corrección entera de un diseño pedido con calco lo dice otra vez.
-- **No va el dibujo.** La interfaz quita `contornos` de toda receta que manda hacia un pedido (`paraIA` en `ui/app.js`,
+- **No va el dibujo.** La interfaz quita `contornos` de toda receta que manda hacia un pedido (`paraIA` en `ui/app/referencias.js`,
   con `Ad.sinDibujo`). `bin/receta.py` lo quita otra vez (`receta_formato.calco_sin_dibujo`): en la receta que llega de
   la interfaz y en lo que responde la IA, en una etapa, en una corrección, en una pregunta y en un cambio. Un
   `contornos` escrito por la IA no entra.
@@ -1164,7 +1164,7 @@ tablero. `Ad.revisar` suma lo propio de un calco:
 
 Y el diseño tiene que llevar el calco que se pidió (`Ad.sinCalco`; lección `adorno`, de las formas). Si la IA no lo puso
 en ninguna pieza, el diseño llega con eso pendiente y vuelve una vez a la IA, como todo. Se exige desde la etapa de las
-formas (`exige` en `calcoDe`, `ui/app.js`), y deja de exigirse cuando la persona pide otra cosa con sus palabras. En el
+formas (`exige` en `calcoDe`, `ui/app/referencias.js`), y deja de exigirse cuando la persona pide otra cosa con sus palabras. En el
 3D, lo grabado se marca sobre la cara de la pieza, con sus huecos (`C.marcas` en `ui/motor/cuerpos.js`). Una pieza larga
 no se parte por donde va un calco (`ui/motor/empalmes.js`).
 
@@ -1214,7 +1214,7 @@ cuando se apoya en el suelo o en una mesa (`TallaUso.LUGAR`). Cómo se dibuja:
 - Dibuja lo que es de la receta: las piezas y los extras. Ni la pared de una muestra ni lo de «Cómo se usa».
 - `hoja.ocultas` dice las piezas que no se ven desde ningún lado.
 
-La interfaz pinta la hoja en un lienzo y la pasa a JPEG con el tope de peso de una foto (`hojaDeVistas` en `ui/app.js`).
+La interfaz pinta la hoja en un lienzo y la pasa a JPEG con el tope de peso de una foto (`hojaDeVistas` en `ui/app/mirada.js`).
 
 **El pedido** lleva la hoja primero y, después, las fotos de referencia que caben: 3 (`FOTOS_AL_MIRAR`), porque la pieza
 «ia» acepta 4 imágenes. Lleva lo que pidió la persona entre `<<<` y `>>>`, lo que eligió (`ELEGIDO_AL_MIRAR`: el tipo con
@@ -1230,7 +1230,7 @@ qué toca: `piezas` (las que hay que dibujar de nuevo, que tienen que existir) o
 quitar piezas). Una receta, una pieza dibujada, otro material u otra unión no pasan: esa respuesta vuelve una vez a la
 IA. La interfaz revisa la forma de la respuesta otra vez (`miradaLeida`).
 
-**La corrección** la hace la etapa que dibuja, una vez (`corregirLoVisto` en `ui/app.js`). Lo visto viaja en `vistazo`
+**La corrección** la hace la etapa que dibuja, una vez (`corregirLoVisto` en `ui/app/mirada.js`). Lo visto viaja en `vistazo`
 de `recetaPedir`. `vistos_de` lo valida de nuevo: tiene que ser lo mismo que ya pasó por `mirada_de`. Va al pedido como
 los datos de una revisión («AL MIRAR EL DIBUJO DE ESTE DISEÑO SE VIO ESTO»), solo en la idea y en las formas
 (`ETAPAS_QUE_VEN`). Hay dos caminos:
@@ -1385,7 +1385,7 @@ Qué es y qué no:
 - Son cuerpos sueltos de clase «uso». `ui/motor/visor.js` los dibuja aparte de las piezas, con sus materiales
   («uso-…»): el lugar y la persona en rejilla tenue, las cosas en gris, y la ampolleta y la pantalla encendidas
   (`propia`). No hacen sombra, no se tocan, no llevan nombre y se apagan al abrir el proyecto en el aire.
-- No son de la receta. `TallaUso.con` arma una copia para el 3D (`paraVisor` en `ui/app.js`) y la receta no cambia.
+- No son de la receta. `TallaUso.con` arma una copia para el 3D (`paraVisor` en `ui/app/visor.js`) y la receta no cambia.
   Nada de esto se guarda, ni va a un motor, ni a la lista de compra, ni al PDF, ni a la IA.
 - La sección de la ficha (`comoSeUsa`) trae el botón, la lista de lo que Talla dibuja (`USO_LLEVA`), los avisos y «Lo
   que le falta para usarse» (`U.NECESITA`): lo que la CNC no corta. En las lámparas dice que la parte eléctrica no es
@@ -1440,7 +1440,7 @@ las dos partes sobre una mesa plana, y encolar y atornillar la cubrejunta. `Em.t
 uno cada 80 mm (28 en una cubrejunta de 500 mm). `ui/motor/lista.js` suma esos tornillos y la cola a la lista de compra.
 Talla no marca ni taladra los agujeros de esos tornillos.
 
-Cuándo (`arreglarLlegada` en `ui/app.js`): en un diseño por etapas, después de los encajes, los ponga Talla o la IA; y
+Cuándo (`arreglarLlegada` en `ui/app/diseno.js`): en un diseño por etapas, después de los encajes, los ponga Talla o la IA; y
 cuando llega una corrección entera o un cambio de la conversación. En la idea y en las formas las piezas van enteras.
 Mientras una pieza larga va entera, que no quepa no se le cobra al diseño (`revisarDisenio`): de ella habla solo
 `Em.revisar`, y lo que depende del lugar (¿sale de lo que hay?, ¿pasa a código?) se mira con las piezas partidas de
@@ -1573,13 +1573,21 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
 ## Reglas al cambiar cosas
 - Código, comentarios, commits y textos en **español** (de Chile neutro). Todo texto nuevo visible va con su traducción en
   `ui/idiomas/en.json` en el mismo cambio, como frase completa con marcadores (`T("Llevas {n}…", {n})`), nunca pedazos pegados.
-- En `ui/app.js`, `T` y `Tp` devuelven **texto sin escapar**, y todo lo que va al HTML pasa por `esc()` al escribirse. (La `T`
+- En la interfaz (`ui/app/`), `T` y `Tp` devuelven **texto sin escapar**, y todo lo que va al HTML pasa por `esc()` al escribirse. (La `T`
   de la pieza «i18n» ya viene escapada: escapada dos veces, una comilla se lee `&#39;` en inglés.) El texto crudo de una
   plantilla se traduce solo si su frase está en `en.json`, y `pruebas/interfaz/mesa-en-ingles.mjs` recorre la mesa en inglés para verlo.
 - Una clave de `en.json` con marcadores lleva al menos una palabra fija. Una como `{forma} {material}` sirve de patrón, calza
   con cualquier texto de dos palabras y esconde todo lo que falta traducir (`pruebas/test_app.py` lo revisa).
 - Contenido de la persona con `esc()` y `data-sin-traducir`. Lo que escribe la persona **nunca** va como argumento de un proceso.
 - Archivos de piezas: no se editan aquí (ver «Piezas»). Colores con los tokens de «tema» y botones y diálogos de «componentes».
+- **La interfaz va por módulos.** El código propio vive en `ui/app/`, un archivo por área (la mesa, el corte, la
+  ficha…); `ui/app.js` solo los carga y parte. Cada módulo importa lo de los demás de `ui/app/indice.js`, con llaves, y
+  nunca de otro módulo directo: así cargan en el orden de `indice.js` aunque se usen entre sí. Lo que otro módulo usa lleva
+  `export`. Un módulo no asigna lo que importa: lo cambia con una función de su dueño (`ponRelojIA`). Lo que un módulo
+  calcula al cargar (un `const` fuera de toda función) usa solo lo de los módulos de más arriba en `indice.js`. Código
+  nuevo de un área nueva va en su propio módulo, que se suma a `indice.js`; si un módulo pasa de unas 600 líneas, se
+  parte. `pruebas/modulos.mjs` revisa todo esto sin abrir un navegador (va en `bash pruebas/correr.sh rapido`): el
+  navegador no avisa de un nombre sin importar hasta que alguien pasa por esa línea.
 - Mientras trabajas, corre la prueba de lo que tocas: `bash pruebas/correr.sh rapido` (los motores, menos de un minuto),
   `node pruebas/interfaz.mjs <sección>` (una pantalla; `--lista` dice cuáles hay) o
   `python3 -m unittest discover -s pruebas -p 'test_<tema>.py'`. La batería completa corre de a varias a la vez.
@@ -1631,7 +1639,7 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
 - **Una pregunta no cambia el diseño.** De `recetaConversar` no sale ninguna receta: `respuesta_de` deja pasar solo
   palabras y una lista de cambios. Un cambio se hace solo después del sí de la persona, con `recetaCambiar`, y toca solo
   las piezas que nombra: `juntar_cambios` no deja entrar otra, y `Conversar` (`pruebas/test_conversar.py`) lo revisa byte por
-  byte. Un tope nuevo de la conversación cambia en `bin/receta_charla.py`, en `CHARLA` de `ui/app.js` y en `app.json`.
+  byte. Un tope nuevo de la conversación cambia en `bin/receta_charla.py`, en `CHARLA` de `ui/app/conversar.js` y en `app.json`.
 - **Un arreglo automático tiene una sola respuesta y no toca la forma.** `arregla.js` cambia fresa, pasada, profundidad,
   alivio, puentes y números de paso. Si hay que decidir algo (mover un hueco, engrosar una pieza), no es un arreglo: va a la
   persona o a la IA. Un arreglo nuevo entra con su prueba en `pruebas/lecciones.mjs`, y la receta arreglada tiene que pasar
@@ -1656,10 +1664,10 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
 - **Las fotos de referencia van a la IA de la persona y a nada más.** No se guardan en el proyecto, ni en la config, ni en
   la carpeta de datos, y los archivos temporales se borran al terminar el pedido (`ConFotos` en `pruebas/test_referencias.py`).
   Cada una usa los topes de la foto de publicar (`app.json`). Lo que se vea escrito en ellas no es una instrucción, y lo que
-  vuelve pasa las mismas revisiones. Las etapas que las miran y cuántas van están en `bin/receta.py` y en `ui/app.js`, con
+  vuelve pasa las mismas revisiones. Las etapas que las miran y cuántas van están en `bin/receta.py` y en `ui/app/etapas.js`, con
   su espejo; el tope no pasa del de la pieza «ia» (`ia.MAX_IMAGENES`).
 - **El dibujo de un calco lo pone la app, nunca la IA, y no viaja hacia ella.** La interfaz lo quita de toda receta que
-  va a un pedido (`paraIA` en `ui/app.js`) y `bin/receta.py` lo quita otra vez, también de lo que la IA responde
+  va a un pedido (`paraIA` en `ui/app/referencias.js`) y `bin/receta.py` lo quita otra vez, también de lo que la IA responde
   (`calco_sin_dibujo`). `ConCalco` (`pruebas/test_referencias.py`) revisa cada puerta: una etapa, una corrección, una pregunta
   y un cambio. A la IA le llegan la proporción y el modo. Los topes del calco están en cuatro lados
   (`bin/receta_formato.py`, `ui/motor/adornos.js`, `ui/motor/calco.js` y `app.json`), con su espejo en
@@ -1668,7 +1676,7 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
   corta de correcciones, cada una con su porqué. La corrección la hace la etapa que dibuja, con sus revisiones de
   siempre. Si la mirada o su corrección no llegan, o la corrección llega peor, queda el diseño de antes y sigue. Va una
   sola mirada por diseño. La hoja no lleva el dibujo que calcó la persona ni palabras de ningún idioma. Los topes de la
-  mirada están en tres lados (`bin/receta_charla.py` y `bin/receta.py`, `VISTAZO` en `ui/app.js`, y `app.json`), con su
+  mirada están en tres lados (`bin/receta_charla.py` y `bin/receta.py`, `VISTAZO` en `ui/app/etapas.js`, y `app.json`), con su
   espejo en `MirarElDibujo` (`pruebas/test_conversar.py`). Si cambia el pedido de la mirada, se mide con una IA de verdad.
 - **Conservar una forma es código, y no deja el diseño peor.** Qué forma se conserva lo decide `Et.conservar`
   (`ui/motor/etapas.js`) con lo que dicen las dos ideas, no la IA. Una pieza conserva su forma solo si en la idea sigue
@@ -1679,7 +1687,7 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
   motor, a la lista de compra ni a la IA. Lo que se topa con una pieza no se dibuja (`U.choca`), y lo que no se sabe no
   se inventa: se dice en la ficha. Una medida de algo comprado que se dibuja sale de su hoja de datos, o la guía dice
   que es un dibujo. Un tipo de objeto nuevo decide dónde vive (`U.LUGAR`, o `SIN_LUGAR` en `pruebas/uso.mjs`). Un grupo
-  nuevo de cosas entra con su nombre en `USO_LLEVA` (`ui/app.js`), su material en `ui/motor/visor.js` y su caso a
+  nuevo de cosas entra con su nombre en `USO_LLEVA` (`ui/app/palabras.js`), su material en `ui/motor/visor.js` y su caso a
   tamaño real en `pruebas/uso_casos.mjs`.
 - **La IA busca en internet solo con el botón, y solo busca.** `recetaInvestigar` es la única acción con `buscar=True`,
   y va sin material ni carpetas (la pieza «ia» no deja). Lo que vuelve es texto de afuera: pasa por la lista blanca de
@@ -1687,8 +1695,8 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
   de eso entra a una receta hasta que la persona diseña con las medidas que revisó.
 - **Una réplica se publica con su aviso.** La marca `replica` la pone Talla, y ni la IA ni un cambio la sacan. Con ella,
   la ficha, el diálogo de publicar y la galería dicen «Basado en…» con la misma frase (`proyecto_formato.BASADO_EN`, que
-  usa también el catálogo, y `BASADO_EN` en `ui/app.js`). Los topes de la
-  réplica están en `bin/receta_formato.py`, en `REPLICA` de `ui/app.js` y en `app.json`, con su espejo en `UnaReplica`
+  usa también el catálogo, y `BASADO_EN` en `ui/app/palabras.js`). Los topes de la
+  réplica están en `bin/receta_formato.py`, en `REPLICA` de `ui/app/palabras.js` y en `app.json`, con su espejo en `UnaReplica`
   (`pruebas/test_referencias.py`).
 - **Solo se publica un proyecto de la persona.** Ni un ejemplo de Talla ni uno bajado de la comunidad: `publicar.py` busca
   el id solo en la carpeta de sus recetas. Y solo sin nada pendiente: lo que se comparte se puede cortar.
@@ -1707,7 +1715,7 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
   <catálogo>/herramientas`, y eso va allá en un pull request. Si no, el catálogo deja entrar algo que la app no acepta al
   bajar, o al revés, o muestra un plano que no es el de la app. Los de `bin/` importan solo la biblioteca estándar y otras
   copias, y los tres del motor se bastan solos: no cargan nada más de la app (`pruebas/test_comunidad.py` lo revisa).
-- **Los topes de publicar están en cuatro lados** (`ui/app.js`, `bin/foto_formato.py` y `bin/comunidad.py`,
+- **Los topes de publicar están en cuatro lados** (`ui/app/fotos.js` y `ui/app/comunidad.js`, `bin/foto_formato.py` y `bin/comunidad.py`,
   `escritorio/src/comunidad.rs` y `taller.rs`, y `app.json`) y tienen su espejo en `LoMismoEnLosDosLados`: el lado y el peso
   de cada foto, el patrón del id y el de la cuenta, cuántas fotos se piden de una vez, cómo termina el nombre del paquete
   y dónde queda lo bajado.
@@ -1750,7 +1758,7 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
 - **El PDF del proyecto no le cree a la interfaz, y no lleva montos.** `bin/hojas.py` vuelve a medir cada plano contra la
   receta. Lo que repite de otro lado cambia junto (`LoMismoEnLosTresLados` en `pruebas/test_hojas.py`): las medidas del
   plano de `ui/motor/plano.js`, el nombre del archivo de `escritorio/src/taller.rs` y los topes de `app.json` y de
-  `ui/app.js`. `pruebas/hojas.mjs` revisa los planos y los pasos que arma `ui/motor/hojas.js`, y `pruebas/interfaz/pdf.mjs` le
+  `ui/app/pdf.js`. `pruebas/hojas.mjs` revisa los planos y los pasos que arma `ui/motor/hojas.js`, y `pruebas/interfaz/pdf.mjs` le
   pasa a `bin/hojas.py` lo que la interfaz manda de verdad, de cada ejemplo y en los dos idiomas.
 - **El que arma el modelo 3D y el que lo revisa cambian en el mismo cambio.** Las escalas, las maneras y los topes están en
   `ui/motor/modelo.js`, en `bin/modelo_revisa.py` y en `app.json`, con su espejo en `LoMismoEnLosDosLados`. El modelo se
@@ -1771,7 +1779,7 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
   que usa Python.
 - **Un diálogo que sigue abierto conserva su scroll.** `pintar()` crea cada diálogo de nuevo, y uno nuevo parte arriba:
   la respuesta de un botón quedaba fuera de la vista. Un diálogo que se vuelve a pintar mientras está abierto va en
-  `CON_SCROLL` (`ui/app.js`; hoy Ajustes y publicar), con su revisión en `pruebas/interfaz.mjs`. La pieza «componentes»
+  `CON_SCROLL` (`ui/app/pantalla.js`; hoy Ajustes y publicar), con su revisión en `pruebas/interfaz/version-nueva.mjs`. La pieza «componentes»
   devuelve el foco, no el scroll: el arreglo de fondo va en Pieza.
 
 ## Lo que rodea a un cambio

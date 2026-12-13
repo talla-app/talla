@@ -102,7 +102,7 @@
   };
 
   /**
-   * Las formas que se conservan cuando la idea se corrige y las formas se hacen de nuevo (la mirada, en ui/app.js).
+   * Las formas que se conservan cuando la idea se corrige y las formas se hacen de nuevo (la mirada, en ui/app/mirada.js).
    * Dibujar de nuevo una pieza que estaba bien demora, y a veces la cambia: medido el 12-dic-2026, el aro de una lámpara
    * perdió sus esquinas redondeadas porque la corrección movió otras piezas.
    *

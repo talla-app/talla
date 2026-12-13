@@ -6,7 +6,7 @@ import { abrir, APP, capturar, faltantes, nuevoDeEjemplo, sinDesborde, sinEscape
 
 let page;
 // 4. Conversar con la IA sobre el diseño que se mira. La vista previa responde como lo haría la app (simular() en
-//    ui/app.js): una respuesta de ejemplo que propone quitar una copia de una pieza. Lo que se revisa: una pregunta nunca
+//    ui/app/vista-previa.js): una respuesta de ejemplo que propone quitar una copia de una pieza. Lo que se revisa: una pregunta nunca
 //    cambia el diseño; un cambio se hace solo con un sí, toca solo la pieza que nombra y se deshace con un paso.
 page = await abrir("?idioma=es");
 await page.waitForSelector(".ficha h2");

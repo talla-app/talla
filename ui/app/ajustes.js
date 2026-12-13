@@ -92,6 +92,3 @@ export function ajustes() {
       <h3>Actualizaciones</h3>${ui.filaActualizacion()}
       <h3>Acerca de</h3>${ui.acercaDe({ version: E.version, enlaces: ENLACES })}`;
 }
-/** Los diálogos de la app que conservan su scroll de una pintada a la otra, por el id de su título. */
-export const CON_SCROLL = ["t-ajustes", "t-publicar"];
-export const dialogoDe = (id) => document.querySelector(`.pz-dialogo[aria-labelledby="${id}"]`);

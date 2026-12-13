@@ -1,9 +1,9 @@
 // Talla, la interfaz: lo que se ve: la lista de proyectos, la pantalla principal y pintar().
 // Lo de los otros módulos se importa de indice.js, que dice en qué orden cargan (ver ahí).
-import { ajustes, baja, barraPropuesta, bv, columna, CON_SCROLL, creaAlVisor, creaFuera, cuenta, dialogoDe, E,
-  elegidoDe, ES_VISTA, esc, ESTILO, galeria, i18n, lienzo, marcarEspera, MATERIAL, mesa, mesaMostrar, mirando,
-  NOMBRE, panelEtapas, pedidor, planDe, ponTentativaEnVisor, publicarDialogo, raiz, sim, simAlDia, simCrear, simVel,
-  suyo, T, TIPO, Tp, ui, usoDe, VELOCIDADES, visor } from "./indice.js";
+import { ajustes, baja, barraPropuesta, bv, columna, creaAlVisor, creaFuera, cuenta, E, elegidoDe, ES_VISTA, esc,
+  ESTILO, galeria, i18n, lienzo, marcarEspera, MATERIAL, mesa, mesaMostrar, mirando, NOMBRE, panelEtapas, pedidor,
+  planDe, ponTentativaEnVisor, publicarDialogo, raiz, sim, simAlDia, simCrear, simVel, suyo, T, TIPO, Tp, ui, usoDe,
+  VELOCIDADES, visor } from "./indice.js";
 
 function tarjeta(r) {
   const elegida = r.id === E.elegida && !E.propuesta;
@@ -105,6 +105,9 @@ function principal() {
       </main>`;
 }
 
+/** Los diálogos de la app que conservan su scroll de una pintada a la otra, por el id de su título. */
+const CON_SCROLL = ["t-ajustes", "t-publicar"];
+const dialogoDe = (id) => document.querySelector(`.pz-dialogo[aria-labelledby="${id}"]`);
 export function pintar() {
   if (bv.soloIdioma) {   // primer uso: el idioma, solo (sin la app detrás ni avisos)
     raiz.innerHTML = `<div class="pantalla-idioma">${bv.html()}</div>`;

@@ -38,7 +38,7 @@ def _con_adornos():
     return r
 
 
-# Lo que manda la interfaz (ui/app.js → hojasDatos), con textos ficticios y sin traducir. Los planos, los pasos y los
+# Lo que manda la interfaz (ui/app/pdf.js → hojasDatos), con textos ficticios y sin traducir. Los planos, los pasos y los
 # dibujos salen del motor de verdad.
 _GUION = """
 const path = require("path");
@@ -429,7 +429,7 @@ class LoMismoEnLosTresLados(unittest.TestCase):
             self.assertIn("proyecto", a["carpetaAbrir"]["datos"]["que"]["valores"])
 
     def test_la_interfaz_manda_menos_que_el_tope(self):
-        """ui/app.js deja sin dibujo los pasos (y después el proyecto abierto) antes de pasar estos topes: si los pasa, la app
+        """ui/app/pdf.js deja sin dibujo los pasos (y después el proyecto abierto) antes de pasar estos topes: si los pasa, la app
         rechaza el PDF entero."""
         js = la_interfaz()
         letras, numeros = map(int, re.search(r"const HOJAS_MAX = (\d+), HOJAS_NUMEROS = (\d+);", js).groups())

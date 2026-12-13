@@ -71,7 +71,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         cls.js = _constantes()
 
     def test_los_topes_de_la_conversacion(self):
-        """Lo que la interfaz recorta antes de mandar (CHARLA en ui/app.js), lo que acepta el host (app.json) y lo que lee
+        """Lo que la interfaz recorta antes de mandar (CHARLA en ui/app/conversar.js), lo que acepta el host (app.json) y lo que lee
         bin/receta_charla.py dicen lo mismo. Si no, el host bota la pregunta entera, o Python bota lo conversado sin decirlo."""
         import receta_charla  # noqa: PLC0415
         m = re.search(r"const CHARLA = \{([^}]*)\};", la_interfaz())
@@ -219,7 +219,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
             self.assertIn(e["peso"], receta_formato.PESOS_ESTILO)
 
     def test_las_patas_del_estilo_tocan_a_los_mismos_tipos(self):
-        """La pantalla nombra las patas del estilo solo en un mueble, una caja o una repisa (ui/app.js, con M.familia), y el
+        """La pantalla nombra las patas del estilo solo en un mueble, una caja o una repisa (ui/app/mesa.js, con M.familia), y el
         pedido a la IA también. Antes, de una lámpara de mesa mid-century el pedido decía «patas inclinadas y finas»."""
         apoyo = {"mueble": "patas", "caja": "apoyos", "pared": "apoyos"}
         self.assertEqual({t: apoyo.get(f) for t, f in self.js["familias"].items() if apoyo.get(f)}, receta_formato.APOYO_ESTILO)
@@ -260,7 +260,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         self.assertIn(s["material"], receta_formato.TIPOS["base-de-baile"]["materiales"])
 
     def test_cada_juego_dice_lo_que_se_compra_y_que_cabe_en_la_maquina(self):
-        """Lo que la persona lee antes de elegir un juego (ui/app.js → NOTA_TIPO) y lo que recibe la IA dicen lo mismo:
+        """Lo que la persona lee antes de elegir un juego (ui/app/palabras.js → NOTA_TIPO) y lo que recibe la IA dicen lo mismo:
         qué se compra hecho, que la parte eléctrica no es de Talla y que cada pieza cabe en la superficie de corte."""
         notas = la_interfaz().split("const NOTA_TIPO = {", 1)[1].split("\n};", 1)[0]
         for tipo in receta_formato.SECCIONES["juegos"]:
@@ -797,7 +797,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
 
     def test_publicar_y_la_galeria_dicen_lo_mismo_en_todos_lados(self):
         """Los topes de la foto, los patrones del id y de la cuenta, cuántas fotos se piden de una vez y cómo se llama el
-        paquete están en la interfaz (ui/app.js), en Python (bin/), en Rust (escritorio/src/) y en app.json. Con uno distinto,
+        paquete están en la interfaz (ui/app/fotos.js y ui/app/comunidad.js), en Python (bin/), en Rust (escritorio/src/) y en app.json. Con uno distinto,
         la interfaz arma una foto que Python rechaza, o el botón «Muéstrame el archivo» no encuentra el paquete."""
         import codigo
         import comunidad

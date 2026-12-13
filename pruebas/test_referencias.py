@@ -477,7 +477,7 @@ class UnaReplica(unittest.TestCase):
             self.assertIn("adaptaciones", receta_formato.validar({**base, "adaptaciones": malo}), malo)
 
     def test_lo_mismo_en_la_interfaz_en_app_json_y_en_el_formato(self):
-        """Lo que la interfaz manda (REPLICA en ui/app.js), lo que acepta el host (app.json) y lo que valida el formato dicen
+        """Lo que la interfaz manda (REPLICA en ui/app/palabras.js), lo que acepta el host (app.json) y lo que valida el formato dicen
         lo mismo. Si no, el host bota el pedido entero, o la réplica queda sin las medidas que la persona revisó."""
         js = la_interfaz()
         m = re.search(r"const REPLICA = \{ de: (\d+), medidas: \[([^\]]*)\], rango: \[(\d+), (\d+)\] \};", js)

@@ -982,7 +982,7 @@
    * `decisiones` es {clave del caso: id de la manera elegida}: con una por caso, dibuja. Un caso que aparece y no trae su
    * decisión queda en `faltan`. Sin `casos`, lo que falta no se decide: la etapa va a la IA con las piezas enteras.
    * Cuando dibuja con decisiones devuelve también `vistos`: los casos que aparecieron, con sus maneras, para mostrarle a
-   * la persona qué se eligió y qué más se podía (ui/app.js: «Cómo encajan»).
+   * la persona qué se eligió y qué más se podía (ui/app/encajes.js: «Cómo encajan»).
    */
   En.poner = function (receta, decisiones) {
     // Lo que falta va una vez por frase: dos copias que se cruzan con la misma pieza dicen lo mismo.

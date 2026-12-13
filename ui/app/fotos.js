@@ -8,12 +8,7 @@ const FOTO_LADO_MIN = 64;
 export const FOTO_ENTRA = 40 * 1024 * 1024;      // un archivo más pesado que esto ni se lee
 export const FOTO_TIPOS = ["image/jpeg", "image/png", "image/webp"];
 export const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
-//: El id de algo del catálogo y el nombre de una cuenta de GitHub: los mismos patrones de bin/foto_formato.py (ID) y de
-//: bin/proyecto_formato.py (AUTOR). Lo que llega de la lista ya pasó por ellos en Python; aquí se revisa otra vez.
-export const ID_OBRA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const AUTOR = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
-export const GALERIA_MAX = 60;                   // cuántos proyectos se muestran de una vez
-export const FOTOS_POR_VEZ = 12;                 // el mismo tope de bin/comunidad.py (MAX_IDS) y de comunidad.rs (MAX_FOTOS)
+
 export const pesoB64 = (t) => Math.floor(t.length * 3 / 4) - (t.endsWith("==") ? 2 : t.endsWith("=") ? 1 : 0);
 export const enKB = (n) => Math.max(1, Math.round(n / 1024));
 

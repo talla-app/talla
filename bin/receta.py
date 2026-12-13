@@ -145,20 +145,20 @@ MAX_PEDIDO = 2000
 #: Los otros materiales de un proyecto, como los manda la interfaz: un texto JSON con «otros» (hasta
 #: receta_formato.MAX_MATERIALES) y «noEntran» (los pares sin fresa, hasta MAX_NO_ENTRAN). El mismo tope de «materiales» en
 #: app.json. «para» es lo que escribe la persona de un material («el cuerpo»), en una línea: el mismo tope de PARA_MATERIAL en
-#: ui/app.js (LoMismoEnLosDosLados en pruebas/test_app.py).
+#: ui/app/mesa-elegido.js (LoMismoEnLosDosLados en pruebas/test_app.py).
 MAX_MATERIALES_TEXTO = 2000
 LARGO_PARA = 60
 MAX_NO_ENTRAN = 12
 #: Las etapas que miran la foto de referencia: la idea (qué piezas, de qué medida y dónde) y las formas (la silueta de cada
 #: una). Los encajes y el armado no la necesitan. Una corrección entera (sin etapa) la mira si viene.
 ETAPAS_CON_FOTO = ("idea", "formas")
-#: Cuántas fotos de referencia van, a lo más. Las mismas de FOTOS_MAX en ui/app.js y del patrón de «fotos» en app.json
+#: Cuántas fotos de referencia van, a lo más. Las mismas de FOTOS_MAX en ui/app/etapas.js y del patrón de «fotos» en app.json
 #: (ConFotos en pruebas/test_referencias.py). La pieza «ia» acepta hasta ia.MAX_IMAGENES. Con 4 de 450 KB, el pedido pesa unos 2,5 MB (medido en
 #: AGENTS.md, «La foto de referencia»), y la entrada de un script tiene un tope de 5 MB (nucleo.MAXIMO_ENTRADA).
 MAX_FOTOS = 4
 #: Mirar el dibujo (mirar): la hoja con las vistas del diseño, que dibuja la interfaz (ui/motor/vistas.js), va primero; después
 #: van las fotos de referencia que quepan, en su orden. La pieza «ia» acepta hasta ia.MAX_IMAGENES imágenes por pedido. Los
-#: mismos de VISTAZO en ui/app.js (MirarElDibujo en pruebas/test_conversar.py).
+#: mismos de VISTAZO en ui/app/etapas.js (MirarElDibujo en pruebas/test_conversar.py).
 MAX_VISTAS = 1
 FOTOS_AL_MIRAR = ia.MAX_IMAGENES - MAX_VISTAS
 
@@ -600,7 +600,7 @@ def _receta_de(crudo):
     """Una receta que llegó como texto JSON desde la interfaz, o None si no se puede leer, es enorme o no pasa el formato.
 
     El dibujo de un calco se queda en esta puerta: se valida y no sigue. La IA dice dónde va un calco y nunca ve ni escribe
-    su dibujo; a lo que sale de aquí se lo pone la interfaz (ponerCalco en ui/app.js)."""
+    su dibujo; a lo que sale de aquí se lo pone la interfaz (ponerCalco en ui/app/diseno.js)."""
     if not isinstance(crudo, str) or not crudo or len(crudo) > MAXIMO:
         return None
     try:

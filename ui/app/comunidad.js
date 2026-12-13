@@ -1,8 +1,8 @@
 // Talla, la interfaz: la comunidad: el aprendizaje compartido, publicar un proyecto con su foto y la galería.
 // Lo de los otros módulos se importa de indice.js, que dice en qué orden cargan (ver ahí).
-import { AUTOR, basadoEn, comoJpeg, dibujo, E, enKB, esc, esMio, ESTILO, FOTO_CHICA, FOTO_ENTRA, FOTO_GRANDE,
-  FOTO_TIPOS, FOTOS_POR_VEZ, GALERIA_MAX, host, ID_OBRA, leerImagen, M, MATERIAL, mirando, mostrarReceta,
-  NO_ORIGINAL, pendientes, pintar, raiz, SECCION, suyo, T, Tp, UNION, UNO } from "./indice.js";
+import { basadoEn, comoJpeg, dibujo, E, enKB, esc, esMio, ESTILO, FOTO_CHICA, FOTO_ENTRA, FOTO_GRANDE, FOTO_TIPOS,
+  host, leerImagen, M, MATERIAL, mirando, mostrarReceta, NO_ORIGINAL, pendientes, pintar, raiz, SECCION, suyo, T,
+  Tp, UNION, UNO } from "./indice.js";
 
 /** Baja lo que aprendió la comunidad. Solo si la persona se conectó en Ajustes: bajar no manda nada suyo. */
 export function traerComunidad() {
@@ -14,6 +14,13 @@ export function traerComunidad() {
 export function aporte() {
   return TallaLecciones.escribirPorTipo(TallaLecciones.porCompartir(E.porTipo, E.compartido));
 }
+
+//: El id de algo del catálogo y el nombre de una cuenta de GitHub: los mismos patrones de bin/foto_formato.py (ID) y de
+//: bin/proyecto_formato.py (AUTOR). Lo que llega de la lista ya pasó por ellos en Python; aquí se revisa otra vez.
+export const ID_OBRA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const AUTOR = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+const GALERIA_MAX = 60;                   // cuántos proyectos se muestran de una vez
+const FOTOS_POR_VEZ = 12;                 // el mismo tope de bin/comunidad.py (MAX_IDS) y de comunidad.rs (MAX_FOTOS)
 
 /** «Publícalo», en la ficha de un proyecto propio. Solo se publica lo que ya se puede cortar: la misma vara del código. */
 export function zonaPublicar() {

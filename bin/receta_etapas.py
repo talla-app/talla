@@ -14,7 +14,7 @@ Cada etapa responde un JSON chico. Aquí se revisa su formato y se junta con lo 
 receta que pasa receta_formato.validar, así que se puede dibujar, revisar y guardar como borrador. Las revisiones de los motores
 (¿se arma?, ¿aguanta?, ¿se puede cortar?) las hace la interfaz con lo que llega, y deciden si la etapa se repite.
 
-La interfaz encadena las etapas (ui/app.js, ui/motor/etapas.js). La IA no se acuerda de nada: cada etapa le lleva lo que
+La interfaz encadena las etapas (ui/app/etapas.js, ui/motor/etapas.js). La IA no se acuerda de nada: cada etapa le lleva lo que
 decidieron las anteriores, como datos.
 """
 import json

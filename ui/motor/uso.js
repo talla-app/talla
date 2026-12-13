@@ -36,7 +36,7 @@
   U.LUGAR = {};
   for (const [lugar, tipos] of Object.entries(EN)) for (const t of tipos) U.LUGAR[t] = lugar;
   //: Los grupos de cosas que se dibujan: el `que` de cada cuerpo de uso. La interfaz nombra cada uno (USO_LLEVA en
-  //: ui/app.js), y pruebas/uso.mjs revisa que no se separen.
+  //: ui/app/palabras.js), y pruebas/uso.mjs revisa que no se separen.
   U.GRUPOS = ["mesa", "pared", "techo", "persona", "luz", "loza", "libro", "computador", "libros", "colchon", "cojin", "planta",
     "agujas", "vidrio", "pantalla", "botones", "mangos"];
 
