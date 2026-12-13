@@ -294,13 +294,22 @@ if (conVisor) {
   const punto = await page.evaluate(async () => {
     const v = window.Talla._pruebas.visor(), c = document.querySelector("canvas.lienzo");
     v.orbitar(false);
-    for (let i = 0; i < 40; i++) await new Promise((ok) => requestAnimationFrame(ok));
-    const R = c.getBoundingClientRect();
+    const cuadros = async (n) => { for (let i = 0; i < n; i++) await new Promise((ok) => requestAnimationFrame(ok)); };
     // Un punto con faldón también alrededor: así un cuadro más de la cámara no lo saca de la pieza.
     const es = (x, y, k) => { const q = v.apuntar(x, y); return q && q.pieza === "faldon" && (k === undefined || String(q.copia) === k) ? q : null; };
-    for (let y = 12; y < R.height - 12; y += 6) for (let x = 12; x < R.width - 12; x += 6) {
-      const q = es(x, y);
-      if (q && [[-6, 0], [6, 0], [0, -6], [0, 6]].every(([dx, dy]) => es(x + dx, y + dy, String(q.copia)))) return { x: R.left + x, y: R.top + y, copia: q.copia };
+    const rodeado = (x, y, k) => [[0, 0], [-6, 0], [6, 0], [0, -6], [0, 6]].every(([dx, dy]) => es(x + dx, y + dy, k));
+    // En un navegador lento (el de GitHub) la cámara puede seguir acomodándose: se busca de nuevo unos cuadros después,
+    // y el punto vale solo si sigue sobre el faldón 10 cuadros más tarde.
+    for (let vuelta = 0; vuelta < 8; vuelta++) {
+      await cuadros(40);
+      const R = c.getBoundingClientRect();
+      for (let y = 12; y < R.height - 12; y += 6) for (let x = 12; x < R.width - 12; x += 6) {
+        const q = es(x, y);
+        if (!q || !rodeado(x, y, String(q.copia))) continue;
+        await cuadros(10);
+        if (rodeado(x, y, String(q.copia))) return { x: R.left + x, y: R.top + y, copia: q.copia };
+        y = R.height; break;
+      }
     }
     return null;
   });

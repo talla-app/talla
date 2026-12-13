@@ -154,7 +154,9 @@ mod pruebas {
     fn la_base_es_la_casa_salvo_que_la_muevan() {
         let casa = Path::new("/casa/ana");
         assert_eq!(base(casa, None), PathBuf::from("/casa/ana/Talla"));
-        assert_eq!(base(casa, Some(PathBuf::from("/tmp/prueba"))), PathBuf::from("/tmp/prueba"));
+        // Una ruta absoluta en cualquier sistema: en Windows, «/tmp/prueba» no lo es (le falta la unidad).
+        let fuera = std::env::temp_dir().join("prueba");
+        assert_eq!(base(casa, Some(fuera.clone())), fuera);
         assert_eq!(base(casa, Some(PathBuf::from("relativa"))), PathBuf::from("/casa/ana/Talla"), "una ruta relativa no mueve nada");
     }
 

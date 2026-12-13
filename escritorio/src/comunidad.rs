@@ -210,8 +210,8 @@ mod pruebas {
         ] {
             assert!(!es_aporte(malo), "{malo:?}");
         }
-        assert!(!es_aporte(&"a.b:1,".repeat(MAX_PARES + 1).trim_end_matches(',').to_string()), "más pares de los que caben");
-        assert!(es_aporte(&"a.b:1,".repeat(MAX_PARES).trim_end_matches(',').to_string()));
+        assert!(!es_aporte("a.b:1,".repeat(MAX_PARES + 1).trim_end_matches(',')), "más pares de los que caben");
+        assert!(es_aporte("a.b:1,".repeat(MAX_PARES).trim_end_matches(',')));
     }
 
     #[test]
