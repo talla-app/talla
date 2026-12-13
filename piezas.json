@@ -283,7 +283,7 @@
     "escritorio/Info.plist": "a182f996e24c7618524d719c6bedeb341533012d4120801076518b25c30719e1",
     "escritorio/build.rs": "8af41c0062014fc594e4bb9899e60ee9930ab57d4cf0c73041ff557d6ec736e6",
     "escritorio/pruebas/arranque.sh": "93fb71562d60ec08a5aaae3fbc402b5c6e8bf1e8090eea1b1fc46c92b2ad2f91",
-    "escritorio/tauri.conf.json": "a187e66242c67d8a837d512dd9d1f6d76bae1db91827ded8e50f9f1d8cb314b5",
+    "escritorio/tauri.conf.json": "37c9d33fec2a069fa3edd84f1e2071e608833c58e89b241c86b6cfb6b7482abb",
     "escritorio/vacio/index.html": "f9b9b04db1ac7f99e20d25cd4e09b4e6a99987b5264b0b458434f9858c869dfb"
    },
    "una_vez": [

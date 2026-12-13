@@ -199,7 +199,7 @@
  "empaquetado": {
   "descripcion": "Diseña piezas y muebles, y córtalos en tu CNC sin saber CAD ni código G.",
   "categoria": "public.app-category.graphics-design",
-  "linux_categoria": "Graphics",
+  "linux_categoria": "GraphicsAndDesign",
   "carpetas": [
    "recetas"
   ],

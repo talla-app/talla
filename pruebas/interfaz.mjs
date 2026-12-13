@@ -293,8 +293,11 @@ if (conVisor) {
   await page.locator("canvas.lienzo").scrollIntoViewIfNeeded();
   const punto = await page.evaluate(async () => {
     const v = window.Talla._pruebas.visor(), c = document.querySelector("canvas.lienzo");
+    // La vuelta de presentación avanza más mientras más lento es el navegador: en el de GitHub dejaba el faldón detrás de
+    // una pata. Se corta y la cámara va a la vista de siempre de la app, sin animar.
     v.orbitar(false);
-    const cuadros = async (n) => { for (let i = 0; i < n; i++) await new Promise((ok) => requestAnimationFrame(ok)); };
+    v.mirar(0.6, 0.42, 0);
+    const cuadros =async (n) => { for (let i = 0; i < n; i++) await new Promise((ok) => requestAnimationFrame(ok)); };
     // Un punto con faldón también alrededor: así un cuadro más de la cámara no lo saca de la pieza.
     const es = (x, y, k) => { const q = v.apuntar(x, y); return q && q.pieza === "faldon" && (k === undefined || String(q.copia) === k) ? q : null; };
     const rodeado = (x, y, k) => [[0, 0], [-6, 0], [6, 0], [0, -6], [0, 6]].every(([dx, dy]) => es(x + dx, y + dy, k));
