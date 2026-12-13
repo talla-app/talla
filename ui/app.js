@@ -57,7 +57,7 @@
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 
   // ── Idiomas: pieza «i18n». Las claves son la frase en español; el inglés, en idiomas/en.json (todo texto nuevo va ahí). ──
-  const faltantes = new Set();   // pruebas/interfaz.mjs revisa que no quede nada sin traducir
+  const faltantes = new Set();   // las pruebas del navegador (pruebas/interfaz/) revisan que no quede nada sin traducir
   const i18n = PiezaI18n.crear({ faltantes });
   // Aquí T y Tp devuelven TEXTO, sin escapar: todo lo que va al HTML pasa por esc() al escribirse, o va a textContent. La T de
   // la pieza ya viene escapada, y una comilla escapada dos veces se lee «&#39;» en la pantalla (en inglés, «the other&#39;s slot»).

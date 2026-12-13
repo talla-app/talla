@@ -8,7 +8,7 @@ cada receta de ejemplo:
   - el contorno se dibuja a la escala que dice la viñeta, y la raya de 50 mm mide 50 mm;
   - nada se sale de la hoja: ni un trazo, ni un texto;
   - lo que no cuadra con la receta no se guarda, y el PDF anterior pasa a la papelera.
-pruebas/interfaz.mjs le pasa a bin/hojas.py lo que manda la interfaz de verdad, con sus textos.
+pruebas/interfaz/pdf.mjs le pasa a bin/hojas.py lo que manda la interfaz de verdad, con sus textos.
 """
 import json
 import math
@@ -17,9 +17,9 @@ import re
 import subprocess
 import unittest
 
-from test_app import RAIZ, _leer_pdf, correr, ejemplo
+from apoyo import RAIZ, _leer_pdf, correr, ejemplo
 
-import hoja_pdf  # noqa: E402  (test_app deja bin/ en sys.path)
+import hoja_pdf  # noqa: E402  (apoyo deja bin/ en sys.path)
 import hojas  # noqa: E402
 import receta_formato  # noqa: E402
 

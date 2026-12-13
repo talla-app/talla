@@ -5,7 +5,7 @@
   python3 herramientas/recetas_ejemplo.py --revisar   # no escribe: falla si lo del disco no está al día (lo usa el CI)
 
 Las coordenadas NO se escriben a mano: se calculan, porque un encaje mal medido no se ve en el JSON y sí en la madera. Cada
-espiga de una pieza tiene su caja del mismo tamaño y en el mismo lugar en la pieza que la recibe, y pruebas/test_app.py lo
+espiga de una pieza tiene su caja del mismo tamaño y en el mismo lugar en la pieza que la recibe, y pruebas/recetas.mjs lo
 comprueba. Aquí vive el primer trozo de la biblioteca de uniones: `lenguetas` y `cajas_de`.
 """
 import json

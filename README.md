@@ -72,7 +72,9 @@ librerías, en `ui/motor/`. Lo común viene de
 [Pieza](https://github.com/pieza-app/pieza): ver `AGENTS.md` (la guía para personas y para cualquier IA) y `piezas.json`.
 
 ```bash
-bash pruebas/correr.sh                       # todas las pruebas (contrato, Python, interfaz con Playwright, privacidad)
+bash pruebas/correr.sh                       # todas las pruebas (motores, contrato, Python, interfaz con Playwright, privacidad)
+bash pruebas/correr.sh rapido                # mientras trabajas: sin Python ni navegador, menos de un minuto
+node pruebas/interfaz.mjs corte              # una sola sección del navegador (--lista dice cuáles hay)
 cd ui && python3 -m http.server 8765         # la vista previa: http://localhost:8765/?bienvenida · ?idioma=en · ?tema=oscuro
 ```
 

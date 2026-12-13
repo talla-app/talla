@@ -56,7 +56,7 @@ CAMPOS_CAMBIO = {"dice", "porque", "piezas", "todo", "material", "union"}
 #: pasan a otro material.
 CAMPOS_HECHOS = {"piezas", "extras", "quitar", "ensamble", "armado", "materiales"}
 #: Las preguntas antes de diseñar: cuántas, su largo, y cuántas opciones trae cada una y su largo. Tres se responden en un
-#: minuto; diez, no. Los mismos topes de PREGUNTAS en ui/app.js (LoMismoEnLosDosLados en pruebas/test_app.py).
+#: minuto; diez, no. Los mismos topes de PREGUNTAS en ui/app.js (PreguntarAntes en pruebas/test_ia.py).
 MAX_PREGUNTAS = 3
 LARGO_PREGUNTA = 200
 MAX_OPCIONES = 4
@@ -65,7 +65,7 @@ CAMPOS_PREGUNTA = {"pregunta", "opciones"}
 
 #: Mirar el dibujo: cuántas correcciones propone a lo más la IA después de mirar su diseño dibujado, cuánto mide lo que
 #: dice que ve, y cuánto pesa, a lo más, la lista de lo que vio cuando vuelve desde la interfaz («vistazo» en recetaPedir).
-#: Los mismos de VISTAZO en ui/app.js y de app.json (pruebas/test_app.py).
+#: Los mismos de VISTAZO en ui/app.js y de app.json (MirarElDibujo en pruebas/test_conversar.py).
 MAX_VISTOS = 5
 LARGO_VEO = 600
 MAX_VISTAZO = 16000

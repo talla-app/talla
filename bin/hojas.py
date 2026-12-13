@@ -46,7 +46,7 @@ MAX_NUMEROS = 1_000_000
 MAX_CARAS = 80_000
 
 # ── El plano: los mismos números de ui/motor/plano.js ─────────────────────────────────────────────────────────────────────
-# Están escritos de nuevo a propósito. pruebas/test_app.py revisa que la escala y las cotas de este lado sean las de la
+# Están escritos de nuevo a propósito. pruebas/test_hojas.py revisa que la escala y las cotas de este lado sean las de la
 # pantalla en cada pieza de cada ejemplo.
 HOJA = {"ancho": 297.0, "alto": 210.0, "margen": 10.0}           # mm: A4 apaisada
 COTA, ENTRE, TEXTO, PIE = 10.0, 9.0, 4.2, 16.0                    # mm: las bandas de cotas y la viñeta

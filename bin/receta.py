@@ -136,7 +136,7 @@ def leer(d):
 VUELTAS = 2
 # Cuánto se espera a la IA en cada vuelta, en segundos. Un diseño de verdad (una lámpara de tres formas, pedida a Claude) demoró
 # 350 s en la única medición que hay; con 180 la app se rendía antes de que la IA terminara. Es un techo, no lo que demora.
-# El «limite» de recetaPedir en app.json tiene que dar para todas las vueltas (pruebas/test_app.py lo revisa).
+# El «limite» de recetaPedir en app.json tiene que dar para todas las vueltas (pruebas/test_ia.py y pruebas/test_conversar.py lo revisan).
 ESPERA = 900
 # Cuántos motivos de rechazo se le devuelven a la IA, y de qué largo cada uno.
 MAX_MOTIVOS = 20
@@ -153,12 +153,12 @@ MAX_NO_ENTRAN = 12
 #: una). Los encajes y el armado no la necesitan. Una corrección entera (sin etapa) la mira si viene.
 ETAPAS_CON_FOTO = ("idea", "formas")
 #: Cuántas fotos de referencia van, a lo más. Las mismas de FOTOS_MAX en ui/app.js y del patrón de «fotos» en app.json
-#: (pruebas/test_app.py). La pieza «ia» acepta hasta ia.MAX_IMAGENES. Con 4 de 450 KB, el pedido pesa unos 2,5 MB (medido en
+#: (ConFotos en pruebas/test_referencias.py). La pieza «ia» acepta hasta ia.MAX_IMAGENES. Con 4 de 450 KB, el pedido pesa unos 2,5 MB (medido en
 #: AGENTS.md, «La foto de referencia»), y la entrada de un script tiene un tope de 5 MB (nucleo.MAXIMO_ENTRADA).
 MAX_FOTOS = 4
 #: Mirar el dibujo (mirar): la hoja con las vistas del diseño, que dibuja la interfaz (ui/motor/vistas.js), va primero; después
 #: van las fotos de referencia que quepan, en su orden. La pieza «ia» acepta hasta ia.MAX_IMAGENES imágenes por pedido. Los
-#: mismos de VISTAZO en ui/app.js (pruebas/test_app.py).
+#: mismos de VISTAZO en ui/app.js (MirarElDibujo en pruebas/test_conversar.py).
 MAX_VISTAS = 1
 FOTOS_AL_MIRAR = ia.MAX_IMAGENES - MAX_VISTAS
 

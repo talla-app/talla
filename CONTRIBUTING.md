@@ -19,7 +19,9 @@ Talla es gratis y abierto, y lo hacemos entre todos. Hay lugar para cualquiera, 
 ## Programando (con o sin IA)
 1. Lee [`AGENTS.md`](AGENTS.md): cómo funciona, reglas y cómo se conectan las piezas. Sirve igual para personas y para tu IA.
 2. Haz un fork, una rama y tu cambio. El [README](README.md) explica cómo correrlo.
-3. Corre `bash pruebas/correr.sh` (lo mismo que revisa GitHub en cada cambio).
+3. Corre `bash pruebas/correr.sh` (lo mismo que revisa GitHub en cada cambio). Mientras trabajas basta la prueba de lo que
+   tocas: `bash pruebas/correr.sh rapido` (los motores, menos de un minuto), `node pruebas/interfaz.mjs <sección>` (una
+   pantalla en el navegador) o `python3 -m unittest discover -s pruebas -p 'test_<tema>.py'`.
 4. Si tu cambio se nota (una función nueva, otra forma de hacer algo, otra pantalla), deja al día lo que lo cuenta: el README, la
    página (`docs/`), las capturas y [`CHANGELOG.md`](CHANGELOG.md). Si no sabes bien qué tocar, dilo en el pull request y lo
    completamos nosotros.
@@ -57,14 +59,14 @@ Todo entra por pull request y lo junta alguien que mantiene el proyecto: nadie p
 - Que una frase nueva de rechazo en un motor traiga su lección (`ui/motor/lecciones.js` y `LECCIONES` en
   `bin/receta_formato.py`): `pruebas/lecciones.mjs` falla si falta. Un rechazo nuevo se prueba contra un diseño de verdad.
 - Que un cambio en las etapas de un diseño nuevo (`bin/receta_etapas.py`, `ui/motor/etapas.js`) o en los encajes que pone
-  Talla (`ui/motor/encajes.js`) traiga su revisión en `pruebas/etapas.mjs` y en `PorEtapas` (`pruebas/test_app.py`).
+  Talla (`ui/motor/encajes.js`) traiga su revisión en `pruebas/etapas.mjs` y en `PorEtapas` (`pruebas/test_etapas.py`).
 - Que un cambio en las piezas largas que parte Talla (`ui/motor/empalmes.js`) traiga su revisión en `pruebas/empalmes.mjs`
-  y en `PiezasLargas` (`pruebas/test_app.py`). El empalme con cubrejunta va marcado «sin probar» hasta que una persona
+  y en `PiezasLargas` (`pruebas/test_etapas.py`). El empalme con cubrejunta va marcado «sin probar» hasta que una persona
   corte uno y lo cargue.
 - Que nada que vaya a la máquina se agregue sin un chequeo que bloquee.
 - Que la IA siga sin herramientas. La única excepción es la búsqueda de las medidas de una réplica (`recetaInvestigar`,
   `bin/receta_investiga.py`): solo la búsqueda web, solo con el botón, y lo que vuelve pasa por su lista blanca. Un
-  cambio ahí trae su revisión en `UnaReplica` (`pruebas/test_app.py`).
+  cambio ahí trae su revisión en `UnaReplica` (`pruebas/test_referencias.py`).
 - Que un cambio en lo que escribe `ui/motor/vectores.js` (una capa, una entidad, un atributo) entre también a la lista
   blanca de `bin/vectores_revisa.py`, con su prueba en `pruebas/vectores.mjs`.
 - Que un cambio en el plano cotado (`ui/motor/plano.js`) o en el PDF del proyecto (`ui/motor/hojas.js`, `bin/hojas.py`)
@@ -98,7 +100,7 @@ Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md).
   [Discussions](https://github.com/talla-app/talla/discussions), report bugs or ideas, and help with translations.
   If you open Talla's DXF and SVG files in your CAM program, tell us whether the layers, the size and the zero came through:
   nobody has tried one yet.
-- **Code (with or without AI):** read [`AGENTS.md`](AGENTS.md), fork, branch, run `bash pruebas/correr.sh` and open a pull request.
+- **Code (with or without AI):** read [`AGENTS.md`](AGENTS.md), fork, branch, run `bash pruebas/correr.sh` (or `bash pruebas/correr.sh rapido` while you work) and open a pull request.
   Code and comments are in Spanish; UI text needs its English entry in `ui/idiomas/en.json`; never commit real or personal data.
   A new bought component (a button, a fan, a speaker) needs its maker's datasheet: say in the pull request which document
   each measurement came from. Talla does not design the electrical part.

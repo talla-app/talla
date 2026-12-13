@@ -1,4 +1,4 @@
-// Proyectos de prueba a tamaño real para «Cómo se usa» (ui/motor/uso.js). Los usan pruebas/uso.mjs y pruebas/interfaz.mjs.
+// Proyectos de prueba a tamaño real para «Cómo se usa» (ui/motor/uso.js). Los usan pruebas/uso.mjs y pruebas/interfaz/uso.mjs.
 //
 // Las muestras de la mesa de diseño son miniaturas: un banco de 36 cm no sirve para probar dónde se sienta una persona ni
 // si cabe un plato. Estos son muebles inventados, hechos de tablas rectas de 18 mm, con las medidas de uno de verdad.
