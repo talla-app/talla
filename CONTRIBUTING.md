@@ -17,7 +17,8 @@ Talla es gratis y abierto, y lo hacemos entre todos. Hay lugar para cualquiera, 
 - **Traducciones:** revisa o mejora `ui/idiomas/en.json`, o propón otro idioma.
 
 ## Programando (con o sin IA)
-1. Lee [`AGENTS.md`](AGENTS.md): cómo funciona, reglas y cómo se conectan las piezas. Sirve igual para personas y para tu IA.
+1. Lee [`AGENTS.md`](AGENTS.md): los principios, el mapa, las reglas generales y qué guía de `guia/` leer para lo que vas a
+   tocar (cómo funciona cada tema, y sus reglas). Sirve igual para personas y para tu IA.
 2. Haz un fork, una rama y tu cambio. El [README](README.md) explica cómo correrlo.
 3. Corre `bash pruebas/correr.sh` (lo mismo que revisa GitHub en cada cambio). Mientras trabajas basta la prueba de lo que
    tocas: `bash pruebas/correr.sh rapido` (los motores, menos de un minuto), `node pruebas/interfaz.mjs <sección>` (una
