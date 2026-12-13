@@ -533,6 +533,53 @@ class MirarElDibujo(unittest.TestCase):
         self.assertNotIn("Tu respuesta anterior", p)
         self.assertNotIn("Corrige SOLO eso", p)
 
+    def test_las_formas_conservadas_van_como_respuesta_anterior_y_la_ia_manda_solo_lo_que_falta(self):
+        """Cuando la idea se corrige después de la mirada, la interfaz conserva la forma de las piezas que en la idea siguen
+        igual (ui/motor/etapas.js: conservar, que revisa pruebas/etapas.mjs) y pide las formas con eso como «rechazada»: lo
+        que la IA ya había dibujado, puesto sobre la idea corregida. La pieza que cambió va como su rectángulo, con un aviso
+        de la app. Aquí se revisa lo que hace Python con ese pedido: la IA manda solo lo que falta, y las demás piezas
+        vuelven iguales, byte por byte."""
+        r1, _ = self.hasta_las_formas()
+        # La idea corregida: el faldón se mueve, y el asiento cambia (hay que dibujarlo de nuevo).
+        idea, boceto = json.loads(json.dumps(r1["idea"])), json.loads(json.dumps(r1["receta"]))
+        for x in (idea, boceto):
+            lugar = next(e for e in x["ensamble"] if e["pieza"] == "faldon")
+            lugar["pos"] = [lugar["pos"][0], lugar["pos"][1] + 30, lugar["pos"][2]]
+        # Lo que manda la interfaz: el boceto nuevo, con la forma que ya tenían el lateral (un arco) y el faldón (un bisel).
+        conservada = json.loads(json.dumps(boceto))
+        de = {x["id"]: x for x in conservada["piezas"]}
+        ancho, alto = de["faldon"]["contorno"][2][1], de["faldon"]["contorno"][2][2]
+        de["faldon"]["contorno"] = [["M", 0, 0], ["L", ancho, 0], ["L", ancho, alto], ["L", 30, alto], ["L", 0, alto - 30], ["Z"]]
+        a, b = de["lateral"]["contorno"][2][1], de["lateral"]["contorno"][2][2]
+        de["lateral"]["contorno"] = [["M", 0, 0], ["L", 60, 0], ["Q", a / 2, 110, a - 60, 0], ["L", a, 0], ["L", a, b], ["L", 0, b], ["Z"]]
+        self.assertEqual(receta_formato.validar(conservada), [])
+        w, h = de["asiento"]["contorno"][2][1], de["asiento"]["contorno"][2][2]
+        motivo = f"asiento: todavía es su rectángulo de {w} × {h} mm. Dibuja su forma, como dice la idea."
+        # El aviso es el que escribe la interfaz, letra por letra.
+        self.assertIn("`${f.id}: todavía es su rectángulo de ${f.ancho} × ${f.alto} mm. Dibuja su forma, como dice la idea.`", la_interfaz())
+        entrada = {**test_etapas.PorEtapas.PIDE, "etapa": "formas", "parcial": json.dumps(boceto), "idea": json.dumps(idea),
+                   "rechazada": json.dumps(conservada), "motivos": json.dumps([motivo]), "vistazo": json.dumps(self.VISTOS[:1])}
+        r, ll = correr("receta.py", "pedir", entrada=entrada, ia={"IA_FALSA_MODO": "una-pieza"})
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(len(ll), 1)
+        pide = ll[0]["prompt"]
+        # El pedido: lo que había dibujado, el aviso de la app, lo que vio al mirar, y que mande solo lo que cambia.
+        self.assertIn("Tu respuesta anterior en esta etapa fue esta:", pide)
+        self.assertIn(json.dumps(de["lateral"]["contorno"], ensure_ascii=False), pide, "con la forma conservada a la vista")
+        self.assertIn("La app la revisó y encontró esto", pide)
+        self.assertIn(f"  - {motivo}", pide)
+        self.assertIn("  - Dar vuelta la silueta del lateral. Por qué: En la vista 2 sus pies quedan contra el asiento (piezas: lateral).",
+                      pide.split(self.VISTO, 1)[1])
+        self.assertIn("manda solo las piezas que", pide)
+        self.assertNotIn("vuelve a mandar la respuesta entera", pide)
+        # El resultado: el asiento con la forma que mandó la IA; las otras dos, como iban, y todo sobre la idea corregida.
+        por = {x["id"]: x for x in r["receta"]["piezas"]}
+        self.assertEqual(len(por["asiento"]["contorno"]), 6, "el asiento toma la forma que mandó la IA")
+        for pieza in ("lateral", "faldon"):
+            self.assertEqual(json.dumps(por[pieza], sort_keys=True), json.dumps(de[pieza], sort_keys=True), f"{pieza}: igual, byte por byte")
+        self.assertEqual(r["receta"]["ensamble"], boceto["ensamble"], "el faldón queda donde lo puso la idea corregida")
+        self.assertEqual(receta_formato.validar(r["receta"]), [])
+
     def test_solo_lo_reciben_las_etapas_que_dibujan(self):
         import receta_etapas  # noqa: PLC0415
         self.assertEqual(receta.ETAPAS_QUE_VEN, receta.ETAPAS_CON_FOTO)

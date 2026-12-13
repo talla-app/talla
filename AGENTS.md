@@ -65,7 +65,7 @@ Más adelante le pides uno nuevo con tus palabras, y si quieres con fotos de alg
 | `bin/codigo_revisa.py` | El revisor del código G. Lee el texto con una lista blanca de órdenes, una por control (Mach3, GRBL, Mach4, LinuxCNC), y lleva la cuenta de dónde está la fresa, línea por línea. No conoce al que escribe. |
 | `bin/vectores.py` | La acción `vectoresGuardar`: recibe los DXF y SVG que escribió la interfaz, los revisa con `vectores_revisa.py` contra la receta y la superficie de corte medida y, solo si todos los paños pasan, los guarda en `~/Talla/<proyecto>/` con su `LEEME-DXF.txt`. No escribe ni corrige ni una forma. |
 | `bin/vectores_revisa.py` | El revisor de los DXF y SVG. Lee los dos archivos de cada paño con una lista blanca (solo lo que Talla escribe), compara que traigan las mismas formas y revisa que quepa la fresa más ancha entre pieza y pieza y entre la pieza y la orilla. No conoce al que escribe. |
-| `ui/motor/` | El motor propio, sin librerías: `geometria.js` (contornos, triangulación por franjas, extrusión como sólido cerrado, offsets), `visor.js` (WebGL: cámara, materiales, bosquejo, vista explosionada y el armado paso a paso), `armable.js` (¿se puede armar?), `resiste.js` (¿aguanta el peso?), `fresas.js` (qué fresa, con qué números, y qué no se puede cortar), `plano.js` (el plano cotado en SVG), `lista.js` (qué comprar, cuánto demora), `cuerpos.js` (todo lo que ocupa lugar: las piezas, los extras que la CNC no corta y los herrajes de una muestra), `alcanza.js` (¿sale de lo que tienes en el taller?), `muestras.js` (lo que se ve antes de elegir: cada tipo, material, unión y estilo), `dibujo.js` (el dibujo en líneas, en SVG, de las tarjetas y de cada fresa, el mismo dibujo en números para el PDF, y el dibujo de cerca de un encaje con lo que corta marcado), `adornos.js` (la capa creativa: motivos calados o grabados, y si la fresa los puede hacer; el recorte de cada componente comprado; y el dibujo calcado, puesto en su pieza), `calco.js` (calca un dibujo desde una imagen: de sus puntos a contornos de solo rectas que una fresa puede seguir), `uso.js` (el proyecto como se usa: dónde vive y lo que lleva puesto, para mirarlo en el 3D; nada de eso es de la receta), `vistas.js` (el diseño armado, dibujado desde cuatro lados en una sola hoja, para que la IA mire lo que escribió; sin el 3D), `corte.js` (el acomodo en los paños, los recorridos, los puentes y lo que bloquea), `codigo.js` (escribe el código G para el control de la máquina, Mach3, GRBL, Mach4 o LinuxCNC, y lo vuelve a leer), `vectores.js` (el mismo acomodo en DXF y en SVG, para quien arma el código con otro programa), `lecciones.js` (a qué regla corresponde cada rechazo de un motor, y la cuenta de las que más fallan), `arregla.js` (arregla sola lo que tiene una sola respuesta, sin tocar la forma), `etapas.js` (las etapas de un diseño nuevo y a cuál vuelve cada problema), `encajes.js` (pone las espigas y las cajas de un boceto, cuando la respuesta es una sola, y cuando le falta una decisión dice los casos, dibuja con lo que elija la IA o la persona y dice qué corta cada manera), `empalmes.js` (parte en dos las piezas largas de un arcade de pie o de un taca taca grande, les pone su cubrejunta y revisa cada empalme), `presupuesto.js` (la cuenta de un presupuesto: lo que se teclea, los montos y el total), `hojas.js` (el PDF del proyecto: el plano de cada pieza y el dibujo de cada paso del armado, en números) y `modelo.js` (el proyecto como sólidos para imprimir en 3D: armado o en piezas acostadas, a escala, y si cabe en la impresora). |
+| `ui/motor/` | El motor propio, sin librerías: `geometria.js` (contornos, triangulación por franjas, extrusión como sólido cerrado, offsets), `visor.js` (WebGL: cámara, materiales, bosquejo, vista explosionada y el armado paso a paso), `armable.js` (¿se puede armar?), `resiste.js` (¿aguanta el peso?), `fresas.js` (qué fresa, con qué números, y qué no se puede cortar), `plano.js` (el plano cotado en SVG), `lista.js` (qué comprar, cuánto demora), `cuerpos.js` (todo lo que ocupa lugar: las piezas, los extras que la CNC no corta y los herrajes de una muestra), `alcanza.js` (¿sale de lo que tienes en el taller?), `muestras.js` (lo que se ve antes de elegir: cada tipo, material, unión y estilo), `dibujo.js` (el dibujo en líneas, en SVG, de las tarjetas y de cada fresa, el mismo dibujo en números para el PDF, y el dibujo de cerca de un encaje con lo que corta marcado), `adornos.js` (la capa creativa: motivos calados o grabados, y si la fresa los puede hacer; el recorte de cada componente comprado; y el dibujo calcado, puesto en su pieza), `calco.js` (calca un dibujo desde una imagen: de sus puntos a contornos de solo rectas que una fresa puede seguir), `uso.js` (el proyecto como se usa: dónde vive y lo que lleva puesto, para mirarlo en el 3D; nada de eso es de la receta), `vistas.js` (el diseño armado, dibujado desde cuatro lados en una sola hoja, para que la IA mire lo que escribió; sin el 3D), `corte.js` (el acomodo en los paños, los recorridos, los puentes y lo que bloquea), `codigo.js` (escribe el código G para el control de la máquina, Mach3, GRBL, Mach4 o LinuxCNC, y lo vuelve a leer), `vectores.js` (el mismo acomodo en DXF y en SVG, para quien arma el código con otro programa), `lecciones.js` (a qué regla corresponde cada rechazo de un motor, y la cuenta de las que más fallan), `arregla.js` (arregla sola lo que tiene una sola respuesta, sin tocar la forma), `etapas.js` (las etapas de un diseño nuevo, a cuál vuelve cada problema y qué formas se conservan cuando la idea se corrige), `encajes.js` (pone las espigas y las cajas de un boceto, cuando la respuesta es una sola, y cuando le falta una decisión dice los casos, dibuja con lo que elija la IA o la persona y dice qué corta cada manera), `empalmes.js` (parte en dos las piezas largas de un arcade de pie o de un taca taca grande, les pone su cubrejunta y revisa cada empalme), `presupuesto.js` (la cuenta de un presupuesto: lo que se teclea, los montos y el total), `hojas.js` (el PDF del proyecto: el plano de cada pieza y el dibujo de cada paso del armado, en números) y `modelo.js` (el proyecto como sólidos para imprimir en 3D: armado o en piezas acostadas, a escala, y si cabe en la impresora). |
 | `bin/presupuesto.py` | La acción `presupuestoGuardar`: recibe la cuenta que sacó la interfaz, revisa cada dato con una lista blanca, vuelve a sumar y, solo si los montos dan el total, deja el PDF en `~/Talla/<proyecto>/`. El presupuesto anterior pasa a la papelera. |
 | `bin/hojas.py` | La acción `hojasGuardar`: recibe la receta y lo que armó la interfaz (los planos, los dibujos y los textos), vuelve a medir cada plano contra la receta y, solo si todo cuadra, deja el PDF del proyecto en `~/Talla/<proyecto>/`. No lleva precios. El anterior pasa a la papelera. |
 | `bin/hoja_pdf.py` | Un PDF escrito a mano con la biblioteca estándar: texto en Helvetica, líneas, líneas cortadas y figuras rellenas. No sabe nada del presupuesto ni del proyecto: solo cómo se escribe una hoja. |
@@ -784,6 +784,7 @@ La espera: un diseño de verdad demora minutos, no segundos. Medido con Claude (
 | Etapa 3, los encajes, cuando la IA solo decide y Talla dibuja | 5 a 57 | 90 a 3.850 |
 | Etapa 4, el armado (con Sonnet y esfuerzo «medium») | 24 a 45 (con el esfuerzo alto: 51 a 96; con Opus: 112 a 197) | 1.800 a 2.900 (alto: 4.000 a 7.300) |
 | La mirada, entre las formas y los encajes (12-dic-2026, tres diseños de prueba) | 34 a 66 (con esfuerzo «low»: 18 a 22) | 1.800 a 4.000 («low»: 570 a 750) |
+| Las formas después de corregir la idea, con 4 de 5 piezas conservadas (13-dic-2026, una lámpara de prueba) | 8 (las cinco de nuevo: 36) | sin dato |
 
 Un diseño por etapas no demora menos en total que uno entero: lo que cambia es que cada etapa se ve, se revisa y se repite
 sola. Lo caro son los encajes: cuando los pone Talla demoran menos de un segundo, y cuando le falta una decisión la IA
@@ -925,6 +926,23 @@ conservadora por material y diámetro. Las dos cosas son un cálculo, no una med
 El flujo de la interfaz: `recetasListar` llena la lista → al elegir una, `recetaLeer` la trae entera → `Geo.extruir` arma la
 malla de cada pieza → `TallaVisor` la dibuja y anima. El lienzo se crea una sola vez y se muda al DOM después de cada pintado,
 para no perder el contexto de WebGL ni acumular contextos. Si no hay WebGL, la app lo dice y la ficha igual funciona.
+
+Las versiones nuevas: la app revisa si hay una versión nueva al abrir y cada 6 horas (pieza «actualizaciones»: mira la
+última versión publicada de `talla-app/talla` en GitHub, sin cuenta). Cuando hay una, lo dice en dos lados:
+
+- **En la cabecera**, antes de «Ajustes» (`avisoVersion()` en `ui/app.js`): «Versión nueva: 0.2.0». A 860 px o menos va
+  sin el número, y durante una actualización dice «Actualizando…». No sale en la bienvenida ni mientras la IA trabaja.
+  Es un puntero: un clic abre Ajustes en «Actualizaciones», con el foco en el botón (`E.ajustesVer`).
+- **En Ajustes**, en «Actualizaciones» (la fila de la pieza «componentes»): las notas de la versión y «Actualizar ahora».
+
+Actualizar lo decide la persona. La app baja el archivo de la versión, comprueba su huella SHA-256, se reemplaza y se
+abre de nuevo; los datos viven en otra carpeta y no se tocan. Una app abierta desde `escritorio/target/` no se actualiza.
+
+Lo medido el 13-dic-2026, en un Mac: una copia de la app con la versión 0.0.9 vio la 0.1.0, la bajó, se reemplazó y se
+abrió de nuevo en unos 20 s. El aviso de la cabecera se revisó en un navegador (`pruebas/interfaz.mjs`: cuándo sale, qué
+dice, a dónde lleva, los dos idiomas y 390 px). Lo que no está medido: el aviso de la cabecera en la app de escritorio,
+y actualizar en Windows y en Linux. La consulta a GitHub va sin cuenta, y GitHub deja 60 por hora por red: por el código,
+sobre ese tope la app dice «No pude revisar: sin conexión»; eso no se vio en pantalla.
 
 ### Los controles
 
@@ -1219,8 +1237,24 @@ los datos de una revisión («AL MIRAR EL DIBUJO DE ESTE DISEÑO SE VIO ESTO»),
 
 1. **Todo es de la forma de unas piezas.** Se repiten las formas, con lo que la IA había dibujado a la vista, y la IA
    manda solo esas piezas. Las demás quedan como estaban.
-2. **Algo es de la idea.** Se vuelve a la idea, con la idea de antes a la vista. Después las formas se hacen de nuevo,
-   con lo que se vio de la forma de una pieza («Tenlo en cuenta al hacer esta etapa»).
+2. **Algo es de la idea.** Se vuelve a la idea, con la idea de antes a la vista. Después vienen las formas, y Talla
+   conserva las que ya estaban bien. Lo que se vio de la forma de una pieza va con ellas.
+
+Las formas que se conservan (`Et.conservar` en `ui/motor/etapas.js`, desde el 12-dic-2026): al volver a la idea, una
+pieza conserva la forma que ya tenía si en la idea corregida sigue siendo la misma: su id, su rectángulo, la frase de
+su forma, su cantidad, su material y el giro de cada una de sus copias. Que se mueva no cambia su forma. Con otro
+material u otro grueso en el diseño no se conserva ninguna; el tamaño de la plancha no cuenta. Después hay tres casos:
+
+- **No falta dibujar nada** (la idea solo movió piezas, y no se vio nada en la forma de ninguna): la etapa de las
+  formas la hace Talla, sin pedirle nada a la IA.
+- **Falta algo.** Una pieza nueva, o que cambió en la idea, va como su rectángulo, con un aviso de la app («todavía es
+  su rectángulo de…»). Una pieza en la que se vio algo va con su forma de antes, para corregirla sobre ella. El pedido
+  lleva eso como la respuesta anterior de la IA (`rechazada`), y la IA manda solo las piezas que dibuja. Las demás
+  vuelven iguales, byte por byte (`sobre` en `bin/receta.py`).
+- **Lo conservado no pasa una revisión** (una pieza movida quedó sin su apoyo): la etapa va entera a la IA, como
+  antes, y nadie dice que se conservó algo.
+
+La espera y la propuesta dicen cuántas formas conservó Talla.
 
 De las dos versiones queda la corregida, si no llega con más cosas pendientes que la de antes. Si llega peor o no llega,
 queda el diseño de antes con las etapas que ya tenía hechas, y el diseño sigue. Una mirada nunca detiene un diseño.
@@ -1272,17 +1306,31 @@ más cuando hubo que corregir. Lo que se vio al medir:
 - Con «low» el veredicto fue el mismo en los tres, en un tercio del tiempo. En la lámpara no vio el pie que tapa el hoyo,
   y propuso otro cambio del diseño entero. La mirada sigue con el esfuerzo de siempre: tres diseños, una vez cada uno, no
   alcanzan para bajarlo.
-- Al volver a la idea, las formas se hacen de nuevo sin las de antes a la vista. En la lámpara, el aro perdió sus
-  esquinas redondeadas y los paneles cambiaron las suyas.
+- Al volver a la idea, las formas se hacían de nuevo sin las de antes a la vista. En la lámpara, el aro perdió sus
+  esquinas redondeadas y los paneles cambiaron las suyas. De ahí salió conservar las formas, que se midió después.
 - El primer banco de prueba, con un solo faldón al centro, no llegó a la mirada: con el arco arriba el faldón queda sin
   apoyo, y eso lo frena `Et.apoyosPerdidos`. Su frase nombra el faldón, no la pata.
 
+Las formas conservadas, medidas el 13-dic-2026 con el mismo Claude y la misma lámpara de prueba: 2 pedidos, una vez
+cada caso. La mirada es la guardada de la medición anterior, y en el primer caso también la idea corregida:
+
+| Caso | Antes (las formas enteras de nuevo) | Con las formas conservadas |
+|---|---|---|
+| La mirada pide subir la pantalla y abrir una ranura en el pie. La idea corregida mueve las cuatro tablas y cambia la frase del pie | 36 s; las cinco piezas dibujadas de nuevo | 8 s. Talla conservó 4 y la IA mandó solo el pie, con su ranura. La base, el aro y los dos paneles, con la misma forma punto por punto |
+| La mirada pide solo subir la pantalla | sin medir | La idea: 16 s, y movió solo las cuatro tablas. Las formas: 0 pedidos, las hizo Talla, y las cinco piezas quedaron con la misma forma |
+
+Ninguno llegó con algo pendiente. El ensayo de esta medición encontró una falla de la regla: el diseño de prueba,
+hecho a mano, decía una plancha de 1220 × 2440, y la idea corregida de Claude, una de 600 × 900. Comparando el
+material entero no se conservaba ninguna pieza. Ahora se compara de qué es y su grueso (`pruebas/etapas.mjs`).
+
 Lo que no está medido: un diseño hecho entero por una IA de verdad, con su mirada (los tres eran de prueba, con un
 error puesto a propósito); cuántas veces la mirada pide un cambio que no hacía falta; un error más fino que una pieza
-al revés o fuera de lugar; y la mirada con fotos de referencia. Se midió con hasta seis pedidos a la vez y con una
-carpeta de datos de prueba, sin lo aprendido. Codex de verdad tampoco está medido. La app de escritorio no se ha
-abierto con esto. Las pruebas usan la IA falsa. Cada diseño nuevo suma un pedido (la mirada), y uno o dos más cuando
-hay algo que corregir.
+al revés o fuera de lugar; y la mirada con fotos de referencia. De las formas conservadas: un diseño hecho entero por
+una IA de verdad; cuántas veces la idea corregida cambia la frase de una pieza sin que haga falta (esa pieza se dibuja
+de nuevo); y el caso en que lo conservado no pasa una revisión, que solo lo recorre la prueba del navegador. Se midió
+con hasta seis pedidos a la vez y con una carpeta de datos de prueba, sin lo aprendido. Codex de verdad tampoco está
+medido. La app de escritorio no se ha abierto con esto. Las pruebas usan la IA falsa. Cada diseño nuevo suma un pedido
+(la mirada), y uno o dos más cuando hay algo que corregir.
 
 Lo que la mirada no hace: mirar un diseño ya hecho desde «Conversa con tu IA», mirar otra vez después de los encajes y
 mirar una corrección entera. La hoja no muestra lo grabado.
@@ -1461,8 +1509,9 @@ cable; una repisa colgada con libros; un banco con alguien sentado) y en la fich
 Ningún diseño de una IA de verdad se ha mirado así todavía.
 Y **la mirada**: en un diseño nuevo, tu IA mira el dibujo de lo que diseñó (cuatro vistas, hechas por Talla) y corrige lo
 que ve mal antes de seguir. La propuesta dice qué vio, qué corrigió y por qué. Medido con Claude en tres diseños de
-prueba: demoró 34 a 66 s, vio los dos errores y no tocó el que estaba bien. Ningún diseño hecho entero por una IA de
-verdad ha pasado todavía por la mirada.
+prueba: demoró 34 a 66 s, vio los dos errores y no tocó el que estaba bien. Si para corregir hay que mover piezas,
+Talla conserva la forma de las que siguen igual y tu IA dibuja solo lo que cambió (medido en una lámpara de prueba:
+8 s en vez de 36). Ningún diseño hecho entero por una IA de verdad ha pasado todavía por la mirada.
 Y **las piezas largas** del arcade de pie y del taca taca grande: Talla parte cada una en dos y le pone una cubrejunta
 pegada y atornillada. Ese empalme está sin probar: nadie ha cortado uno.
 Y **la familia Repuestos**: una pieza plana o en capas, con para qué es y cómo calza, y la regla de que Talla no diseña
@@ -1621,6 +1670,11 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
   sola mirada por diseño. La hoja no lleva el dibujo que calcó la persona ni palabras de ningún idioma. Los topes de la
   mirada están en tres lados (`bin/receta_charla.py` y `bin/receta.py`, `VISTAZO` en `ui/app.js`, y `app.json`), con su
   espejo en `MirarElDibujo` (`pruebas/test_conversar.py`). Si cambia el pedido de la mirada, se mide con una IA de verdad.
+- **Conservar una forma es código, y no deja el diseño peor.** Qué forma se conserva lo decide `Et.conservar`
+  (`ui/motor/etapas.js`) con lo que dicen las dos ideas, no la IA. Una pieza conserva su forma solo si en la idea sigue
+  siendo la misma; ante la duda, se dibuja de nuevo. Lo conservado pasa las revisiones de siempre, y si deja algo
+  pendiente la etapa va entera a la IA. Una condición nueva entra con su caso en `pruebas/etapas.mjs`. El camino
+  entero está en `pruebas/interfaz/mirada.mjs` y en `MirarElDibujo` (`pruebas/test_conversar.py`).
 - **Lo que se dibuja en uso no es de la receta.** Lo arma `ui/motor/uso.js` al dibujar: no se guarda, y no va a un
   motor, a la lista de compra ni a la IA. Lo que se topa con una pieza no se dibuja (`U.choca`), y lo que no se sabe no
   se inventa: se dice en la ficha. Una medida de algo comprado que se dibuja sale de su hoja de datos, o la guía dice
@@ -1715,6 +1769,10 @@ Talla usa piezas de Pieza, la base de la familia de apps: código probado que se
   rotos a propósito.
 - **Una acción nativa recibe un id, nunca una ruta.** La ruta la arma Rust (`taller.rs`), con la misma lista blanca del id
   que usa Python.
+- **Un diálogo que sigue abierto conserva su scroll.** `pintar()` crea cada diálogo de nuevo, y uno nuevo parte arriba:
+  la respuesta de un botón quedaba fuera de la vista. Un diálogo que se vuelve a pintar mientras está abierto va en
+  `CON_SCROLL` (`ui/app.js`; hoy Ajustes y publicar), con su revisión en `pruebas/interfaz.mjs`. La pieza «componentes»
+  devuelve el foco, no el scroll: el arreglo de fondo va en Pieza.
 
 ## Lo que rodea a un cambio
 Un cambio está listo cuando la app **y lo que la cuenta** dicen lo mismo. Antes de empezar, anota qué tipo de cambio es; al terminar,

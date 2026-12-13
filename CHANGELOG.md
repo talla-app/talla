@@ -8,6 +8,20 @@ Lo que cambia para quien usa Talla, en palabras simples. Las descargas de cada v
 <!-- Una línea por cambio que se nota, en lenguaje de persona («Ahora puedes…»), en español · *e inglés*. Al publicar una
 versión (subir «version» en app.json), estas líneas pasan a «## X.Y.Z». -->
 
+- **Talla te avisa arriba cuando hay una versión nueva.** Antes el aviso salía solo al final de Ajustes, y si no abrías
+  Ajustes no te enterabas. Ahora, cuando hay una versión nueva, lo dice en la parte de arriba de la pantalla, al lado de
+  «Ajustes». Al tocarlo se abre Ajustes justo en «Actualizaciones», con las novedades y el botón «Actualizar ahora». No
+  aparece en la bienvenida ni mientras tu IA trabaja.
+  *Talla now tells you at the top when there is a new version. Before, the notice was only at the end of Settings, so you
+  missed it unless you opened Settings. Now, when there is a new version, it says so at the top of the screen, next to
+  "Settings". Tap it and Settings opens right at "Updates", with what is new and the "Update now" button. It does not
+  show during the welcome or while your AI is working.*
+- **Ajustes ya no salta al principio.** Al apretar un botón de Ajustes (el tema, «Buscar actualizaciones», «Actualizar
+  ahora»), la ventana volvía arriba y la respuesta quedaba fuera de la vista. Ahora se queda donde estabas. Lo mismo al
+  armar el paquete para publicar un proyecto.
+  *Settings no longer jumps back to the top. When you pressed a button in Settings (the theme, "Check for updates",
+  "Update now"), the window went back to the top and the answer ended up out of view. Now it stays where you were. The
+  same when you build the package to publish a project.*
 - **Ahora puedes diseñar muebles para la tele y la música.** Hay una familia nueva, «Tele y música», con cuatro tipos:
   un mueble de TV, un mueble para el tocadiscos y los vinilos, un rack de equipos y un pedestal de parlante. Talla le
   dice a tu IA lo que mide lo que va encima: el ancho de una tele de 55, 65 y 75 pulgadas, la carátula de un vinilo
@@ -39,6 +53,18 @@ versión (subir «version» en app.json), estas líneas pasan a «## X.Y.Z». --
   your design goes on as it was. Claude and ChatGPT (Codex) can look; Gemini can't. We measured it with Claude on three
   test designs: the look took 35 to 65 seconds, saw the two mistakes we put in on purpose and left the good design alone.
   It is not tested yet with a design made entirely by your AI.*
+- **Cuando tu IA corrige lo que vio, las piezas que estaban bien no cambian.** Si al mirar el dibujo tu IA tiene que
+  mover una pieza, Talla conserva la forma de las que siguen igual y le pide que dibuje solo lo que cambió. Antes se
+  dibujaban todas de nuevo, y una pieza que estaba bien podía volver distinta. Si solo hay que mover piezas, Talla no
+  le pide nada más a tu IA. Lo medimos con Claude en una lámpara de prueba: corregir las formas demoró 8 segundos en
+  vez de 36, y cuatro de las cinco piezas quedaron idénticas. Todavía no está probado con un diseño hecho entero por
+  tu IA.
+  *When your AI corrects what it saw, the parts that were right do not change. If your AI has to move a part after
+  looking at the drawing, Talla keeps the shape of the parts that stay the same and asks it to draw only what changed.
+  Before, all of them were drawn again, and a part that was right could come back different. If parts only have to
+  move, Talla asks your AI for nothing more. We measured it with Claude on a test lamp: correcting the shapes took 8
+  seconds instead of 36, and four of the five parts stayed identical. It is not tested yet with a design made entirely
+  by your AI.*
 - **Ahora puedes mirar tu proyecto en uso.** En la ficha hay una sección nueva, «Cómo se usa», y en el 3D el botón
   «En uso»: Talla dibuja el proyecto terminado y en su lugar. Una lámpara, con su ampolleta encendida, su soquete y su
   cable hasta el enchufe. Una repisa, colgada en su pared y con libros. Un banco, con alguien sentado, para ver el

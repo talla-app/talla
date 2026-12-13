@@ -1,9 +1,9 @@
 // Talla, la interfaz: lo que se ve: la lista de proyectos, la pantalla principal y pintar().
 // Lo de los otros módulos se importa de indice.js, que dice en qué orden cargan (ver ahí).
-import { ajustes, baja, barraPropuesta, bv, columna, creaAlVisor, creaFuera, cuenta, E, elegidoDe, ES_VISTA, esc,
-  ESTILO, galeria, i18n, lienzo, marcarEspera, MATERIAL, mesa, mesaMostrar, mirando, NOMBRE, panelEtapas, pedidor,
-  planDe, ponTentativaEnVisor, publicarDialogo, raiz, sim, simAlDia, simCrear, simVel, suyo, T, TIPO, ui, usoDe,
-  VELOCIDADES, visor } from "./indice.js";
+import { ajustes, baja, barraPropuesta, bv, columna, CON_SCROLL, creaAlVisor, creaFuera, cuenta, dialogoDe, E,
+  elegidoDe, ES_VISTA, esc, ESTILO, galeria, i18n, lienzo, marcarEspera, MATERIAL, mesa, mesaMostrar, mirando,
+  NOMBRE, panelEtapas, pedidor, planDe, ponTentativaEnVisor, publicarDialogo, raiz, sim, simAlDia, simCrear, simVel,
+  suyo, T, TIPO, Tp, ui, usoDe, VELOCIDADES, visor } from "./indice.js";
 
 function tarjeta(r) {
   const elegida = r.id === E.elegida && !E.propuesta;
@@ -34,13 +34,28 @@ function proyectos() {
       rs.map(tarjeta).join("")}`).join("");
 }
 
+/**
+ * Hay una versión nueva: se dice en la cabecera. Antes salía solo al final de Ajustes, y quien no abría Ajustes no se
+ * enteraba. Es un puntero y nada más: abre Ajustes en «Actualizaciones», donde están las notas y el botón. No sale en la
+ * bienvenida ni mientras la IA trabaja (ahí la app no se puede actualizar). En una pantalla angosta va sin el número.
+ */
+function avisoVersion() {
+  const a = ui.act.disponible, v = ui.act.estado;
+  if (!a || bv.activa || E.pensando) return "";
+  const anda = !!v && typeof v === "object" && v.paso !== "error";
+  const n = typeof a.version === "string" ? a.version.trim() : "";
+  const corto = anda ? T("Actualizando…") : T("Versión nueva");
+  const largo = anda || !n ? corto : Tp("Versión nueva: {v}", { v: n });
+  return `<button type="button" class="version-nueva" id="ver-version"><i aria-hidden="true"></i><span class="largo" data-sin-traducir>${
+    esc(largo)}</span><span class="corto" data-sin-traducir>${esc(corto)}</span></button>`;
+}
 function principal() {
   const r = mirando();
   const cabeza = `<header class="barra"><h1 data-sin-traducir>${esc(NOMBRE)}</h1>
       <p class="lema">Diseña y corta en tu CNC</p>
       ${E.pensando ? `<p class="ocupada" aria-hidden="true"><i></i><span>${E.cambia ? (E.corrige ? "Tu IA está corrigiendo los cambios" : "Tu IA está haciendo los cambios") : E.corrige ? "Tu IA está corrigiendo" : ES_VISTA ? "Trayendo un ejemplo" : "Tu IA está diseñando"}</span>
         <span class="lleva-barra" id="lleva-barra" data-sin-traducir></span></p>` : ""}
-      <button type="button" class="pz-boton" id="abrir-ajustes">Ajustes</button></header>`;
+      ${avisoVersion()}<button type="button" class="pz-boton" id="abrir-ajustes">Ajustes</button></header>`;
   if (E.nuevo) return cabeza + mesa();
   if (E.galeria) return cabeza + galeria();
   const apagado = r ? "" : " disabled";
@@ -98,6 +113,9 @@ export function pintar() {
   }
   const pub = E.publicar ? publicarDialogo() : null;
   if (!pub) E.publicar = null;        // el proyecto que se iba a publicar ya no es el que se mira
+  // Cada pintada crea el diálogo de nuevo, y uno nuevo parte arriba. Ajustes es largo: saltaba arriba con cada botón, y la
+  // respuesta de «Buscar actualizaciones» o el avance de «Actualizar ahora» quedaban fuera de la vista. Se anota dónde iba.
+  const scrollDe = CON_SCROLL.map((id) => [id, (dialogoDe(id) || {}).scrollTop || 0]);
   raiz.innerHTML = principal()
     + (bv.activa ? ui.envolver(bv.html(), { id: "t-bv", sinEsc: true }) : "")
     + (pub ? ui.dialogo({ id: "t-publicar", titulo: "Publica tu proyecto", cuerpo: pub.cuerpo, pie: pub.pie }) : "")
@@ -112,6 +130,15 @@ export function pintar() {
   if (!enCorte && sim) sim.pausar();
   i18n.traducirDOM(raiz);
   ui.despuesDePintar();
+  for (const [id, y] of scrollDe) { const d = y ? dialogoDe(id) : null; if (d) d.scrollTop = y; }
+  // Desde el aviso de versión nueva, Ajustes se abre en «Actualizaciones», con el foco en su botón.
+  if (E.ajustesVer) {
+    E.ajustesVer = false;
+    const fila = (dialogoDe("t-ajustes") || raiz).querySelector(".pz-act");
+    const boton = fila && fila.querySelector("button:not([disabled])");
+    if (boton) boton.focus({ preventScroll: true });
+    if (fila) fila.scrollIntoView({ block: "center" });
+  }
   // La lluvia de cotas mientras la IA diseña: el lienzo es nuevo en cada pintado, así que se vuelve a prender.
   if (pararLluvia) { pararLluvia(); pararLluvia = null; }
   const lluvia = document.getElementById("lluvia");

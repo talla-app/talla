@@ -16,6 +16,7 @@ document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("button, .hueco[data-ir]");
   if (!b) return;
   if (b.id === "abrir-ajustes") { E.ajustes = true; pintar(); }
+  else if (b.id === "ver-version") { E.ajustes = true; E.ajustesVer = true; pintar(); }
   else if (b.dataset.idioma) {
     E.config.idioma_ui = b.dataset.idioma;
     host.enviar("config", { idioma_ui: b.dataset.idioma });

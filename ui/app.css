@@ -308,6 +308,15 @@ ul.compra.fresas .fresa-dib { width: 84px; height: 147px; }
 .ocupada i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--acento); animation: late .9s ease-in-out infinite alternate; }
 .ocupada .lleva-barra { color: var(--texto); font-variant-numeric: tabular-nums; }
 .barra .ocupada + .pz-boton { margin-inline-start: 0; }
+/* Hay una versión nueva: un puntero a Ajustes → Actualizaciones, con la forma del aviso de arriba. Sale solo cuando hay algo
+   que decir. El acento marca el estado y nada más: el texto va en el color de siempre. */
+.version-nueva { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 0 auto; padding: 0 12px;
+                 border: 1px solid var(--acento); border-radius: 999px; background: none; color: var(--texto);
+                 font: var(--rotulo); letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.version-nueva:hover { background: color-mix(in srgb, var(--acento) 12%, transparent); }
+.version-nueva i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--acento); }
+.version-nueva .corto { display: none; }
+.barra .version-nueva + .pz-boton { margin-inline-start: 0; }
 /* El botón que ya se apretó no se apaga: late, y dice «Diseñando…». Apagado se lee como «no hizo nada». */
 .pz-boton.anda[disabled] { opacity: 1; cursor: progress; }
 .pz-boton.anda::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 9px; border-radius: 50%; background: currentColor;
@@ -674,6 +683,9 @@ li.resiste.malo strong { color: var(--rojo); }
   .tengo-fila { grid-template-columns: 48px minmax(0, 1fr) auto; }
   .mesa-pie .pz-boton { flex: 1; }
   .ocupada span:first-of-type { display: none; }      /* en un celular queda el punto y el reloj */
+  .version-nueva { min-height: 40px; }                /* y el aviso de versión nueva, sin el número */
+  .version-nueva .largo { display: none; }
+  .version-nueva .corto { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   .barra h1::before { animation: none; }

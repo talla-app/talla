@@ -51,8 +51,16 @@ const aviso = (p, patron) => p.waitForFunction((t) => new RegExp(t).test((docume
       "se dice cómo va la foto: achicada y sin los datos de la cámara");
     assert.equal(await page.locator(".publicar .aviso-malo").count(), 0, "y el aviso de la foto anterior se va");
     await capturar(page, "21-publicar-es");
-    await page.click("#publicar-armar");
+    // El diálogo se queda donde iba: el botón de armar está abajo y su respuesta sale debajo. Antes, al pintar de nuevo, el
+    // diálogo volvía al principio y la respuesta quedaba fuera de la vista.
+    const bajado = () => page.evaluate(() => Math.round(document.querySelector('.pz-dialogo[aria-labelledby="t-publicar"]').scrollTop));
+    await page.evaluate(() => { const d = document.querySelector('.pz-dialogo[aria-labelledby="t-publicar"]'); d.scrollTop = d.scrollHeight; });
+    const ibaEn = await bajado();
+    assert.ok(ibaEn > 0, "con la foto puesta, el diálogo de publicar no cabe entero (si no, esto no mide nada)");
+    assert.ok(await page.locator("#publicar-armar").isEnabled(), "con una foto buena, se puede armar");
+    await page.evaluate(() => document.querySelector("#publicar-armar").click());   // el clic de Playwright acomoda el scroll por su cuenta
     await page.waitForSelector(".publicar .aviso-vista");
+    assert.equal(await bajado(), ibaEn, "al armar el paquete, el diálogo de publicar se queda donde iba");
     assert.match(await page.textContent(".publicar .aviso-vista"), /En la vista previa no se arma el paquete ni se publica nada/, "la vista previa dice que no armó nada");
     // Lo que salió hacia la app: el id y las dos fotos, ya achicadas y vueltas a dibujar. Nada más.
     const mandado = await paquete(page);

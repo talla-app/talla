@@ -110,7 +110,8 @@
    * que respondió la IA en la idea, después y antes ({piezas: [{id, cantidad, ancho, alto, forma, material}]}).
    * Una pieza conserva su forma solo si en la idea sigue siendo la misma: su id, su rectángulo, la frase de su forma, su
    * cantidad, su material y el giro de cada una de sus copias. Que se mueva no cambia su forma; que gire, sí puede (qué
-   * canto queda abajo). Con otro material u otro grueso en el diseño, no se conserva ninguna.
+   * canto queda abajo). Con otro material u otro grueso en el diseño, no se conserva ninguna. El tamaño de la plancha no
+   * cuenta: no cambia ninguna forma, y la IA lo puede escribir distinto en dos respuestas (medido el 13-dic-2026).
    * `tocadas`: las piezas que hay que corregir por lo que se vio en el dibujo. Si siguen siendo la misma, van con su
    * forma de antes, para corregirla sobre ella, y no cuentan como conservadas.
    *
@@ -127,7 +128,12 @@
     const deAntes = porId(lista(antes)), iA = porId(lista(ideaAntes)), iN = porId(lista(ideaNueva));
     const toca = new Set(Array.isArray(tocadas) ? tocadas : []);
     const rects = Et.rectangulos(nueva);
-    const mismoMaterial = !!nueva && !!antes && igual(nueva.material, antes.material) && igual(nueva.materiales, antes.materiales);
+    // De qué es y de qué grueso: de ahí salen las operaciones de cada pieza. Se compara eso, sin el tamaño de la plancha
+    // y sin depender del orden en que vengan escritos los campos.
+    const deQue = (m) => (m && typeof m === "object" ? [m.tipo === undefined ? null : m.tipo, m.grueso === undefined ? null : m.grueso] : null);
+    const todos = (ms) => (ms && typeof ms === "object" ? Object.keys(ms).sort().map((k) => [k, deQue(ms[k])]) : null);
+    const mismoMaterial = !!nueva && !!antes && igual(deQue(nueva.material), deQue(antes.material))
+      && igual(todos(nueva.materiales), todos(antes.materiales));
     const out = { receta: nueva, conservadas: [], porCorregir: [], faltan: [] };
     if (!nueva || !Array.isArray(nueva.piezas)) return out;
     const piezas = nueva.piezas.map((p) => {

@@ -196,6 +196,26 @@ function banco(g = 15, union = "caja-y-espiga") {
     ok(!c.conservadas.length && c.faltan.length === 3 && c.receta.piezas.every((p) => esRect(c.receta, p.id)), `con ${que}, todas se dibujan de nuevo`);
   }
 
+  // e2) El tamaño de la plancha no es el material: no cambia ninguna forma ni ninguna operación. Medido con una IA de
+  // verdad: la idea corregida trajo otra plancha (600 × 900 en vez de 1220 × 2440) y, comparando el material entero, no se
+  // conservaba ninguna pieza. Tampoco importa el orden en que vengan escritos los campos.
+  {
+    const r = copia(boceto);
+    r.material = { plancha: [600, 900], grueso: r.material.grueso, tipo: r.material.tipo };
+    const x = Et.conservar(r, ideaDe(r), antes, ideaAntes, []);
+    ok(x.conservadas.length === 3 && !x.faltan.length, `con otra plancha y los campos en otro orden, las tres se conservan (${JSON.stringify(x.conservadas)})`);
+    ok(JSON.stringify(x.receta.material) === JSON.stringify(r.material), "y el material que queda es el de la idea corregida, con su plancha");
+    const conMs = (m) => { const y = copia(boceto); y.materiales = m; return y; };
+    const a2 = copia(antes);
+    a2.materiales = { tapa: { tipo: "acrilico", grueso: 5, plancha: [600, 900] }, fondo: { tipo: "mdf", grueso: 3, plancha: [600, 900] } };
+    const n2 = conMs({ fondo: { plancha: [1220, 2440], grueso: 3, tipo: "mdf" }, tapa: { grueso: 5, tipo: "acrilico", plancha: [1220, 2440] } });
+    ok(Et.conservar(n2, ideaDe(n2), a2, ideaAntes, []).conservadas.length === 3, "con varios materiales, lo mismo: cuenta de qué es cada uno y su grueso");
+    const n3 = conMs({ fondo: { tipo: "mdf", grueso: 3, plancha: [600, 900] }, tapa: { tipo: "acrilico", grueso: 3, plancha: [600, 900] } });
+    ok(!Et.conservar(n3, ideaDe(n3), a2, ideaAntes, []).conservadas.length, "y si uno de ellos cambia de grueso, no se conserva ninguna");
+    const n4 = conMs({ fondo: { tipo: "mdf", grueso: 3, plancha: [600, 900] } });
+    ok(!Et.conservar(n4, ideaDe(n4), a2, ideaAntes, []).conservadas.length, "ni si falta uno de los materiales");
+  }
+
   // f) Una idea que no se lee, o sin frase de forma: no hay con qué comparar, y no se conserva nada. Nunca se cae.
   for (const [que, args] of [["sin la idea de antes", [movida, ideaDe(movida), antes, null, []]], ["sin la idea nueva", [movida, null, antes, ideaAntes, []]],
     ["sin el diseño de antes", [movida, ideaDe(movida), null, ideaAntes, []]], ["con ideas vacías", [movida, { piezas: [] }, antes, { piezas: [] }, []]],
