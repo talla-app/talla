@@ -3,6 +3,8 @@
     python3 -m unittest discover -s pruebas -p 'test_app.py'
 Cada prueba corre con una carpeta temporal: nunca toca datos reales. Lo común está en pruebas/apoyo.py.
 """
+import glob
+import importlib.util
 import json
 import random
 import re
@@ -17,7 +19,6 @@ import codigo_revisa  # noqa: E402  (apoyo deja bin/ en sys.path)
 import foto_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
 import modelo_revisa  # noqa: E402  (apoyo deja bin/ en sys.path)
 import paquete  # noqa: E402  (apoyo deja bin/ en sys.path)
-import proyecto_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
 import receta  # noqa: E402  (apoyo deja bin/ en sys.path)
 import receta_etapas  # noqa: E402  (apoyo deja bin/ en sys.path)
 import receta_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
@@ -71,18 +72,13 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         cls.js = _constantes()
 
     def test_los_topes_de_la_conversacion(self):
-        """Lo que la interfaz recorta antes de mandar (CHARLA en ui/app/conversar.js), lo que acepta el host (app.json) y lo que lee
-        bin/receta_charla.py dicen lo mismo. Si no, el host bota la pregunta entera, o Python bota lo conversado sin decirlo."""
+        """Lo que acepta el host (app.json) y lo que lee bin/receta_charla.py dicen lo mismo. Si no, el host bota la pregunta
+        entera, o Python bota lo conversado sin decirlo. Lo que la interfaz recorta antes de mandar (CHARLA) sale de esos dos
+        lados: lo escribe herramientas/limites.py en ui/app/limites.js."""
         import receta_charla  # noqa: PLC0415
-        m = re.search(r"const CHARLA = \{([^}]*)\};", la_interfaz())
-        self.assertIsNotNone(m, "la interfaz tiene CHARLA")
-        js = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", m.group(1))}
         with open(os.path.join(RAIZ, "app.json"), encoding="utf-8") as f:
             acciones = json.load(f)["acciones"]
         habla, cambia = acciones["recetaConversar"]["datos"], acciones["recetaCambiar"]["datos"]
-        self.assertEqual(js, {"texto": receta_charla.MAX_TEXTO, "turnos": receta_charla.MAX_TURNOS,
-                              "largo": receta_charla.MAX_CHARLA, "receta": habla["receta"]["max"],
-                              "piezas": receta_charla.MAX_ELEGIDAS, "tengo": habla["tengo"]["max"]})
         self.assertEqual(habla["texto"]["max"], receta_charla.MAX_TEXTO)
         self.assertEqual(habla["charla"]["max"], receta_charla.MAX_CHARLA)
         self.assertEqual(cambia["charla"]["max"], receta_charla.MAX_CHARLA)
@@ -797,8 +793,9 @@ class LoMismoEnLosDosLados(unittest.TestCase):
 
     def test_publicar_y_la_galeria_dicen_lo_mismo_en_todos_lados(self):
         """Los topes de la foto, los patrones del id y de la cuenta, cuántas fotos se piden de una vez y cómo se llama el
-        paquete están en la interfaz (ui/app/fotos.js y ui/app/comunidad.js), en Python (bin/), en Rust (escritorio/src/) y en app.json. Con uno distinto,
-        la interfaz arma una foto que Python rechaza, o el botón «Muéstrame el archivo» no encuentra el paquete."""
+        paquete están en Python (bin/), en Rust (escritorio/src/) y en app.json. Con uno distinto, Python rechaza una foto
+        que el host dejó pasar, o el botón «Muéstrame el archivo» no encuentra el paquete. La interfaz toma los suyos de
+        Python y de app.json (ui/app/limites.js, que escribe herramientas/limites.py)."""
         import codigo
         import comunidad
         import receta
@@ -810,32 +807,17 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         with open(os.path.join(RAIZ, "escritorio", "src", "taller.rs"), encoding="utf-8") as f:
             taller = f.read()
 
-        def tope(nombre):
-            lado, peso = re.search(r"const %s = \{ lado: (\d+), peso: (\d+) \* 1024 \};" % nombre, js).groups()
-            return {"lado": int(lado), "peso": int(peso) * 1024}
-
-        def numero(nombre):
-            return int(re.search(r"const %s = (\d+);" % nombre, js).group(1))
-
-        def patron(nombre):
-            return re.search(r"const %s = /\^(.+)\$/;" % nombre, js).group(1)
-
         def de_rust(nombre, texto=rs):
             return re.search(r"pub const " + nombre + r": (?:&str|usize) = \"?([^\";]+)\"?;", texto).group(1)
 
-        # La foto: la interfaz la achica hasta los mismos topes con que Python la revisa.
-        self.assertEqual((tope("FOTO_GRANDE"), tope("FOTO_CHICA")), (foto_formato.FOTO, foto_formato.MINIATURA))
-        self.assertEqual(numero("FOTO_LADO_MIN"), foto_formato.LADO_MINIMO)
-        self.assertEqual(patron("ID_OBRA"), foto_formato.ID)
-        self.assertEqual(patron("AUTOR"), proyecto_formato.AUTOR)
-        # Cuántas fotos de una vez: la interfaz pide, Rust recorta y Python entrega con el mismo tope.
-        self.assertEqual((numero("FOTOS_POR_VEZ"), int(de_rust("MAX_FOTOS"))), (comunidad.MAX_IDS, comunidad.MAX_IDS))
+        # Cuántas fotos de una vez: Rust recorta y Python entrega con el mismo tope (la interfaz pide con el de Python).
+        self.assertEqual(int(de_rust("MAX_FOTOS")), comunidad.MAX_IDS)
         # Lo que la interfaz manda al publicar cabe en lo que el puente deja pasar, y Python no acepta más que eso.
         datos = app["acciones"]["proyectoPublicar"]["datos"]
         self.assertEqual(datos["id"]["patron"], receta.ID.pattern)
         self.assertEqual(datos["id"]["patron"], codigo.ID.pattern)
         for campo, limite in (("foto", foto_formato.FOTO), ("miniatura", foto_formato.MINIATURA)):
-            self.assertEqual(datos[campo]["patron"], patron("BASE64"))
+            self.assertEqual(datos[campo]["patron"], datos["foto"]["patron"], "la interfaz revisa las dos con el patrón de la foto (BASE64)")
             en_base64 = 4 * ((limite["peso"] + 2) // 3)
             self.assertGreaterEqual(datos[campo]["max"], en_base64, "lo más que arma la interfaz pasa el puente")
             self.assertLessEqual(datos[campo]["max"], 3 * en_base64, "y el puente no deja pasar mucho más que eso")
@@ -929,8 +911,8 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         js = la_interfaz()
         with open(os.path.join(RAIZ, "ui", "idiomas", "en.json"), encoding="utf-8") as f:
             en = json.load(f)["textos"]
-        # 1. La pantalla: la misma frase del pedido, antes de elegir el tipo, y con su traducción.
-        self.assertIn(f'const REGLA_REPUESTO = {json.dumps(receta_formato.REGLA_REPUESTO, ensure_ascii=False)};', js)
+        # 1. La pantalla: la misma frase del pedido (REGLA_REPUESTO sale de Python: ui/app/limites.js), antes de elegir el
+        # tipo, y con su traducción.
         self.assertIn('${sec === "repuestos" ? reglaRepuesto() : ""}', js, "se lee en el paso del tipo, con la familia a la vista")
         self.assertIn("T(REGLA_REPUESTO)", js.split("function reglaRepuesto()")[1].split("\n}\n")[0])
         self.assertIn(receta_formato.REGLA_REPUESTO, en)
@@ -949,16 +931,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         self.assertIn(m.group(1), en)
 
     def test_los_topes_de_un_repuesto_son_los_mismos_en_la_pantalla_en_el_formato_y_en_el_host(self):
-        js = la_interfaz()
-
-        def objeto(nombre):
-            m = re.search(r"const %s = \{([^}]*)\};" % nombre, js)
-            self.assertIsNotNone(m, f"la interfaz tiene {nombre}")
-            return {k: float(v) for k, v in re.findall(r"(\w+): ([0-9.]+)", m.group(1))}
-        self.assertEqual(objeto("PARA"), {k: float(v) for k, v in receta_formato.PARA.items()})
-        self.assertEqual(objeto("AJUSTE"), {k: float(v) for k, v in receta_formato.AJUSTES.items()})
-        m = re.search(r"const HOLGURA = \[([0-9.]+), ([0-9.]+)\];", js)
-        self.assertEqual((float(m.group(1)), float(m.group(2))), tuple(float(v) for v in receta_formato.HOLGURA))
+        # PARA, AJUSTE y HOLGURA de la pantalla salen de bin/receta_formato.py (ui/app/limites.js). Aquí: el formato y el host.
         with open(os.path.join(RAIZ, "app.json"), encoding="utf-8") as f:
             acciones = json.load(f)["acciones"]
         for accion in ("recetaPedir", "recetaPreguntas"):
@@ -973,6 +946,34 @@ class LoMismoEnLosDosLados(unittest.TestCase):
                 self.assertFalse(re.fullmatch(d["holgura"]["patron"], no), (accion, no))
         self.assertIn("repuesto", receta_formato.CATEGORIAS)
         self.assertEqual(receta_formato.SECCIONES["repuestos"], ("repuesto",))
+
+    def test_los_topes_que_la_interfaz_comparte_con_python_salen_de_python(self):
+        """ui/app/limites.js lo escribe herramientas/limites.py desde las constantes de bin/ y de app.json: la interfaz no
+        repite esos números a mano. Si el archivo no está al día, o un módulo vuelve a declarar uno de esos nombres, los dos
+        lados se separan sin que nadie lo note (antes lo cuidaba una prueba espejo por cada tope)."""
+        spec = importlib.util.spec_from_file_location("limites", os.path.join(RAIZ, "herramientas", "limites.py"))
+        limites = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(limites)
+        with open(limites.SALIDA, encoding="utf-8") as f:
+            self.assertEqual(f.read(), limites.texto(), "ui/app/limites.js no está al día: corre «python3 herramientas/limites.py»")
+        nombres = [nombre for nombre, _, _ in limites.limites()]
+        self.assertEqual(len(nombres), len(set(nombres)), "cada nombre, una vez")
+        self.assertGreaterEqual(len(nombres), 20)
+        for ruta in sorted(glob.glob(os.path.join(RAIZ, "ui", "app", "*.js"))):
+            if os.path.basename(ruta) == "limites.js":
+                continue
+            with open(ruta, encoding="utf-8") as f:
+                modulo = f.read()
+            for nombre in nombres:
+                self.assertIsNone(re.search(r"^(?:export )?(?:const|let|var|function) %s\b" % nombre, modulo, re.M),
+                                  f"{os.path.basename(ruta)} declara {nombre} a mano: viene de limites.js")
+        # Lo que se escribe en cada pregunta es solo de la interfaz, y nunca pasa del pedido entero.
+        de = {nombre: valor for nombre, valor, _ in limites.limites()}
+        self.assertLessEqual(de["PREGUNTAS"]["respuesta"], receta.MAX_PEDIDO)
+        # Un patrón de Python que JavaScript lee distinto no puede ir tal cual: solo lo que los dos entienden igual.
+        for nombre, valor in de.items():
+            if isinstance(valor, limites.Patron):
+                self.assertNotRegex(valor, r"\(\?P|\(\?[aiLmsux]|\\[AZ]", f"{nombre}: ese patrón no se lee igual en JavaScript")
 
     def test_las_familias_de_fresa_son_las_mismas_en_el_formato_y_en_el_motor(self):
         """Con una lista suelta, «laser-100» pasaba el formato y llegaba una receta nombrando una fresa que no existe."""

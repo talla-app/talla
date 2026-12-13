@@ -1,13 +1,10 @@
 // Talla, la interfaz: leer una imagen y dejarla como JPEG dentro de los topes (la foto que se publica, las de referencia, el calco).
 // Lo de los otros módulos se importa de indice.js, que dice en qué orden cargan (ver ahí).
+import { BASE64, FOTO_LADO_MIN } from "./indice.js";
 
-//: Los topes son los de bin/foto_formato.py (FOTO, MINIATURA, LADO_MINIMO): pruebas/test_app.py revisa que no se separen.
-export const FOTO_GRANDE = { lado: 1600, peso: 450 * 1024 };
-export const FOTO_CHICA = { lado: 640, peso: 120 * 1024 };
-const FOTO_LADO_MIN = 64;
+//: Los topes de una foto (FOTO_GRANDE, FOTO_CHICA, FOTO_LADO_MIN) y cómo viaja como texto (BASE64) vienen de limites.js.
 export const FOTO_ENTRA = 40 * 1024 * 1024;      // un archivo más pesado que esto ni se lee
 export const FOTO_TIPOS = ["image/jpeg", "image/png", "image/webp"];
-export const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 export const pesoB64 = (t) => Math.floor(t.length * 3 / 4) - (t.endsWith("==") ? 2 : t.endsWith("=") ? 1 : 0);
 export const enKB = (n) => Math.max(1, Math.round(n / 1024));

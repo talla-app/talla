@@ -101,7 +101,7 @@ El mapa archivo por archivo está en `guia/mapa.md`.
 | `escritorio/` | La app de escritorio (Rust + Tauri, pieza «host-tauri»). Lo propio: `src/main.rs`, `src/taller.rs` y `src/comunidad.rs`. `src/pieza/` es de la pieza. |
 | `recetas/` | Las recetas de ejemplo. No se editan a mano: las calcula `herramientas/recetas_ejemplo.py`. |
 | `pruebas/` | `correr.sh` (todo lo que revisa GitHub; con `rapido`, lo que no pide Python ni navegador) y las pruebas: una por motor (`*.mjs`), una por tema de Python (`test_*.py`, con lo común en `apoyo.py`), una por pantalla en `interfaz/` (las corre `interfaz.mjs`) y `modulos.mjs`. Ninguna llama a una IA de verdad: usan `ia_falsa.py`. |
-| `herramientas/` | `revisar_privacidad.sh` (antes de cada commit), `empaquetar.sh`, `recetas_ejemplo.py`, `conocidos.py` (lo que el catálogo tiene que saber de Talla) y `fresa_para.mjs`. |
+| `herramientas/` | `revisar_privacidad.sh` (antes de cada commit), `empaquetar.sh`, `recetas_ejemplo.py`, `conocidos.py` (lo que el catálogo tiene que saber de Talla), `limites.py` (escribe `ui/app/limites.js`: los topes que la interfaz toma de Python) y `fresa_para.mjs`. |
 | `guia/` | Esta guía, por temas (la tabla de arriba). |
 | `docs/` | La página pública (GitHub Pages). |
 | `ejemplos/` | Bancos de pruebas del visor, de los planos y de las muestras, fuera de la app. No se empaquetan. |
@@ -189,6 +189,11 @@ Las generales. Las de cada tema están al final de su guía («Reglas al cambiar
   el mismo cambio, nunca uno solo.
 - **Las recetas de `recetas/` no se editan a mano**: se calculan en `herramientas/recetas_ejemplo.py` y se regeneran con
   `python3 herramientas/recetas_ejemplo.py` (que también deja al día `ui/demo.json`). El CI lo revisa con `--revisar`.
+- **Un tope que la interfaz comparte con Python se escribe una sola vez, en Python.** `herramientas/limites.py` lo copia a
+  `ui/app/limites.js`, que no se edita a mano, y la interfaz lo importa de ahí. Un tope nuevo: decláralo en su módulo de
+  `bin/`, súmalo a `limites()` y corre `python3 herramientas/limites.py`. La batería falla si el archivo no está al día o si
+  un módulo vuelve a declarar uno de esos nombres. Lo que escribe uno y revisa otro (el código G, los DXF, el modelo 3D)
+  no va ahí: el revisor tiene su copia a propósito, con su prueba espejo.
 - **Una lista que la interfaz repite del formato tiene su prueba espejo** (`LoMismoEnLosDosLados` en `pruebas/test_app.py`):
   tipos con su ficha y su familia, uniones, materiales, estilos con sus propiedades, las formas de los extras y las lecciones.
   Las dos listas cambian juntas.

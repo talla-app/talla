@@ -70,7 +70,7 @@ Obligan igual que las de `AGENTS.md`.
   `escritorio/src/comunidad.rs` y los patrones de `app.json`) y tienen su espejo en `LoMismoEnLosDosLados`. Si cambia
   `aprendizaje_formato.py`, una regla o un tipo, se corre `python3 herramientas/conocidos.py` y el cambio va también al repo
   del catálogo, que revisa la huella de su copia.
-- **Los topes de publicar están en cuatro lados** (`ui/app/fotos.js` y `ui/app/comunidad.js`, `bin/foto_formato.py` y `bin/comunidad.py`,
-  `escritorio/src/comunidad.rs` y `taller.rs`, y `app.json`) y tienen su espejo en `LoMismoEnLosDosLados`: el lado y el peso
-  de cada foto, el patrón del id y el de la cuenta, cuántas fotos se piden de una vez, cómo termina el nombre del paquete
-  y dónde queda lo bajado.
+- **Los topes de publicar están en tres lados** (`bin/foto_formato.py` y `bin/comunidad.py`, `escritorio/src/comunidad.rs` y
+  `taller.rs`, y `app.json`) y tienen su espejo en `LoMismoEnLosDosLados`: el lado y el peso de cada foto, el patrón del id
+  y el de la cuenta, cuántas fotos se piden de una vez, cómo termina el nombre del paquete y dónde queda lo bajado. La
+  interfaz no los repite: los toma de Python y de `app.json` (`ui/app/limites.js`, que escribe `herramientas/limites.py`).

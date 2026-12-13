@@ -616,15 +616,11 @@ class MirarElDibujo(unittest.TestCase):
         sucio = [{"dice": "Subir\nel faldón", "porque": "  Queda   abajo ", "piezas": ["faldon", "faldon"]}]
         self.assertEqual(receta_charla.vistos_de(json.dumps(sucio)), [{"dice": "Subir el faldón", "porque": "Queda abajo", "piezas": ["faldon"]}])
 
-    def test_los_topes_son_los_de_la_interfaz(self):
+    def test_los_topes_son_los_del_host(self):
         import ia  # noqa: PLC0415
         import nucleo  # noqa: PLC0415
         import receta_charla  # noqa: PLC0415
-        m = re.search(r"const VISTAZO = \{([^}]*)\};", la_interfaz())
-        self.assertIsNotNone(m, "la interfaz tiene VISTAZO")
-        self.assertEqual({k: int(v) for k, v in re.findall(r"(\w+): (\d+)", m.group(1))},
-                         {"cambios": receta_charla.MAX_VISTOS, "veo": receta_charla.LARGO_VEO, "dice": receta_charla.LARGO_CAMBIO,
-                          "porque": receta_charla.LARGO_PORQUE, "fotos": receta.FOTOS_AL_MIRAR, "largo": receta_charla.MAX_VISTAZO})
+        # Los topes de la pantalla (VISTAZO) salen de bin/receta_charla.py y de bin/receta.py: ui/app/limites.js.
         self.assertLessEqual(receta_charla.MAX_VISTOS, receta_charla.MAX_CAMBIOS)
         with open(os.path.join(RAIZ, "app.json"), encoding="utf-8") as f:
             a = json.load(f)["acciones"]

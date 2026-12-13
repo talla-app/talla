@@ -1,8 +1,8 @@
 // Talla, la interfaz: conversar con tu IA sobre el diseño que se mira (bin/receta_charla.py).
 // Lo de los otros módulos se importa de indice.js, que dice en qué orden cargan (ver ahí).
-import { aLaVista, E, ES_VISTA, esc, host, marcarEspera, materialEnFrase, MATERIALES_MAX, materialesParaPedir,
-  mirando, motivosDe, otrosDeReceta, paraIA, pendientes, pintar, ponRelojIA, ponUltimaCharla, reloj, relojIA,
-  superficie, T, toast, Tp, visor } from "./indice.js";
+import { aLaVista, CHARLA, E, ES_VISTA, esc, host, marcarEspera, materialEnFrase, MATERIALES_MAX,
+  materialesParaPedir, mirando, motivosDe, otrosDeReceta, paraIA, pendientes, pintar, ponRelojIA, ponUltimaCharla,
+  reloj, relojIA, superficie, T, toast, Tp, visor } from "./indice.js";
 
 // Con un diseño a la vista, el cuadro de la izquierda es una conversación, como con un diseñador: se elige una pieza (en
 // la lista o tocándola en el 3D) o el diseño entero, y se pregunta. La IA responde con palabras, y el diseño NO cambia.
@@ -13,11 +13,7 @@ import { aLaVista, E, ES_VISTA, esc, host, marcarEspera, materialEnFrase, MATERI
 // `aprendido`. Cada vuelta es un proceso nuevo de la IA, así que cada pedido lleva la receta, la pieza y lo conversado.
 //: Lo conversado, por diseño (el id de la receta): {turnos, piezas: [{id, copia}], escrito, fallo}.
 export const charlas = new Map();
-//: Los topes de lo que se manda: los de bin/receta_charla.py y app.json (LoMismoEnLosDosLados en pruebas/test_app.py).
-const CHARLA = { texto: 2000, turnos: 12, largo: 40000, receta: 400000, piezas: 20, tengo: 4000 };
-//: Las preguntas de tu IA antes de diseñar: cuántas, su largo, sus opciones y el tope del pedido con las respuestas. Los de
-//: bin/receta_charla.py y bin/receta.py (PreguntarAntes en pruebas/test_app.py). `respuesta` es lo que se escribe en cada una.
-export const PREGUNTAS = { cuantas: 3, largo: 200, opciones: 4, opcion: 80, pedido: 2000, respuesta: 300 };
+//: Los topes de lo que se manda (CHARLA) y los de las preguntas de tu IA antes de diseñar (PREGUNTAS) vienen de limites.js.
 export let relojCharla = 0;
 
 export function charlaDe(r) {

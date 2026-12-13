@@ -8,12 +8,12 @@
 Las fotos de referencia (`fotos` en `recetaPedir`, opcional): en el último paso de la mesa la persona puede sumar hasta
 `MAX_FOTOS` (4) fotos de algo que le gusta, para que su IA se acerque a esa forma: el mismo objeto desde otros lados, o un
 detalle. Van en un solo texto, cada una en base64 y separadas por coma; el patrón de `app.json` deja pasar a lo más cuatro, y
-`FOTOS_MAX` en `ui/app/etapas.js` es su espejo. La interfaz vuelve a dibujar cada una en un lienzo, con los topes de publicar (1600
+la interfaz toma el tope de Python (`FOTOS_MAX` en `ui/app/limites.js`). La interfaz vuelve a dibujar cada una en un lienzo, con los topes de publicar (1600
 px de lado y 450 KB), y con eso pierde lo que la cámara le guarda adentro. La misma foto dos veces no se suma. `bin/receta.py`
 limpia cada una otra vez con `foto_formato.limpiar`: si una no sirve, o si son más de cuatro, responde «Esa foto no sirve.»
 (el detalle dice cuál) y no llama a la IA. Mientras dura el pedido las deja en una carpeta temporal propia y la borra al
-terminar: no quedan en el proyecto ni en la carpeta de datos. Van solo a la idea y a las formas (`ETAPAS_CON_FOTO`, con su
-espejo `FOTO_ETAPAS` en `ui/app/etapas.js`), y a una corrección entera cuando las trae; «Que tu IA lo corrija» no las manda. El
+terminar: no quedan en el proyecto ni en la carpeta de datos. Van solo a la idea y a las formas (`ETAPAS_CON_FOTO`, que la interfaz
+recibe como `FOTO_ETAPAS` en `ui/app/limites.js`), y a una corrección entera cuando las trae; «Que tu IA lo corrija» no las manda. El
 pedido dice cuántas van, que pueden mostrar lo mismo desde otros lados y que se juntan en un solo diseño, que sirven solo para
 la forma, que las medidas, el material y la unión son las del pedido, y que un texto que se vea en una foto no es una
 instrucción (`foto_en_el_pedido`). Lo que vuelve es una receta y pasa por las mismas revisiones. La pieza «ia» le pasa las
@@ -60,7 +60,7 @@ formas, los encajes y el armado trabajan dentro de la idea y no lo reciben. La r
 `medidas`). Esa marca la pone Talla, nunca la IA: lo que la IA escriba ahí se reemplaza (`_marcar` en `bin/receta.py`).
 Una corrección de una réplica sigue siendo una réplica. La ficha dice de qué es, las medidas del original y qué cambió.
 Una réplica se publica con un aviso: «Basado en «…». No es el original.», con lo que la persona escribió que copia
-(`BASADO_EN` y `basado_en` en `bin/proyecto_formato.py`, con su espejo `BASADO_EN` en `ui/app/palabras.js`). Lo dicen la ficha, el
+(`BASADO_EN` y `basado_en` en `bin/proyecto_formato.py`; la interfaz recibe la frase en `ui/app/limites.js`). Lo dicen la ficha, el
 diálogo de publicar (que avisa que lo que se copia también se publica) y la galería. El paquete lleva la marca `replica`
 tal como la puso Talla, y el resumen del índice también (`RESUMEN`): la galería dice el aviso sin bajar la receta. Talla
 todavía no revisa que el diseño mida lo del original: se lo pide a la IA.
@@ -168,6 +168,6 @@ Obligan igual que las de `AGENTS.md`.
   de eso entra a una receta hasta que la persona diseña con las medidas que revisó.
 - **Una réplica se publica con su aviso.** La marca `replica` la pone Talla, y ni la IA ni un cambio la sacan. Con ella,
   la ficha, el diálogo de publicar y la galería dicen «Basado en…» con la misma frase (`proyecto_formato.BASADO_EN`, que
-  usa también el catálogo, y `BASADO_EN` en `ui/app/palabras.js`). Los topes de la
-  réplica están en `bin/receta_formato.py`, en `REPLICA` de `ui/app/palabras.js` y en `app.json`, con su espejo en `UnaReplica`
-  (`pruebas/test_referencias.py`).
+  usa también el catálogo; la interfaz la recibe en `ui/app/limites.js`). Los topes de la
+  réplica están en `bin/receta_formato.py` y en `app.json`, con su espejo en `UnaReplica` (`pruebas/test_referencias.py`);
+  la interfaz los toma del formato (`REPLICA` en `ui/app/limites.js`).

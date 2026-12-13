@@ -155,8 +155,8 @@ Obligan igual que las de `AGENTS.md`.
   corta de correcciones, cada una con su porqué. La corrección la hace la etapa que dibuja, con sus revisiones de
   siempre. Si la mirada o su corrección no llegan, o la corrección llega peor, queda el diseño de antes y sigue. Va una
   sola mirada por diseño. La hoja no lleva el dibujo que calcó la persona ni palabras de ningún idioma. Los topes de la
-  mirada están en tres lados (`bin/receta_charla.py` y `bin/receta.py`, `VISTAZO` en `ui/app/etapas.js`, y `app.json`), con su
-  espejo en `MirarElDibujo` (`pruebas/test_conversar.py`). Si cambia el pedido de la mirada, se mide con una IA de verdad.
+  mirada están en dos lados (`bin/receta_charla.py` y `bin/receta.py`, y `app.json`), con su espejo en `MirarElDibujo`
+  (`pruebas/test_conversar.py`); la interfaz los toma de Python (`VISTAZO` en `ui/app/limites.js`). Si cambia el pedido de la mirada, se mide con una IA de verdad.
 - **Conservar una forma es código, y no deja el diseño peor.** Qué forma se conserva lo decide `Et.conservar`
   (`ui/motor/etapas.js`) con lo que dicen las dos ideas, no la IA. Una pieza conserva su forma solo si en la idea sigue
   siendo la misma; ante la duda, se dibuja de nuevo. Lo conservado pasa las revisiones de siempre, y si deja algo

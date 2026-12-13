@@ -341,15 +341,9 @@ class ConFotos(unittest.TestCase):
         self.assertEqual(acciones["proyectoPublicar"]["datos"]["foto"]["patron"], campo["patron"].split("(,")[0],
                          "una foto de referencia se escribe como la de publicar")
 
-    def test_la_interfaz_manda_lo_mismo(self):
-        js = la_interfaz()
-        m = re.search(r"const FOTO_ETAPAS = (\[[^\]]*\]);", js)
-        self.assertIsNotNone(m, "la interfaz tiene FOTO_ETAPAS")
-        self.assertEqual(json.loads(m.group(1)), list(receta.ETAPAS_CON_FOTO))
+    def test_las_etapas_que_miran_las_fotos_son_etapas(self):
+        # Qué etapas miran las fotos y cuántas van, la interfaz lo toma de bin/receta.py (ui/app/limites.js).
         self.assertTrue(set(receta.ETAPAS_CON_FOTO) <= set(receta.receta_etapas.ETAPAS))
-        m = re.search(r"const FOTOS_MAX = (\d+);", js)
-        self.assertIsNotNone(m, "la interfaz tiene FOTOS_MAX")
-        self.assertEqual(int(m.group(1)), receta.MAX_FOTOS)
 
 
 class UnaReplica(unittest.TestCase):
@@ -477,18 +471,13 @@ class UnaReplica(unittest.TestCase):
             self.assertIn("adaptaciones", receta_formato.validar({**base, "adaptaciones": malo}), malo)
 
     def test_lo_mismo_en_la_interfaz_en_app_json_y_en_el_formato(self):
-        """Lo que la interfaz manda (REPLICA en ui/app/palabras.js), lo que acepta el host (app.json) y lo que valida el formato dicen
-        lo mismo. Si no, el host bota el pedido entero, o la réplica queda sin las medidas que la persona revisó."""
+        """Lo que acepta el host (app.json) y lo que valida el formato dicen lo mismo. Si no, el host bota el pedido entero, o
+        la réplica queda sin las medidas que la persona revisó. Lo que la interfaz manda (REPLICA) y el aviso (BASADO_EN)
+        salen del formato: ui/app/limites.js."""
         js = la_interfaz()
-        m = re.search(r"const REPLICA = \{ de: (\d+), medidas: \[([^\]]*)\], rango: \[(\d+), (\d+)\] \};", js)
-        self.assertIsNotNone(m, "la interfaz tiene REPLICA")
-        self.assertEqual(int(m.group(1)), receta_formato.REPLICA_DE)
-        self.assertEqual(tuple(re.findall(r'"([a-z]+)"', m.group(2))), receta_formato.REPLICA_MEDIDAS)
-        self.assertEqual((int(m.group(3)), int(m.group(4))), receta_formato.REPLICA_RANGO)
         nombres = re.search(r"const MEDIDA_REPLICA = \{([^}]*)\}", js).group(1)
         self.assertEqual(set(re.findall(r"(\w+): \"", nombres)), set(receta_formato.REPLICA_MEDIDAS),
                          "cada medida tiene su nombre en la pantalla")
-        self.assertIn(f'const BASADO_EN = "{proyecto_formato.BASADO_EN}";', js, "el aviso dice lo mismo en la app y en el catálogo")
         with open(os.path.join(RAIZ, "ui", "idiomas", "en.json"), encoding="utf-8") as f:
             self.assertIn(proyecto_formato.BASADO_EN, json.load(f)["textos"], "y tiene su traducción")
         self.assertEqual(receta_investiga.MEDIDAS, receta_formato.REPLICA_MEDIDAS)

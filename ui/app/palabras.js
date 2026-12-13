@@ -103,29 +103,21 @@ export const USO_LLEVA = {
   colchon: "El colchón y la almohada.", cojin: "El cojín del asiento.", planta: "Una planta.", agujas: "Las agujas.",
   vidrio: "El espejo.", pantalla: "La pantalla.", botones: "Los botones.", mangos: "Los mangos y la pelota.",
 };
-//: Los repuestos (bin/receta_formato.py → REGLA_REPUESTO, PARA, AJUSTES y HOLGURA; pruebas/test_app.py revisa que no se
-//: separen). La regla se lee ANTES de elegir el tipo, y es la misma frase que va al pedido de la IA.
-export const REGLA_REPUESTO = "Nada de lo que dependa la seguridad: frenos, dirección, suspensión, cinturones, anclajes de asiento, ruedas, piezas del motor, gas, electricidad de red, sillas de niños, cascos. De un auto, solo interior y soportes de accesorios, y nada cerca del motor (el acrílico y el PVC se ablandan con el calor).";
-//: Para qué es un repuesto: cada dato con su tope de letras. Lo escribe la persona.
-export const PARA = { marca: 40, modelo: 60, anio: 12, pieza: 80 };
+//: Los repuestos. La regla (REGLA_REPUESTO), el tope de cada dato de para qué es (PARA), la holgura que sugiere cada ajuste
+//: (AJUSTE) y entre cuánto va (HOLGURA) vienen de limites.js. La regla se lee ANTES de elegir el tipo, y es la misma frase
+//: que va al pedido de la IA.
+//: Para qué es un repuesto: el nombre de cada dato en la pantalla. Lo escribe la persona.
 export const PARA_ES = { marca: "Marca", modelo: "Modelo", anio: "Año", pieza: "Qué pieza es" };
-//: Cómo calza con la pieza original, y la holgura que Talla sugiere para cada ajuste, en mm.
-export const AJUSTE = { apretado: 0, justo: 0.2, suelto: 0.5 };
+//: Cómo calza con la pieza original: el nombre de cada ajuste y lo que dice de él la pantalla.
 export const AJUSTE_ES = { apretado: "Apretado", justo: "Justo", suelto: "Suelto" };
 export const AJUSTE_DICE = { apretado: "Entra a presión y no se mueve.", justo: "Entra con la mano y no baila.",
   suelto: "Entra fácil y se puede mover." };
-export const HOLGURA = [0, 3];
 //: Lo que dice un repuesto donde se vea: en su ficha, en la galería y antes de publicarlo.
 export const NO_ORIGINAL = "Es un repuesto hecho con Talla: no es una pieza original, y se usa bajo la responsabilidad de quien lo corta.";
 //: Una réplica de algo que existe (bin/receta_investiga.py): el tope del nombre de lo que se copia, las medidas que se
-//: anotan y entre qué valores van, en mm. Los mismos REPLICA_DE, REPLICA_MEDIDAS y REPLICA_RANGO de bin/receta_formato.py
-//: (pruebas/test_app.py revisa que no se separen).
-export const REPLICA = { de: 80, medidas: ["alto", "ancho", "fondo", "largo", "diametro", "asiento", "cubierta"], rango: [10, 3000] };
+//: anotan y entre qué valores van, en mm, están en REPLICA (limites.js). Aquí, el nombre de cada medida en la pantalla.
 export const MEDIDA_REPLICA = { alto: "Alto total", ancho: "Ancho", fondo: "Fondo", largo: "Largo", diametro: "Diámetro",
   asiento: "Alto del asiento", cubierta: "Alto de la cubierta" };
-//: El aviso de una réplica: en su ficha, en la galería y antes de publicarla. La misma frase de
-//: bin/proyecto_formato.py (BASADO_EN), que usa el catálogo.
-export const BASADO_EN = "Basado en «{de}». No es el original.";
 //: Lo que no va en un texto de una réplica: lo que el formato de la receta rechaza (receta_formato.RAROS) y los
 //: caracteres de control o de dirección del texto.
 const RAROS_REPLICA = /[<>{}\\`\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g;

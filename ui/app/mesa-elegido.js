@@ -1,7 +1,7 @@
 // Talla, la interfaz: la mesa de diseño, lo elegido: el material, la fresa, lo que Talla sugiere y la frase que se va escribiendo.
 // Lo de los otros módulos se importa de indice.js, que dice en qué orden cargan (ver ahí).
-import { aprendido, baja, CON_UNION, cuenta, decimal, E, esc, ESTILO, fraseMotor, MATERIAL, mm, replicaFalta, T, Tp,
-  UN, UNION } from "./indice.js";
+import { aprendido, baja, CON_UNION, cuenta, decimal, E, esc, ESTILO, fraseMotor, MATERIAL, MATERIALES_MAX, mm,
+  replicaFalta, T, Tp, UN, UNION } from "./indice.js";
 
 // Lo que se elige acá NO es decoración: el tipo dice cuánto peso tiene que aguantar, el material decide qué fresa sirve y
 // el estilo trae sus propiedades de medida. La fresa no se elige: la elige el motor para ese material y para esta máquina.
@@ -65,10 +65,8 @@ export function tengoParaPedir(n) {
 // La fresa del proyecto la elige el motor para ese material, ese grueso y esa unión: con un material delgado y una unión
 // de encaje, la fresa tiene que entrar en encajes del grueso del material (ui/motor/fresas.js: F.paraProyecto).
 export const fresaDe = (q) => TallaFresas.paraProyecto(q.material, q.grueso, q.union);
-//: Los materiales de más que lleva un proyecto, aparte del de arriba: el mismo tope de receta_formato.MAX_MATERIALES.
-export const MATERIALES_MAX = 3;
-//: Lo más que se escribe de para qué es cada uno («la pantalla»): el mismo tope de LARGO_PARA en bin/receta.py.
-export const PARA_MATERIAL = 60;
+//: Cuántos materiales de más lleva un proyecto, aparte del de arriba (MATERIALES_MAX), y lo más que se escribe de para qué
+//: es cada uno, «la pantalla» (PARA_MATERIAL), vienen de limites.js.
 /** «acrílico de 5 mm»: un material en el medio de una frase. */
 export const materialEnFrase = (tipo, grueso) => Tp("{material} de {g} mm", { material: baja(T(MATERIAL[tipo] || tipo)), g: mm(grueso) });
 /**

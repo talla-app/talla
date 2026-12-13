@@ -31,7 +31,7 @@ electricidad de red, sillas de niños, cascos), y la frase entera es `REGLA_REPU
 de accesorios, y nada cerca del motor, porque el acrílico y el PVC se ablandan con el calor. Está en tres lados:
 
 1. **La pantalla**, antes de elegir el tipo: `reglaRepuesto()` en `ui/app/repuesto-replica.js` la muestra en el paso del tipo cuando la
-   familia a la vista es «Repuestos», con la misma frase (`REGLA_REPUESTO`, igual letra por letra en los dos lados).
+   familia a la vista es «Repuestos», con la misma frase (`REGLA_REPUESTO`: la interfaz la recibe de Python en `ui/app/limites.js`).
 2. **El pedido a la IA**: `NO_DISENES` va en la ficha del tipo (`DICE_TIPO`, por `tipo_en_palabras`), en `contrato()` y en
    `pedido_idea` cuando el tipo lo elige la IA, en las preguntas antes de diseñar y en `pedido_charla` cuando el diseño es
    un repuesto. Si le piden una de esas piezas, la IA responde solo `{"no_se_disena": "por qué"}`. `_negado` en

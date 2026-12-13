@@ -30,7 +30,8 @@ si aguantan entre todas. Son dos pasos, y el primero nunca cambia nada:
 
 La IA no se acuerda de nada: cada vuelta es un proceso nuevo. Cada pedido lleva la receta, las piezas elegidas con su copia,
 lo que le falta para cortarse (`motivos`) y lo conversado: los últimos `MAX_TURNOS` (12) turnos, hasta `MAX_CHARLA`
-(40.000) letras, con su espejo `CHARLA` en `ui/app/conversar.js` y los topes de `app.json` (`LoMismoEnLosDosLados`). Lo que
+(40.000) letras. La interfaz toma esos topes de Python (`CHARLA` en `ui/app/limites.js`), y `app.json` tiene los suyos, con
+su espejo en `LoMismoEnLosDosLados`. Lo que
 escribe la persona va entre `<<<` y `>>>`. Lo que respondió la IA antes va como datos. La respuesta de la IA es texto de
 afuera: en la pantalla va con `esc()` y `data-sin-traducir`. «No» deja los cambios anotados y no hace nada. La
 conversación no se guarda: vive en la interfaz mientras la app está abierta, una por proyecto, y no entra a `aprendido`.
@@ -50,4 +51,5 @@ Obligan igual que las de `AGENTS.md`.
 - **Una pregunta no cambia el diseño.** De `recetaConversar` no sale ninguna receta: `respuesta_de` deja pasar solo
   palabras y una lista de cambios. Un cambio se hace solo después del sí de la persona, con `recetaCambiar`, y toca solo
   las piezas que nombra: `juntar_cambios` no deja entrar otra, y `Conversar` (`pruebas/test_conversar.py`) lo revisa byte por
-  byte. Un tope nuevo de la conversación cambia en `bin/receta_charla.py`, en `CHARLA` de `ui/app/conversar.js` y en `app.json`.
+  byte. Un tope nuevo de la conversación cambia en `bin/receta_charla.py` y en `app.json`; la interfaz
+  lo recibe con `python3 herramientas/limites.py` (`CHARLA` en `ui/app/limites.js`).

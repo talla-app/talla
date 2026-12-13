@@ -50,6 +50,7 @@ python3 -m py_compile bin/*.py pruebas/*.py
 for f in ui/*.js ui/app/*.js ui/motor/*.js pruebas/*.mjs pruebas/interfaz/*.mjs; do [ -e "$f" ] && node --check "$f"; done
 echo "Recetas de ejemplo al día"
 python3 herramientas/recetas_ejemplo.py --revisar >/dev/null
+python3 herramientas/limites.py --revisar
 
 echo "Los motores (pruebas/*.mjs)"
 MOTORES=()

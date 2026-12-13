@@ -10,7 +10,7 @@ import subprocess
 import sys
 import unittest
 
-from apoyo import RAIZ, _motor, correr, ejemplo, la_interfaz
+from apoyo import RAIZ, _motor, correr, ejemplo
 
 import aprendizaje_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
 import receta_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
@@ -347,17 +347,8 @@ class PreguntarAntes(unittest.TestCase):
         self.assertEqual(r, {"ok": False, "error": "Cuéntame qué quieres hacer."})
         self.assertEqual(ll, [])
 
-    def test_los_topes_son_los_de_la_interfaz(self):
-        import receta  # noqa: PLC0415
-        import receta_charla  # noqa: PLC0415
-        m = re.search(r"const PREGUNTAS = \{([^}]*)\};", la_interfaz())
-        self.assertIsNotNone(m, "la interfaz tiene PREGUNTAS")
-        js = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", m.group(1))}
-        # Lo que se escribe en cada pregunta es solo de la interfaz: el pedido entero se corta en «pedido».
-        self.assertLessEqual(js.pop("respuesta"), receta.MAX_PEDIDO)
-        self.assertEqual(js, {"cuantas": receta_charla.MAX_PREGUNTAS, "largo": receta_charla.LARGO_PREGUNTA,
-                              "opciones": receta_charla.MAX_OPCIONES, "opcion": receta_charla.LARGO_OPCION,
-                              "pedido": receta.MAX_PEDIDO})
+    def test_el_host_acepta_el_mismo_pedido_que_al_disenar(self):
+        # Los topes de la pantalla (PREGUNTAS) salen de bin/receta_charla.py y de bin/receta.py: ui/app/limites.js.
         with open(os.path.join(RAIZ, "app.json"), encoding="utf-8") as f:
             a = json.load(f)["acciones"]
         self.assertEqual(a["recetaPreguntas"]["datos"]["texto"], a["recetaPedir"]["datos"]["texto"])

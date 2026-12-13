@@ -1,8 +1,8 @@
 // Talla, la interfaz: un diseño nuevo, por etapas (ui/motor/etapas.js, bin/receta_etapas.py).
 // Lo de los otros módulos se importa de indice.js, que dice en qué orden cargan (ver ahí).
-import { aLaVista, anotarLecciones, arreglarLlegada, cuenta, E, encajesDe, ES_VISTA, esc, fraseMotor, fraseParaIA,
-  host, llegaDisenio, manerasNoCalzan, marcarEspera, mirarElDibujo, paraIA, pintar, ponRelojIA, relojIA,
-  revisarDisenio, T, toast, Tp, vioDice, vistazoDe } from "./indice.js";
+import { aLaVista, anotarLecciones, arreglarLlegada, cuenta, E, encajesDe, ES_VISTA, esc, FOTO_ETAPAS, fraseMotor,
+  fraseParaIA, host, llegaDisenio, manerasNoCalzan, marcarEspera, mirarElDibujo, paraIA, pintar, ponRelojIA,
+  relojIA, revisarDisenio, T, toast, Tp, vioDice, vistazoDe } from "./indice.js";
 
 // Pedir la receta entera de una vez demoraba de 5 a 14 minutos y, si algo fallaba, no se sabía dónde. Ahora va en cuatro
 // etapas chicas: la idea, las formas, los encajes y el armado. Cada una se pide sola, se revisa con los motores de siempre
@@ -24,15 +24,10 @@ import { aLaVista, anotarLecciones, arreglarLlegada, cuenta, E, encajesDe, ES_VI
 // se hacen de nuevo después de rehacer la idea}.
 // null: no hay ninguno.
 export const enPausa = () => !!(E.etapas && E.etapas.falla && !E.pensando);
-//: Las etapas que miran las fotos de referencia, y cuántas van a lo más. Los mismos ETAPAS_CON_FOTO y MAX_FOTOS de
-//: bin/receta.py (pruebas/test_app.py).
-const FOTO_ETAPAS = ["idea", "formas"];
-export const FOTOS_MAX = 4;
+//: Las etapas que miran las fotos de referencia (FOTO_ETAPAS) y cuántas van a lo más (FOTOS_MAX) vienen de limites.js.
 //: Mirar el dibujo: después de las formas, Talla dibuja el diseño armado en cuatro vistas (ui/motor/vistas.js) y tu IA lo
-//: mira, con tu pedido y tus fotos. Los topes de lo que responde (MAX_VISTOS, LARGO_VEO, LARGO_CAMBIO y LARGO_PORQUE de
-//: bin/receta_charla.py) y cuántas fotos de referencia van con la hoja (FOTOS_AL_MIRAR de bin/receta.py).
-//: `largo`: lo que pesa, a lo más, la lista de lo que vio cuando vuelve a una etapa (MAX_VISTAZO, y «vistazo» en app.json).
-export const VISTAZO = { cambios: 5, veo: 600, dice: 200, porque: 300, fotos: 3, largo: 16000 };
+//: mira, con tu pedido y tus fotos. Los topes de lo que responde y cuántas fotos de referencia van con la hoja están en
+//: VISTAZO (limites.js). `largo`: lo que pesa, a lo más, la lista de lo que vio cuando vuelve a una etapa.
 //: Lo que tu IA vio al mirar el dibujo de cada diseño ({veo, cambios, corrigio, hoja…}). Va en la propuesta.
 export const vistoDe = new WeakMap();
 

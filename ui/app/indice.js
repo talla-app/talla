@@ -3,6 +3,8 @@
 // otro, aunque se usen entre sí. Lo que un módulo calcula al cargar (un `const` fuera de toda función) puede usar solo lo
 // de los módulos de más arriba; dentro de una función se usa lo de cualquiera. Un módulo nuevo se suma aquí.
 // pruebas/modulos.mjs revisa que nadie use un nombre de otro módulo sin importarlo, y este orden.
+// limites.js va primero y no se edita a mano: lo escribe herramientas/limites.py desde las constantes de bin/ y de app.json.
+export * from "./limites.js";
 export * from "./base.js";
 export * from "./palabras.js";
 export * from "./visor.js";
