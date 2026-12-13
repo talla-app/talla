@@ -10,7 +10,7 @@ import os
 import subprocess
 import unittest
 
-from apoyo import RAIZ, _motor, ejemplo, la_foto
+from apoyo import RAIZ, _motor, ejemplo, la_foto, la_interfaz
 
 import aprendizaje_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
 import codigo_revisa  # noqa: E402  (apoyo deja bin/ en sys.path)
@@ -74,9 +74,8 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         """Lo que la interfaz recorta antes de mandar (CHARLA en ui/app.js), lo que acepta el host (app.json) y lo que lee
         bin/receta_charla.py dicen lo mismo. Si no, el host bota la pregunta entera, o Python bota lo conversado sin decirlo."""
         import receta_charla  # noqa: PLC0415
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            m = re.search(r"const CHARLA = \{([^}]*)\};", f.read())
-        self.assertIsNotNone(m, "ui/app.js tiene CHARLA")
+        m = re.search(r"const CHARLA = \{([^}]*)\};", la_interfaz())
+        self.assertIsNotNone(m, "la interfaz tiene CHARLA")
         js = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", m.group(1))}
         with open(os.path.join(RAIZ, "app.json"), encoding="utf-8") as f:
             acciones = json.load(f)["acciones"]
@@ -120,8 +119,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         self.assertEqual(list(compras), list(receta_formato.COMPONENTES))
         for k, c in receta_formato.COMPONENTES.items():
             self.assertEqual({x: float(v) for x, v in motor[k].items()}, {x: float(v) for x, v in c.items() if x != "dice"}, k)
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            bloque = f.read().split("const COMPONENTE = {", 1)[1].split("};", 1)[0]
+        bloque = la_interfaz().split("const COMPONENTE = {", 1)[1].split("};", 1)[0]
         nombres = dict(re.findall(r'"([a-z0-9-]+)": "([^"]+)"', bloque))
         self.assertEqual(nombres, {k: c["dice"] for k, c in receta_formato.COMPONENTES.items()})
         with open(os.path.join(RAIZ, "ui", "idiomas", "en.json"), encoding="utf-8") as f:
@@ -226,9 +224,8 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         apoyo = {"mueble": "patas", "caja": "apoyos", "pared": "apoyos"}
         self.assertEqual({t: apoyo.get(f) for t, f in self.js["familias"].items() if apoyo.get(f)}, receta_formato.APOYO_ESTILO)
         self.assertTrue(set(receta_formato.SE_PARA).isdisjoint(receta_formato.APOYO_ESTILO))
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            bloque = f.read().split("const ESTILOS_DICE = {", 1)[1].split("\n  };", 1)[0]
-        dice = {k.strip('"'): v for k, v in re.findall(r'^    ("?[a-z-]+"?): "([^"]+)",', bloque, re.M)}
+        bloque = la_interfaz().split("const ESTILOS_DICE = {", 1)[1].split("\n};", 1)[0]
+        dice = {k.strip('"'): v for k, v in re.findall(r'^  ("?[a-z-]+"?): "([^"]+)",', bloque, re.M)}
         self.assertEqual(dice, {k: e["dice"]["es"] for k, e in receta_formato.ESTILOS.items()})
         for k, e in receta_formato.ESTILOS.items():
             self.assertNotIn("pata", e["dice"]["es"].lower(), f"{k}: lo que dice el estilo va a cualquier objeto")
@@ -265,8 +262,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
     def test_cada_juego_dice_lo_que_se_compra_y_que_cabe_en_la_maquina(self):
         """Lo que la persona lee antes de elegir un juego (ui/app.js → NOTA_TIPO) y lo que recibe la IA dicen lo mismo:
         qué se compra hecho, que la parte eléctrica no es de Talla y que cada pieza cabe en la superficie de corte."""
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            notas = f.read().split("const NOTA_TIPO = {", 1)[1].split("\n  };", 1)[0]
+        notas = la_interfaz().split("const NOTA_TIPO = {", 1)[1].split("\n};", 1)[0]
         for tipo in receta_formato.SECCIONES["juegos"]:
             dice = " ".join(receta_formato.tipo_en_palabras(tipo))
             self.assertIn("superficie de corte", dice, tipo)
@@ -275,7 +271,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
             dice = " ".join(receta_formato.tipo_en_palabras(tipo))
             self.assertIn("se compran hechos", dice, tipo)
             self.assertIn("parte eléctrica", dice, tipo)
-            nota = re.search(r'^    "?' + tipo + r'"?: "([^"]+)",$', notas, re.M)
+            nota = re.search(r'^  "?' + tipo + r'"?: "([^"]+)",$', notas, re.M)
             self.assertTrue(nota, f"{tipo}: no tiene nota antes de elegirlo")
             self.assertIn("se compran", nota.group(1), tipo)
             self.assertIn("no la parte eléctrica" if tipo != "base-de-baile" else "no diseña la parte eléctrica", nota.group(1), tipo)
@@ -313,9 +309,8 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         for dato in ("1218 mm", "1439 mm", "1660 mm", "correa antivuelco", "No diseñes un soporte que cuelgue la tele"):
             self.assertIn(dato, tele)
         # Lo que la persona lee antes de elegir el tipo dice lo mismo, con los mismos números.
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            notas = f.read().split("const NOTA_TIPO = {", 1)[1].split("\n  };", 1)[0]
-        nota = {t: re.search(r'^    "' + t + r'": "([^"]+)",$', notas, re.M) for t in receta_formato.SECCIONES["tele-y-musica"]}
+        notas = la_interfaz().split("const NOTA_TIPO = {", 1)[1].split("\n};", 1)[0]
+        nota = {t: re.search(r'^  "' + t + r'": "([^"]+)",$', notas, re.M) for t in receta_formato.SECCIONES["tele-y-musica"]}
         self.assertTrue(all(nota.values()), [t for t, n in nota.items() if not n])
         self.assertIn("correa antivuelco", nota["mueble-tv"].group(1))
         for dato in (f"{receta_formato.CARGA_MUSICA['mueble-vinilos']} kg", f"{receta_formato.CUBO} mm", f"{receta_formato.CARATULA} mm"):
@@ -757,8 +752,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         # Lo que la interfaz manda cabe en lo que el puente deja pasar, y eso en lo que Python lee.
         with open(os.path.join(RAIZ, "acciones.json"), encoding="utf-8") as f:
             puente = json.load(f)["acciones"]["presupuestoGuardar"]["datos"]["datos"]["max"]
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            interfaz = int(re.search(r"const COBRO_MAX = (\d+);", f.read()).group(1))
+        interfaz = int(re.search(r"const COBRO_MAX = (\d+);", la_interfaz()).group(1))
         self.assertEqual(puente, presupuesto.MAXIMO)
         self.assertLess(interfaz, puente)
         with open(os.path.join(RAIZ, "app.json"), encoding="utf-8") as f:
@@ -808,8 +802,7 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         import codigo
         import comunidad
         import receta
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = la_interfaz()
         with open(os.path.join(RAIZ, "app.json"), encoding="utf-8") as f:
             app = json.load(f)
         with open(os.path.join(RAIZ, "escritorio", "src", "comunidad.rs"), encoding="utf-8") as f:
@@ -930,20 +923,18 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         for no in ("220x220", "220x220x250x1", "9x220x250", "a", "220 x 220 x 250"):
             self.assertFalse(re.fullmatch(impresora["patron"], no), no)
         # El aviso de la pantalla dice los mismos topes que usa el motor.
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            self.assertIn(f"cada lado de la impresora va entre {js['camaMin']} y {js['camaMax']} mm.", f.read())
+        self.assertIn(f"cada lado de la impresora va entre {js['camaMin']} y {js['camaMax']} mm.", la_interfaz())
 
     def test_la_regla_de_los_repuestos_es_la_misma_en_la_pantalla_en_el_pedido_y_en_la_revision(self):
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = la_interfaz()
         with open(os.path.join(RAIZ, "ui", "idiomas", "en.json"), encoding="utf-8") as f:
             en = json.load(f)["textos"]
         # 1. La pantalla: la misma frase del pedido, antes de elegir el tipo, y con su traducción.
         self.assertIn(f'const REGLA_REPUESTO = {json.dumps(receta_formato.REGLA_REPUESTO, ensure_ascii=False)};', js)
         self.assertIn('${sec === "repuestos" ? reglaRepuesto() : ""}', js, "se lee en el paso del tipo, con la familia a la vista")
-        self.assertIn("T(REGLA_REPUESTO)", js.split("function reglaRepuesto()")[1].split("\n  }\n")[0])
+        self.assertIn("T(REGLA_REPUESTO)", js.split("function reglaRepuesto()")[1].split("\n}\n")[0])
         self.assertIn(receta_formato.REGLA_REPUESTO, en)
-        self.assertIn("Una pieza de forma libre en 3D no sale de una tabla.", js.split("function reglaRepuesto()")[1].split("\n  }\n")[0])
+        self.assertIn("Una pieza de forma libre en 3D no sale de una tabla.", js.split("function reglaRepuesto()")[1].split("\n}\n")[0])
         # 2. La revisión de quien junta un proyecto en el catálogo, y la guía de seguridad.
         for doc in ("CONTRIBUTING.md", "SECURITY.md"):
             with open(os.path.join(RAIZ, doc), encoding="utf-8") as f:
@@ -958,12 +949,11 @@ class LoMismoEnLosDosLados(unittest.TestCase):
         self.assertIn(m.group(1), en)
 
     def test_los_topes_de_un_repuesto_son_los_mismos_en_la_pantalla_en_el_formato_y_en_el_host(self):
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = la_interfaz()
 
         def objeto(nombre):
             m = re.search(r"const %s = \{([^}]*)\};" % nombre, js)
-            self.assertIsNotNone(m, f"ui/app.js tiene {nombre}")
+            self.assertIsNotNone(m, f"la interfaz tiene {nombre}")
             return {k: float(v) for k, v in re.findall(r"(\w+): ([0-9.]+)", m.group(1))}
         self.assertEqual(objeto("PARA"), {k: float(v) for k, v in receta_formato.PARA.items()})
         self.assertEqual(objeto("AJUSTE"), {k: float(v) for k, v in receta_formato.AJUSTES.items()})

@@ -84,6 +84,17 @@ def ejemplo(ident):
         return json.load(f)
 
 
+def la_interfaz():
+    """El código propio de la interfaz, entero: ui/app.js (la entrada) y cada módulo de ui/app/, uno después de otro."""
+    carpeta = os.path.join(RAIZ, "ui", "app")
+    rutas = [os.path.join(RAIZ, "ui", "app.js")] + [os.path.join(carpeta, f) for f in sorted(os.listdir(carpeta)) if f.endswith(".js")]
+    partes = []
+    for ruta in rutas:
+        with open(ruta, encoding="utf-8") as f:
+            partes.append(f.read())
+    return "\n".join(partes)
+
+
 def _motor(archivo):
     """El código de un motor de ui/motor/, para revisar que diga lo mismo que el formato."""
     with open(os.path.join(RAIZ, "ui", "motor", archivo), encoding="utf-8") as f:

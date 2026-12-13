@@ -11,7 +11,7 @@ import os
 import tempfile
 import unittest
 
-from apoyo import RAIZ, con_datos_de_camara, correr, ejemplo, la_foto, las_fotos
+from apoyo import RAIZ, con_datos_de_camara, correr, ejemplo, la_foto, la_interfaz, las_fotos
 
 import foto_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
 import receta  # noqa: E402  (apoyo deja bin/ en sys.path)
@@ -573,9 +573,8 @@ class MirarElDibujo(unittest.TestCase):
         import ia  # noqa: PLC0415
         import nucleo  # noqa: PLC0415
         import receta_charla  # noqa: PLC0415
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            m = re.search(r"const VISTAZO = \{([^}]*)\};", f.read())
-        self.assertIsNotNone(m, "ui/app.js tiene VISTAZO")
+        m = re.search(r"const VISTAZO = \{([^}]*)\};", la_interfaz())
+        self.assertIsNotNone(m, "la interfaz tiene VISTAZO")
         self.assertEqual({k: int(v) for k, v in re.findall(r"(\w+): (\d+)", m.group(1))},
                          {"cambios": receta_charla.MAX_VISTOS, "veo": receta_charla.LARGO_VEO, "dice": receta_charla.LARGO_CAMBIO,
                           "porque": receta_charla.LARGO_PORQUE, "fotos": receta.FOTOS_AL_MIRAR, "largo": receta_charla.MAX_VISTAZO})

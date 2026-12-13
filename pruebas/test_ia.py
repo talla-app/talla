@@ -10,7 +10,7 @@ import subprocess
 import sys
 import unittest
 
-from apoyo import RAIZ, _motor, correr, ejemplo
+from apoyo import RAIZ, _motor, correr, ejemplo, la_interfaz
 
 import aprendizaje_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
 import receta_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
@@ -350,9 +350,8 @@ class PreguntarAntes(unittest.TestCase):
     def test_los_topes_son_los_de_la_interfaz(self):
         import receta  # noqa: PLC0415
         import receta_charla  # noqa: PLC0415
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            m = re.search(r"const PREGUNTAS = \{([^}]*)\};", f.read())
-        self.assertIsNotNone(m, "ui/app.js tiene PREGUNTAS")
+        m = re.search(r"const PREGUNTAS = \{([^}]*)\};", la_interfaz())
+        self.assertIsNotNone(m, "la interfaz tiene PREGUNTAS")
         js = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", m.group(1))}
         # Lo que se escribe en cada pregunta es solo de la interfaz: el pedido entero se corta en «pedido».
         self.assertLessEqual(js.pop("respuesta"), receta.MAX_PEDIDO)

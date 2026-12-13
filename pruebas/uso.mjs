@@ -264,8 +264,11 @@ for (const [t, donde] of Object.entries(U.LUGAR)) {
   if (donde === "pared") ok(/pared/.test((U.NECESITA[t] || []).join(" ")), `${t}: lo que necesita dice cómo se fija a la pared`);
 }
 
-const app = fs.readFileSync(path.join(RAIZ, "ui/app.js"), "utf8"), en = JSON.parse(fs.readFileSync(path.join(RAIZ, "ui/idiomas/en.json"), "utf8")).textos;
-const bloque = (app.match(/const USO_LLEVA = \{([\s\S]*?)\n {2}\};/) || [])[1] || "";
+//: El código propio de la interfaz, entero: la entrada (ui/app.js) y cada módulo de ui/app/.
+const app = ["ui/app.js", ...fs.readdirSync(path.join(RAIZ, "ui/app")).filter((f) => f.endsWith(".js")).sort().map((f) => "ui/app/" + f)]
+  .map((f) => fs.readFileSync(path.join(RAIZ, f), "utf8")).join("\n");
+const en = JSON.parse(fs.readFileSync(path.join(RAIZ, "ui/idiomas/en.json"), "utf8")).textos;
+const bloque = (app.match(/const USO_LLEVA = \{([\s\S]*?)\n\};/) || [])[1] || "";
 const nombres = Object.fromEntries([...bloque.matchAll(/(\w+): "([^"]+)"/g)].map((m) => [m[1], m[2]]));
 ok(JSON.stringify(Object.keys(nombres).sort()) === JSON.stringify([...U.GRUPOS].sort()), `la interfaz nombra cada grupo que el motor dibuja (${Object.keys(nombres).length} de ${U.GRUPOS.length})`);
 const dibujados = new Set([...Object.values(U_DE), ...Object.values(EJ)].flatMap((u) => u.lleva));

@@ -47,7 +47,7 @@ a_la_vez() {
 
 echo "Sintaxis"
 python3 -m py_compile bin/*.py pruebas/*.py
-for f in ui/*.js ui/motor/*.js pruebas/*.mjs pruebas/interfaz/*.mjs; do [ -e "$f" ] && node --check "$f"; done
+for f in ui/*.js ui/app/*.js ui/motor/*.js pruebas/*.mjs pruebas/interfaz/*.mjs; do [ -e "$f" ] && node --check "$f"; done
 echo "Recetas de ejemplo al día"
 python3 herramientas/recetas_ejemplo.py --revisar >/dev/null
 

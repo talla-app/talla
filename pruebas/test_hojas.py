@@ -17,7 +17,7 @@ import re
 import subprocess
 import unittest
 
-from apoyo import RAIZ, _leer_pdf, correr, ejemplo
+from apoyo import RAIZ, _leer_pdf, correr, ejemplo, la_interfaz
 
 import hoja_pdf  # noqa: E402  (apoyo deja bin/ en sys.path)
 import hojas  # noqa: E402
@@ -431,15 +431,14 @@ class LoMismoEnLosTresLados(unittest.TestCase):
     def test_la_interfaz_manda_menos_que_el_tope(self):
         """ui/app.js deja sin dibujo los pasos (y después el proyecto abierto) antes de pasar estos topes: si los pasa, la app
         rechaza el PDF entero."""
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = la_interfaz()
         letras, numeros = map(int, re.search(r"const HOJAS_MAX = (\d+), HOJAS_NUMEROS = (\d+);", js).groups())
         self.assertLess(letras, hojas.MAXIMO)
         self.assertLess(numeros, hojas.MAX_NUMEROS)
 
     def test_la_pantalla_carga_el_motor_del_pdf_despues_de_lo_que_usa(self):
         with open(os.path.join(RAIZ, "ui", "index.html"), encoding="utf-8") as f:
-            scripts = re.findall(r'<script src="([^"]+)"></script>', f.read())
+            scripts = re.findall(r'<script src="([^"]+)"[^>]*></script>', f.read())
         self.assertIn("motor/hojas.js", scripts)
         for antes in ("motor/geometria.js", "motor/cuerpos.js", "motor/plano.js", "motor/dibujo.js"):
             self.assertLess(scripts.index(antes), scripts.index("motor/hojas.js"), antes)

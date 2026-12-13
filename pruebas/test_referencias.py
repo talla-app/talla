@@ -11,7 +11,7 @@ import os
 import tempfile
 import unittest
 
-from apoyo import RAIZ, con_datos_de_camara, con_medidas, correr, ejemplo, el_letrero, la_foto, las_fotos
+from apoyo import RAIZ, con_datos_de_camara, con_medidas, correr, ejemplo, el_letrero, la_foto, la_interfaz, las_fotos
 
 import foto_formato  # noqa: E402  (apoyo deja bin/ en sys.path)
 import paquete  # noqa: E402  (apoyo deja bin/ en sys.path)
@@ -342,14 +342,13 @@ class ConFotos(unittest.TestCase):
                          "una foto de referencia se escribe como la de publicar")
 
     def test_la_interfaz_manda_lo_mismo(self):
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = la_interfaz()
         m = re.search(r"const FOTO_ETAPAS = (\[[^\]]*\]);", js)
-        self.assertIsNotNone(m, "ui/app.js tiene FOTO_ETAPAS")
+        self.assertIsNotNone(m, "la interfaz tiene FOTO_ETAPAS")
         self.assertEqual(json.loads(m.group(1)), list(receta.ETAPAS_CON_FOTO))
         self.assertTrue(set(receta.ETAPAS_CON_FOTO) <= set(receta.receta_etapas.ETAPAS))
         m = re.search(r"const FOTOS_MAX = (\d+);", js)
-        self.assertIsNotNone(m, "ui/app.js tiene FOTOS_MAX")
+        self.assertIsNotNone(m, "la interfaz tiene FOTOS_MAX")
         self.assertEqual(int(m.group(1)), receta.MAX_FOTOS)
 
 
@@ -480,10 +479,9 @@ class UnaReplica(unittest.TestCase):
     def test_lo_mismo_en_la_interfaz_en_app_json_y_en_el_formato(self):
         """Lo que la interfaz manda (REPLICA en ui/app.js), lo que acepta el host (app.json) y lo que valida el formato dicen
         lo mismo. Si no, el host bota el pedido entero, o la réplica queda sin las medidas que la persona revisó."""
-        with open(os.path.join(RAIZ, "ui", "app.js"), encoding="utf-8") as f:
-            js = f.read()
+        js = la_interfaz()
         m = re.search(r"const REPLICA = \{ de: (\d+), medidas: \[([^\]]*)\], rango: \[(\d+), (\d+)\] \};", js)
-        self.assertIsNotNone(m, "ui/app.js tiene REPLICA")
+        self.assertIsNotNone(m, "la interfaz tiene REPLICA")
         self.assertEqual(int(m.group(1)), receta_formato.REPLICA_DE)
         self.assertEqual(tuple(re.findall(r'"([a-z]+)"', m.group(2))), receta_formato.REPLICA_MEDIDAS)
         self.assertEqual((int(m.group(3)), int(m.group(4))), receta_formato.REPLICA_RANGO)
