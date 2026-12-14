@@ -83,8 +83,10 @@ abre de nuevo; los datos viven en otra carpeta y no se tocan. Una app abierta de
 
 Lo medido el 13-dic-2026, en un Mac: una copia de la app con la versión 0.0.9 vio la 0.1.0, la bajó, se reemplazó y se
 abrió de nuevo en unos 20 s. El aviso de la cabecera se revisó en un navegador (`pruebas/interfaz/version-nueva.mjs`: cuándo sale, qué
-dice, a dónde lleva, los dos idiomas y 390 px). Lo que no está medido: el aviso de la cabecera en la app de escritorio,
-y actualizar en Windows y en Linux. La consulta a GitHub va sin cuenta, y GitHub deja 60 por hora por red: por el código,
+dice, a dónde lleva, los dos idiomas y 390 px) y en la app de escritorio, con una copia de prueba en la versión 0.0.9: no
+salió en la bienvenida, dijo «Versión nueva: 0.1.0», un clic abrió Ajustes en «Actualizaciones» y, al cambiar el tema,
+Ajustes se quedó donde iba. Lo que no está medido: el foco en el botón en la app de escritorio (la ventana estaba en
+segundo plano), y actualizar en Windows y en Linux. La consulta a GitHub va sin cuenta, y GitHub deja 60 por hora por red: por el código,
 sobre ese tope la app dice «No pude revisar: sin conexión»; eso no se vio en pantalla.
 
 ## Reglas al cambiar esto
