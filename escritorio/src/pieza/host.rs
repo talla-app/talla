@@ -1238,16 +1238,23 @@ impl Host {
                 }
                 self.llamar("soltados", json!({"nombres": nombres}), None);
             }
-            WindowEvent::ThemeChanged(_) => self.aplicar_tema(),
+            // Cambió la apariencia (el sistema pasó a claro u oscuro, o se fijó el tema): solo el fondo la sigue. Aquí no se
+            // fija el tema otra vez: en Linux, desde tao 0.37.3, fijarlo le avisa `ThemeChanged` a cada ventana aunque no
+            // cambie, y la app quedaba en un ciclo (la ventana en 10×10 y la página sin cargar).
+            WindowEvent::ThemeChanged(t) => self.poner_fondo(Some(*t)),
             _ => {}
         }
     }
 
     fn oscuro(&self) -> bool {
+        self.oscuro_con(None)
+    }
+    /// Lo elegido en config.tema. Si sigue al sistema: `sistema` (lo que avisó la ventana) o, sin eso, el tema de la ventana.
+    fn oscuro_con(&self, sistema: Option<Theme>) -> bool {
         match self.config.texto("tema").as_str() {
             "oscuro" => true,
             "claro" => false,
-            _ => self.padre().and_then(|w| w.theme().ok()).map(|t| t == Theme::Dark).unwrap_or(false),
+            _ => sistema.or_else(|| self.padre().and_then(|w| w.theme().ok())).map(|t| t == Theme::Dark).unwrap_or(false),
         }
     }
     /// La barra de título, los menús y el fondo mientras carga siguen la apariencia elegida (pieza «tema»: config.tema).
@@ -1256,9 +1263,13 @@ impl Host {
         if let Some(h) = self.handle() {
             h.set_theme(tema);
         }
+        self.poner_fondo(None);
+    }
+    /// Solo el fondo mientras carga, con la apariencia de ahora. No fija el tema: lo llama `ThemeChanged`.
+    fn poner_fondo(&self, sistema: Option<Theme>) {
         if let Some(w) = self.padre() {
             let v = &self.opciones.ventana;
-            let _ = w.set_background_color(Some(color(if self.oscuro() { &v.fondo_oscuro } else { &v.fondo_claro })));
+            let _ = w.set_background_color(Some(color(if self.oscuro_con(sistema) { &v.fondo_oscuro } else { &v.fondo_claro })));
         }
     }
 
