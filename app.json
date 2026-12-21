@@ -1,7 +1,7 @@
 {
  "nombre": "Talla",
  "id": "talla",
- "version": "0.1.0",
+ "version": "0.2.0",
  "repo": "talla-app/talla",
  "datos": "sistema",
  "icono": "docs/favicon.svg",

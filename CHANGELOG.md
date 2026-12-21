@@ -8,6 +8,8 @@ Lo que cambia para quien usa Talla, en palabras simples. Las descargas de cada v
 <!-- Una línea por cambio que se nota, en lenguaje de persona («Ahora puedes…»), en español · *e inglés*. Al publicar una
 versión (subir «version» en app.json), estas líneas pasan a «## X.Y.Z». -->
 
+## 0.2.0 · 2026-12-21
+
 - **Talla te avisa arriba cuando hay una versión nueva.** Antes el aviso salía solo al final de Ajustes, y si no abrías
   Ajustes no te enterabas. Ahora, cuando hay una versión nueva, lo dice en la parte de arriba de la pantalla, al lado de
   «Ajustes». Al tocarlo se abre Ajustes justo en «Actualizaciones», con las novedades y el botón «Actualizar ahora». No
